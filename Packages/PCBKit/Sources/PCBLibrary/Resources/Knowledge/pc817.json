@@ -1,0 +1,68 @@
+{
+  "symbols": [
+    "Isolator:PC817"
+  ],
+  "part": "PC817 Optocoupler",
+  "sources": [
+    {
+      "title": "SHARP PC817XxNSZ1B Series DIP 4pin Photocoupler",
+      "url": "https://global.sharp/products/device/lineup/data/pdf/datasheet/PC817XxNSZ1B_e.pdf",
+      "revision": "Sheet No. OP18002EN, Jan. 15, 2018"
+    }
+  ],
+  "summary": "The PC817 is a 4-pin DIP optocoupler: an infrared LED on pins 1 (anode) and 2 (cathode) drives a phototransistor on pins 3 (emitter) and 4 (collector), with 5 kV RMS isolation. The LED needs a series resistor to keep forward current at or below 50 mA, and its reverse voltage must stay at or below 6 V. The output is rated 80 V and 50 mA. Current transfer ratio is 50–400% at IF = 5 mA. The rank letter narrows it, and the design should allow for the LED losing about half its output over 5 years.",
+  "supportParts": [],
+  "layout": [
+    {
+      "rule": "The part is rated 5 kV RMS from input to output (AC for 1 minute, 40–60% RH). Keep the input-side copper (pins 1–2) well apart from the output-side copper (pins 3–4) so the board does not become the weak point.",
+      "kind": "keepout",
+      "pins": [],
+      "cite": "PC817XxNSZ1B datasheet OP18002EN, Description and Absolute Maximum Ratings (Viso), pp. 1 and 4"
+    },
+    {
+      "rule": "Use the 2.54 mm-pitch DIP footprint for the through-hole type. For the SMT gull-wing type, use Sharp's reference footprint: 2.2 mm × 1.7 mm pads at 2.54 mm pitch, with the two pad rows 8.2 mm apart centre to centre.",
+      "kind": "placement",
+      "pins": [],
+      "cite": "PC817XxNSZ1B datasheet OP18002EN, Outline, p. 2; Recommended foot print (reference), p. 9"
+    },
+    {
+      "rule": "Pin 1 is the LED anode, 2 the LED cathode, 3 the transistor emitter and 4 the transistor collector.",
+      "kind": "other",
+      "pins": [],
+      "cite": "PC817XxNSZ1B datasheet OP18002EN, Internal Connection Diagram, p. 2"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "1",
+      "note": "Pin 1, LED anode. Forward current is 50 mA maximum continuous, with 1 A peak for pulses of 100 µs or less at 0.001 duty. Forward voltage is 1.2 V typical and 1.4 V maximum at 20 mA. Input power is limited to 70 mW.",
+      "cite": "PC817XxNSZ1B datasheet OP18002EN, Internal Connection Diagram, p. 2; Absolute Maximum Ratings and Electro-optical Characteristics, p. 4"
+    },
+    {
+      "pin": "2",
+      "note": "Pin 2, LED cathode. Reverse voltage across the LED must not exceed 6 V. Reverse current is at most 10 µA at 4 V.",
+      "cite": "PC817XxNSZ1B datasheet OP18002EN, Internal Connection Diagram, p. 2; Absolute Maximum Ratings and Electro-optical Characteristics, p. 4"
+    },
+    {
+      "pin": "3",
+      "note": "Pin 3, phototransistor emitter. Emitter-collector voltage is limited to 6 V.",
+      "cite": "PC817XxNSZ1B datasheet OP18002EN, Internal Connection Diagram, p. 2; Absolute Maximum Ratings, p. 4"
+    },
+    {
+      "pin": "4",
+      "note": "Pin 4, phototransistor collector. Limits are 80 V collector-emitter, 50 mA collector current and 150 mW collector dissipation, with 200 mW total for the package. VCE(sat) is at most 0.2 V at IF = 20 mA, IC = 1 mA. Dark current is at most 100 nA at 50 V. Response is about 4 µs rise and 3 µs fall typical (18 µs maximum) at RL = 100 Ω, and cut-off frequency is 80 kHz typical.",
+      "cite": "PC817XxNSZ1B datasheet OP18002EN, Internal Connection Diagram, p. 2; Absolute Maximum Ratings and Electro-optical Characteristics, p. 4"
+    },
+    {
+      "pin": "4",
+      "note": "Collector current at IF = 5 mA, VCE = 5 V by rank: unranked 2.5–30 mA, A 4.0–8.0 mA, B 6.5–13 mA, C 10–20 mA, D 15–30 mA. That is CTR 50–400% overall.",
+      "cite": "PC817XxNSZ1B datasheet OP18002EN, Description, p. 1; Electro-optical Characteristics, p. 4; Model Line-up, p. 5"
+    }
+  ],
+  "mistakes": [
+    "Driving the LED without a series resistor, or above 50 mA continuous (PC817XxNSZ1B datasheet OP18002EN, Absolute Maximum Ratings, p. 4).",
+    "Letting the LED see more than 6 V reverse, for example on an AC or reversible input with no anti-parallel diode (PC817XxNSZ1B datasheet OP18002EN, Absolute Maximum Ratings, p. 4).",
+    "Designing the output pull-up for the best-case CTR. CTR ranges from 50% to 400%, varies more below IF = 1 mA, and the LED output drops by about 50% over 5 years of operation (PC817XxNSZ1B datasheet OP18002EN, p. 1; Design Considerations, p. 9).",
+    "Expecting fast edges: rise and fall times are several µs (up to 18 µs at RL = 100 Ω), so it is not suited to fast serial data (PC817XxNSZ1B datasheet OP18002EN, Electro-optical Characteristics, p. 4)."
+  ]
+}

@@ -1,0 +1,18 @@
+revision 0 unrouted 4
+problems 1
+  0 todo 4 connections aren't routed yet. parts [] at -
+problemParts []
+drc 1
+  unrouted GND has 4 unrouted connections. at (7335000,14320000) parts [J1#0 U1#1 D2#8 R2#10] pins [J1#0.SH J1#0.A1 U1#1.2 D2#8.2 R2#10.2] tracks [] vias [] holes [] nets [GND#1] layer - measured - required - missing 4
+ratsnest 4
+  GND#1 J1#0.SH J1#0.SH (7335000,14320000) (3155000,14320000)
+  GND#1 J1#0.A1 U1#1.2 (7910000,13200000) (12362500,10000000)
+  GND#1 D2#8.2 J1#0.SH (8960000,3100000) (7335000,5680000)
+  GND#1 R2#10.2 J1#0.SH (5235000,3500000) (3155000,5680000)
+deadCopper tracks []
+deadCopper vias []
+deadCopper nets []
+placement 0
+broken nets [GND#1] connections 4 parts [J1#0 U1#1]
+fills 1
+  zone 0 polygons 1 points 1534 digest 4ace8a2aebdc0f78

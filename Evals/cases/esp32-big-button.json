@@ -1,0 +1,12 @@
+{
+  "name": "esp32-big-button",
+  "description": "make me esp32 board. small as possible, on one side of the board will be esp32, boot & reset btn with rest of electronics whatever is needed, on the another side, will be rgb led and bigger 12x12btn in center",
+  "plan": {
+    "boardWidthMM": [18, 50],
+    "boardHeightMM": [18, 50],
+    "copperLayers": [2, 4],
+    "maxDecisions": 4,
+    "maxMissingParts": 0,
+    "minBackParts": 2
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "layout": [
+    {
+      "cite": "AP2112 datasheet DS39724 Rev. 2 - 2, Typical Applications Circuit, p. 2",
+      "kind": "placement",
+      "pins": [
+        "VIN",
+        "VOUT",
+        "GND"
+      ],
+      "rule": "Connect CIN between VIN and GND, and COUT between VOUT and GND, as in the typical application circuit."
+    },
+    {
+      "cite": "AP2112 datasheet DS39724 Rev. 2 - 2, Absolute Maximum Ratings, p. 3; Electrical Characteristics AP2112-3.3, p. 8",
+      "kind": "thermal",
+      "pins": [
+        "VIN",
+        "VOUT",
+        "GND"
+      ],
+      "rule": "Budget the heat: dissipation is (VIN − VOUT) × IOUT, and SOT25 θJA is 184 °C/W with no heatsink (θJC 96 °C/W). Thermal shutdown trips at 160 °C with 25 °C hysteresis, so add copper or reduce the voltage drop when the load is high."
+    },
+    {
+      "cite": "AP2112 datasheet DS39724 Rev. 2 - 2, Suggested Pad Layout SOT25, p. 14",
+      "kind": "other",
+      "pins": [],
+      "rule": "Use the suggested SOT25 land pattern: Z 3.20, G 1.60, X 0.55, Y 0.80, C1 2.40, C2 0.95 mm. For wave soldering, add 0.2 mm to Z."
+    }
+  ],
+  "mistakes": [
+    "If EN is left floating, the internal 3 MΩ pull-down keeps the regulator off. Drive EN to at least 1.5 V. (AP2112 datasheet DS39724 Rev. 2 - 2, p. 8)",
+    "If the 1 µF ceramic capacitors don't use X7R or X5R dielectric, regulation can suffer. (AP2112 datasheet DS39724 Rev. 2 - 2, Note 4, p. 2)",
+    "The part may fail to start because of foldback current limiting if a current-source load sits on the output before enable. This can happen with multiple or negative supplies, or with a test current source. (AP2112 datasheet DS39724 Rev. 2 - 2, Application Note, p. 11)",
+    "If the input headroom is too small, the output drops out of regulation. At 600 mA, VIN must be at least 3.3 V plus up to 400 mV. Also keep VIN at or below 6.0 V (absolute maximum 6.5 V). (AP2112 datasheet DS39724 Rev. 2 - 2, pp. 3, 8)",
+    "High current with a large input-to-output drop can overheat the SOT25 package (θJA 184 °C/W) and trip thermal shutdown at 160 °C. (AP2112 datasheet DS39724 Rev. 2 - 2, pp. 3, 8)"
+  ],
+  "part": "AP2112K-3.3",
+  "pinNotes": [
+    {
+      "cite": "AP2112 datasheet DS39724 Rev. 2 - 2, Electrical Characteristics AP2112-3.3 (VIH, VIL, RPD), p. 8; Functional Block Diagram, p. 2",
+      "note": "Active-high enable with an internal 3 MΩ pull-down. If EN floats, the regulator stays off. Above 1.5 V it is on; below 0.4 V it is off. The maximum EN voltage is 6.0 V. Drive EN from logic, or connect it to an always-on rail within that limit.",
+      "pin": "EN"
+    },
+    {
+      "cite": "AP2112 datasheet DS39724 Rev. 2 - 2, Recommended Operating Conditions and Absolute Maximum Ratings, p. 3; Electrical Characteristics AP2112-3.3, p. 8",
+      "note": "The recommended input range is 2.5–6.0 V, and the absolute maximum is 6.5 V. To regulate 3.3 V, VIN must stay above VOUT plus the dropout voltage: 250 mV typical and 400 mV maximum at 600 mA. The specs are characterised at VIN = 4.3 V.",
+      "pin": "VIN"
+    },
+    {
+      "cite": "AP2112 datasheet DS39724 Rev. 2 - 2, Pin Descriptions, p. 2",
+      "note": "Pin 4 has no internal connection.",
+      "pin": "NC"
+    },
+    {
+      "cite": "AP2112 datasheet DS39724 Rev. 2 - 2, Description and Features, p. 1; Electrical Characteristics AP2112-3.3, p. 8",
+      "note": "Fixed 3.3 V output, ±1.5%, rated for at least 600 mA. When EN is low, an internal 60 Ω resistor discharges the output to GND. Foldback current limiting cuts the short-circuit current to about 50 mA.",
+      "pin": "VOUT"
+    },
+    {
+      "cite": "AP2112 datasheet DS39724 Rev. 2 - 2, Pin Descriptions and Typical Applications Circuit, p. 2",
+      "note": "Ground return for the regulator and for both CIN and COUT.",
+      "pin": "GND"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "Rev. 2 - 2, June 2017",
+      "title": "AP2112 600mA CMOS LDO Regulator with Enable (Diodes Incorporated datasheet, DS39724)",
+      "url": "https://www.diodes.com/assets/Datasheets/AP2112.pdf"
+    }
+  ],
+  "summary": "The AP2112K-3.3 is a 600 mA fixed 3.3 V LDO in SOT25. It needs a 1 µF ceramic capacitor (X7R or X5R) on VIN and another on VOUT, both to GND. EN has an internal 3 MΩ pull-down, so you must drive it to at least 1.5 V or the output stays off. Keep VIN between 2.5 V and 6.0 V and allow for up to 400 mV of dropout at 600 mA. Check heat dissipation too: θJA is 184 °C/W in SOT25, and thermal shutdown trips at 160 °C.",
+  "supportParts": [
+    {
+      "cite": "AP2112 datasheet DS39724 Rev. 2 - 2, Typical Applications Circuit and Note 4, p. 2; Features, p. 1",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VIN"
+      ],
+      "placement": "From VIN to GND at the regulator",
+      "required": true,
+      "role": "Input capacitor (CIN) on VIN",
+      "value": "1 µF ceramic, X7R or X5R dielectric (ceramic, tantalum or aluminium electrolytic are also stable)"
+    },
+    {
+      "cite": "AP2112 datasheet DS39724 Rev. 2 - 2, Typical Applications Circuit and Note 4, p. 2; Features ('Stable with 1.0µF Flexible Cap'), p. 1",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VOUT"
+      ],
+      "placement": "From VOUT to GND at the regulator",
+      "required": true,
+      "role": "Output capacitor (COUT) on VOUT for loop stability",
+      "value": "1 µF ceramic, X7R or X5R dielectric (ceramic, tantalum or aluminium electrolytic are also stable)"
+    }
+  ],
+  "symbols": [
+    "Regulator_Linear:AP2112K-3.3"
+  ]
+}

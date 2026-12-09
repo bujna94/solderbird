@@ -1,0 +1,19 @@
+{
+  "name": "cm5-motor",
+  "description": "Board 200×100 mm, 4 mounting holes 3 mm, 10 mm from the edges in the corners. In the middle a Raspberry Pi CM5. 2× TMC2208 modules connected to GPIO, connectors for 2 NEMA 17 motors, battery management for 4S 18650, RGB LED, USB-C charging port.",
+  "plan": {
+    "boardWidthMM": [200, 200], "boardHeightMM": [100, 100], "copperLayers": [4],
+    "holeCount": 4, "holeDiameterMM": [3.0, 3.4], "holeInsetMM": [9.5, 10.5],
+    "requiredParts": ["rpi-cm5", "stepstick", "usb-c-16p", "bq25798", "bq76920"],
+    "requiredQuantities": {"stepstick": 2},
+    "requiredAnyOf": [["jst-xh-4", "terminal-2-5.08"], ["led-ws2812b", "led-sk6812mini"]],
+    "centerParts": ["rpi-cm5"],
+    "minDecisions": 1, "maxDecisions": 4, "maxMissingParts": 0
+  },
+  "start": {
+    "requiredNets": ["GND"],
+    "connectedPins": [["bq25798", ["2", "22", "27"]], ["bq76920", ["1", "2", "3", "10"]]],
+    "minAddedParts": 4,
+    "maxPlaceholders": 0
+  }
+}

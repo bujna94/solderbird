@@ -1,0 +1,132 @@
+{
+  "esp32-s3-mini-1": {
+    "urls": [
+      "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/esp-hardware-design-guidelines-en-master-esp32s3.pdf"
+    ],
+    "symbols": [
+      "RF_Module:ESP32-S3-MINI-1U"
+    ]
+  },
+  "esp32-s3-wroom-1": {
+    "urls": [
+      "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/esp-hardware-design-guidelines-en-master-esp32s3.pdf"
+    ],
+    "symbols": [
+      "RF_Module:ESP32-S3-WROOM-1U"
+    ]
+  },
+  "esp32-c3-wroom-02": {
+    "urls": [
+      "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/esp-hardware-design-guidelines-en-master-esp32c3.pdf"
+    ],
+    "symbols": [
+      "RF_Module:ESP32-C3-WROOM-02U"
+    ]
+  },
+  "RF_Module:ESP32-C3-MINI-1": {
+    "urls": [
+      "https://www.espressif.com/sites/default/files/documentation/esp32-c3-mini-1_datasheet_en.pdf",
+      "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32c3/esp-hardware-design-guidelines-en-master-esp32c3.pdf"
+    ],
+    "symbols": [
+      "RF_Module:ESP32-C3-MINI-1U"
+    ]
+  },
+  "ch224k": {
+    "urls": [
+      "https://www.laskakit.cz/user/related_files/ch224ds1.pdf"
+    ],
+    "note": "WCH's English CH224 datasheet; wch.cn serves it only through a download page.",
+    "replacesDatasheet": true
+  },
+  "Sensor_Magnetic:MT6701QT": {
+    "urls": [
+      "https://atta.szlcsc.com/upload/public/pdf/source/20260616/FEB700C1922508565884FF0A90656B50.pdf"
+    ],
+    "note": "MagnTek's datasheet (Chinese) as LCSC hosts it.",
+    "replacesDatasheet": true
+  },
+  "tmc2209": {
+    "lcsc": "C465949"
+  },
+  "tmc2208": {
+    "lcsc": "C115944"
+  },
+  "usblc6-2sc6": {
+    "lcsc": "C7519"
+  },
+  "ch340c": {
+    "lcsc": "C84681"
+  },
+  "sp3485": {
+    "lcsc": "C8963"
+  },
+  "mcp1700-3.3": {
+    "lcsc": "C39051"
+  },
+  "cp2102n": {
+    "lcsc": "C964632"
+  },
+  "tja1051t-3": {
+    "urls": [
+      "https://www.nxp.com/docs/en/data-sheet/TJA1051.pdf"
+    ],
+    "replacesDatasheet": true,
+    "note": "nxp.com moved the datasheet to https; LCSC's page for C38695 has only clones' datasheets."
+  },
+  "esp-12f": {
+    "lcsc": "C82891"
+  },
+  "esp-12e": {
+    "lcsc": "C89297"
+  },
+  "ai-thinker-ra-02": {
+    "lcsc": "C90039"
+  },
+  "ai-thinker-ra-01": {
+    "lcsc": "C90040"
+  },
+  "mmbt3904": {
+    "lcsc": "C20526"
+  },
+  "relay-srd-05vdc": {
+    "lcsc": "C35449"
+  },
+  "ss34": {
+    "lcsc": "C8678"
+  },
+  "led-ws2812b": {
+    "lcsc": "C114586"
+  },
+  "led-sk6812mini": {
+    "lcsc": "C2886570"
+  },
+  "smaj24a": {
+    "lcsc": "C90510"
+  },
+  "smaj5.0a": {
+    "lcsc": "C908757"
+  },
+  "esd9b5.0st5g": {
+    "lcsc": "C111566"
+  },
+  "rfm95w": {
+    "lcsc": "C22371063"
+  },
+  "rfm96w": {
+    "lcsc": "C22371063"
+  },
+  "arduino-nano": {
+    "urls": [
+      "https://docs.arduino.cc/resources/datasheets/A000005-datasheet.pdf"
+    ],
+    "replacesDatasheet": true
+  },
+  "rfm69hcw": {
+    "urls": [
+      "https://core-electronics.com.au/attachments/localcontent/RFM69HCW-V1_12448f1a2d7.pdf"
+    ],
+    "replacesDatasheet": true,
+    "note": "HopeRF's RFM69HCW datasheet; hoperf.com serves it only through its site's scripts."
+  }
+}

@@ -1,0 +1,246 @@
+import Foundation
+import PCBCore
+import PCBRoute
+import PCBRules
+
+/// What a pipeline is doing, for the progress line: a step and, while it
+/// runs, a detail such as the routing progress.
+public struct PipelineStatus: Hashable, Sendable {
+    public var title: String
+    public var detail: String?
+
+    public init(_ title: String, detail: String? = nil) {
+        self.title = title
+        self.detail = detail
+    }
+}
+
+/// Automatic routing, used by Start, the double-check and Autoroute.
+public enum Routing {
+    /// Routes every unrouted connection, keeping existing copper. Returns the
+    /// design with the new tracks and vias, and how many connections are left.
+    public static func route(_ design: Design, nets: Set<ID<Net>>? = nil, progress: (@Sendable (String) -> Void)? = nil) async -> (design: Design, unrouted: Int, cancelled: Bool, tooLarge: Bool) {
+        let result = await Autorouter().route(design, nets: nets) { update in
+            progress?(describe(update))
+        }
+        guard !result.isCancelled else { return (design, 0, true, false) }
+        var routed = design
+        do {
+            try result.edit.apply(to: &routed)
+        } catch {
+            return (design, result.unrouted.count, false, result.isBoardTooLarge)
+        }
+        return (routed, result.unrouted.count, false, result.isBoardTooLarge)
+    }
+
+    /// Re-routes just `nets`, as after a part moved: their copper that
+    /// leads nowhere goes, then their missing connections are routed.
+    /// Every other net's copper stays as it is. `removed` counts the track
+    /// pieces and vias taken away.
+    public static func reroute(_ design: Design, nets: Set<ID<Net>>, progress: (@Sendable (String) -> Void)? = nil) async -> (design: Design, unrouted: Int, removed: Int, cancelled: Bool, tooLarge: Bool) {
+        let known = Set(design.nets.map(\.id))
+        let nets = nets.intersection(known)
+        guard !nets.isEmpty else { return (design, 0, 0, false, false) }
+        var pruned = design
+        let dead = pruned.removeDeadCopper(on: nets, fills: design.zones.isEmpty ? nil : ZoneFiller.fill(design))
+        let routed = await route(pruned, nets: nets, progress: progress)
+        guard !routed.cancelled else { return (design, 0, 0, true, false) }
+        return (routed.design, routed.unrouted, dead.tracks.count + dead.vias.count, false, routed.tooLarge)
+    }
+
+    public static let tooLargeMessage = "The board is too large for the autorouter (it handles up to about 490 × 490 mm on four layers). Route it by hand, or split it into smaller boards."
+
+    public static func describe(_ progress: Autorouter.Progress) -> String {
+        let text = switch progress.phase {
+        case .preparing: "Preparing the board…"
+        case .routing: "Routed \(progress.routedNets) of \(progress.totalNets) nets"
+        case .resolving: "Untangling \(progress.conflictingNets) crowded net\(progress.conflictingNets == 1 ? "" : "s") (pass \(progress.iteration))"
+        case .cleaningUp: "Straightening tracks…"
+        case .finished: "Done"
+        @unknown default: "Routing…"
+        }
+        // Later attempts start over; say so, or the count seems to go backwards.
+        guard progress.attempt > 1, progress.phase != .finished else { return text }
+        return "Trying another way (\(progress.attempt)): \(text.prefix(1).lowercased() + text.dropFirst())"
+    }
+}
+
+/// After the AI works on the board, every check runs on the result; what
+/// they find goes back to the AI to fix, round after round while it makes
+/// progress, and the conversation says what was checked and what's left.
+public struct DoubleCheck: Sendable {
+    /// What the checks found before the AI's second look, and after.
+    public var found: [String] = []
+    public var remaining: [String] = []
+    /// Shorts still on the board at the end. The board can't be ordered
+    /// until they're fixed.
+    public var shorts = 0
+    /// Tracks and vias taken out because they shorted, leaving those
+    /// connections to route by hand.
+    public var removedShortingCopper = false
+    /// Why the fixing stopped early, when the AI couldn't be asked (the
+    /// network, its service): the board stands as it was by then.
+    public var stoppedEarly: String?
+    public var usage = ClaudeUsage()
+
+    /// Rounds of fixing, at most. Each is a full AI call and a reroute.
+    public static let maxRounds = 3
+
+    public init() {}
+
+    /// For the footnote under the AI's reply.
+    public var summary: String {
+        if found.isEmpty { return "Double-checked: no problems found." }
+        let fixed = found.count - remaining.count
+        if stoppedEarly != nil {
+            return "Double-checked: fixed \(max(fixed, 0)) of \(found.count) problems the checks found, then the AI couldn't be reached. Ask it to fix the rest when you like."
+        }
+        if remaining.isEmpty { return "Double-checked: fixed \(found.count == 1 ? "the 1 problem" : "all \(found.count) problems") the checks found." }
+        return "Double-checked: fixed \(max(fixed, 0)) of \(found.count) problems the checks found."
+    }
+
+    /// Said in red when shorts are left: the board isn't finished.
+    public var shortsMessage: String? {
+        guard shorts > 0 else { return nil }
+        return "Not finished: \(shorts == 1 ? "1 short is" : "\(shorts) shorts are") left on the board, so it can't be exported or ordered yet. Move the parts involved apart (they're outlined in red), then route again or ask for a fix."
+    }
+
+    /// Asks the AI for a change: the design to change and the request, giving
+    /// back the changed design and what the call used.
+    public typealias Revise = @Sendable (Design, String) async throws -> (design: Design, usage: ClaudeUsage)
+
+    /// Runs the checks on `design` and, while they find anything, has the AI
+    /// fix it and reroutes. A round's fix is kept only if it leaves fewer
+    /// problems; the rounds stop when one doesn't. Copper that still shorts
+    /// at the end is taken out, so nothing shorted is left routed.
+    public static func run(
+        _ design: Design,
+        revise: Revise,
+        status: @escaping @Sendable (PipelineStatus) -> Void,
+        routingProgress: @escaping @Sendable (String) -> Void
+    ) async throws -> (design: Design, check: DoubleCheck) {
+        status(PipelineStatus("Double-checking…"))
+        var check = DoubleCheck()
+        check.found = await Task.detached { DesignReview.findings(in: design) }.value
+        var current = design
+        var findings = check.found
+
+        for round in 1...maxRounds where !findings.isEmpty {
+            status(PipelineStatus(
+                round == 1 ? "Fixing what the checks found…" : "Fixing what's left (round \(round) of \(maxRounds))…",
+                detail: findings.count == 1 ? "1 problem" : "\(findings.count) problems"
+            ))
+            // The board is finished by now. If the AI can't be asked for a
+            // fix (the network, its service), the board stands as it is, its
+            // problems listed, rather than being lost with the failure.
+            let revised: Design, usage: ClaudeUsage
+            do {
+                (revised, usage) = try await revise(current, DesignReview.request(for: findings))
+            } catch {
+                try Task.checkCancellation()
+                if error is CancellationError { throw error }
+                check.stoppedEarly = error.localizedDescription
+                break
+            }
+            check.usage = check.usage + usage
+            try Task.checkCancellation()
+            var fixed = revised
+            if fixed.clearCopper(invalidatedSince: current) && !fixed.nets.isEmpty {
+                status(PipelineStatus("Routing the fixes…"))
+                let routing = await Routing.route(fixed, progress: routingProgress)
+                try Task.checkCancellation()
+                if !routing.cancelled { fixed = routing.design }
+            }
+            let fixedDesign = fixed
+            let remaining = await Task.detached { DesignReview.findings(in: fixedDesign) }.value
+            guard remaining.count < findings.count else { break }
+            current = fixed
+            findings = remaining
+        }
+
+        // Shorts the AI couldn't fix: take the copper out rather than leave
+        // it shorted, and try routing those connections again.
+        if !current.shorts.isEmpty {
+            var cleared = current
+            if cleared.removeShortingCopper() {
+                check.removedShortingCopper = true
+                status(PipelineStatus("Rerouting around the shorts…"))
+                let routing = await Routing.route(cleared, progress: routingProgress)
+                try Task.checkCancellation()
+                // Shorts between pads stay either way; keep the reroute
+                // unless it added any.
+                current = !routing.cancelled && routing.design.shorts.count <= cleared.shorts.count ? routing.design : cleared
+            }
+            let final = current
+            findings = await Task.detached { DesignReview.findings(in: final) }.value
+        }
+        let final = current
+        check.shorts = await Task.detached { final.shorts.count }.value
+        check.remaining = findings
+        return (current, check)
+    }
+}
+
+/// Start: the AI completes the circuit, ground pours and routing follow,
+/// and the double-check fixes what the checks find.
+public enum StartPipeline {
+    public struct Outcome: Sendable {
+        /// The finished board.
+        public var design: Design
+        /// What the AI said about completing the circuit.
+        public var circuit: CircuitResult
+        public var tooLargeToRoute: Bool
+        public var check: DoubleCheck
+        /// Everything the AI calls used, the double-check's included.
+        public var usage: ClaudeUsage
+    }
+
+    /// Completes the circuit of a design, giving back what the call used.
+    public typealias Complete = @Sendable (Design) async throws -> (result: CircuitResult, usage: ClaudeUsage)
+
+    /// Runs Start on `design`. Nil if routing was cancelled.
+    public static func run(
+        _ design: Design,
+        complete: Complete,
+        revise: DoubleCheck.Revise,
+        status: @escaping @Sendable (PipelineStatus) -> Void,
+        routingProgress: @escaping @Sendable (String) -> Void
+    ) async throws -> Outcome? {
+        status(PipelineStatus("Step 1 of 3 · Completing the circuit…"))
+        let (result, usage) = try await complete(design)
+        try Task.checkCancellation()
+
+        status(PipelineStatus("Step 2 of 3 · Adding ground pours…"))
+        var completed = result.design
+        // A connector at an edge faces out, so a cable can reach it.
+        completed.turnEdgeConnectorsOutward()
+        // On a board whose size the AI picked, the parts come together and
+        // the board shrinks around them.
+        // An edge that came in may now be at a connector: it turns too.
+        if completed.intent.boardSize == nil, completed.parts.allSatisfy({ $0.origin == .ai }), completed.compactParts() {
+            completed.turnEdgeConnectorsOutward()
+        }
+        // A connector alone at its edge sits in the middle of it.
+        completed.centerEdgeConnectors()
+        // Its pins' labels will have room beside them.
+        completed.makeRoomForPinLabels()
+        completed.addGroundPours()
+
+        status(PipelineStatus("Step 3 of 3 · Routing…"))
+        let routing = await Routing.route(completed, progress: routingProgress)
+        guard !Task.isCancelled, !routing.cancelled else { return nil }
+        completed = routing.design
+        // A size the AI picked loses the margins nothing needed; one the
+        // user set stays, and so does a board with parts the user placed.
+        if completed.intent.boardSize == nil, completed.parts.allSatisfy({ $0.origin == .ai }) { completed.trimEmptyMargins() }
+
+        var (checked, check) = try await DoubleCheck.run(completed, revise: revise, status: status, routingProgress: routingProgress)
+        // With the parts where they'll stay, each connector's pins get their
+        // nets printed beside them.
+        checked.labelConnectorPins()
+        // The AI's notes were printed before the parts settled: any now over
+        // pads or past the edge move beside the nearest part with room.
+        checked.moveAINotesClear()
+        return Outcome(design: checked, circuit: result, tooLargeToRoute: routing.tooLarge, check: check, usage: usage + check.usage)
+    }
+}

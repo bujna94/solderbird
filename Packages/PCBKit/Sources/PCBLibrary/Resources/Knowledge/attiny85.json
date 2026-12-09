@@ -1,0 +1,141 @@
+{
+  "symbols": [
+    "MCU_Microchip_ATtiny:ATtiny85-20P",
+    "MCU_Microchip_ATtiny:ATtiny85-20S",
+    "MCU_Microchip_ATtiny:ATtiny85-20M",
+    "MCU_Microchip_ATtiny:ATtiny85V-10P",
+    "MCU_Microchip_ATtiny:ATtiny85V-10S",
+    "MCU_Microchip_ATtiny:ATtiny85V-10M"
+  ],
+  "part": "ATtiny85",
+  "sources": [
+    {
+      "title": "Atmel 8-bit AVR Microcontroller with 2/4/8K Bytes In-System Programmable Flash, ATtiny25/V / ATtiny45/V / ATtiny85/V datasheet",
+      "url": "https://ww1.microchip.com/downloads/en/DeviceDoc/Atmel-2586-AVR-8-bit-Microcontroller-ATtiny25-ATtiny45-ATtiny85_Datasheet.pdf",
+      "revision": "Rev. 2586Q–AVR–08/2013"
+    }
+  ],
+  "summary": "An 8-pin AVR with six I/O pins (PB0–PB5), one of which is RESET. The ATtiny85 runs from 2.7 V to 5.5 V (10 MHz at 2.7 V, 20 MHz at 4.5 V) and the ATtiny85V from 1.8 V to 5.5 V (4 MHz at 1.8 V, 10 MHz at 2.7 V). It ships running from the internal 8 MHz RC divided by 8 (1 MHz), so no crystal is needed. A crystal uses PB3 and PB4 and needs 12–22 pF load capacitors. ISP programming uses PB0 (MOSI), PB1 (MISO), PB2 (SCK) and RESET. Programming the RSTDISBL fuse turns RESET into I/O, after which only 12 V high-voltage serial programming works. Place the bypass capacitors as close to VCC and GND as possible; the datasheet gives no value.",
+  "supportParts": [
+    {
+      "role": "Bypass capacitor across VCC and GND",
+      "kind": "capacitor",
+      "value": "value not given in the datasheet",
+      "pins": ["VCC"],
+      "otherEnd": "GND",
+      "placement": "As close to the VCC and GND pins as possible",
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "ATtiny25/45/85 datasheet 2586Q, §17.9, pp. 129–130"
+    },
+    {
+      "role": "Crystal or ceramic resonator between XTAL1 and XTAL2, only when the fuses select the crystal oscillator (the default clock is the internal RC)",
+      "kind": "crystal",
+      "value": "0.4 MHz and up (0.4–0.9 MHz is for ceramic resonators only); the clock must stay within the speed grade for VCC",
+      "pins": ["XTAL1/PB3", "XTAL2/PB4"],
+      "otherEnd": null,
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "ATtiny25/45/85 datasheet 2586Q, §6.2.6 and Table 6-12, pp. 29–30; §6.2.7, p. 30"
+    },
+    {
+      "role": "Crystal load capacitor C1 on XTAL1 (equal to C2)",
+      "kind": "capacitor",
+      "value": "12–22 pF for crystals above 0.9 MHz; for ceramic resonators use the resonator maker's value",
+      "pins": ["XTAL1/PB3"],
+      "otherEnd": "GND",
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "ATtiny25/45/85 datasheet 2586Q, §6.2.6 and Table 6-12, pp. 29–30"
+    },
+    {
+      "role": "Crystal load capacitor C2 on XTAL2 (equal to C1)",
+      "kind": "capacitor",
+      "value": "12–22 pF for crystals above 0.9 MHz; for ceramic resonators use the resonator maker's value",
+      "pins": ["XTAL2/PB4"],
+      "otherEnd": "GND",
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "ATtiny25/45/85 datasheet 2586Q, §6.2.6 and Table 6-12, pp. 29–30"
+    },
+    {
+      "role": "AREF decoupling capacitor, to improve noise immunity of the internal 2.56 V reference",
+      "kind": "capacitor",
+      "value": "value not given in the datasheet",
+      "pins": ["AREF/PB0"],
+      "otherEnd": "GND",
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "ATtiny25/45/85 datasheet 2586Q, §17.3, p. 123"
+    }
+  ],
+  "layout": [
+    {
+      "rule": "Place the bypass capacitors as close to the VCC and GND pins as possible.",
+      "kind": "placement",
+      "pins": ["VCC", "GND"],
+      "cite": "ATtiny25/45/85 datasheet 2586Q, §17.9, p. 129"
+    },
+    {
+      "rule": "For accurate ADC readings, keep analog signal paths short, run analog tracks over an analog ground plane, and keep them well away from fast-switching digital tracks.",
+      "kind": "routing",
+      "pins": [],
+      "cite": "ATtiny25/45/85 datasheet 2586Q, §17.9, p. 129"
+    },
+    {
+      "rule": "On the QFN/MLF package (-20M, V-10M), solder the bottom pad to ground and leave the DNC pads unconnected.",
+      "kind": "grounding",
+      "pins": ["GND"],
+      "cite": "ATtiny25/45/85 datasheet 2586Q, Fig. 1-1, p. 2"
+    },
+    {
+      "rule": "Fit equal load capacitors C1 and C2 from XTAL1 and XTAL2 to GND, as in the crystal oscillator connection figure.",
+      "kind": "placement",
+      "pins": ["XTAL1/PB3", "XTAL2/PB4", "GND"],
+      "cite": "ATtiny25/45/85 datasheet 2586Q, §6.2.6, p. 29"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "VCC",
+      "note": "ATtiny85: 2.7–5.5 V, 10 MHz at 2.7 V and 20 MHz at 4.5 V. ATtiny85V: 1.8–5.5 V, 4 MHz at 1.8 V and 10 MHz at 2.7 V. Absolute maximum is 6.0 V, and the VCC and GND pins carry at most 200 mA DC.",
+      "cite": "ATtiny25/45/85 datasheet 2586Q, Features, p. 1; Abs. max. ratings, p. 161; §21.3, Figs. 21-1 and 21-2, p. 163"
+    },
+    {
+      "pin": "~{RESET}/PB5",
+      "note": "Active-low reset with an internal 30–60 kΩ pull-up. A low pulse longer than 2.5 µs (at 3 V) causes a reset. The pin is rated −0.5 V to +13 V, and high-voltage serial programming applies 11.5–12.5 V to it. Its input thresholds are 0.2·VCC (low) and 0.9·VCC (high). Used as I/O, its drive is weak compared with the other pins.",
+      "cite": "ATtiny25/45/85 datasheet 2586Q, §1.1.4, p. 3; Abs. max. ratings and Table 21-1, p. 161; Table 21-1 note 6, p. 162; Table 21-4, p. 165; §20.6 and Fig. 20-3, p. 155"
+    },
+    {
+      "pin": "~{RESET}/PB5",
+      "note": "Programming the RSTDISBL fuse makes this pin I/O. After that, the part can only be programmed in high-voltage serial mode. With debugWIRE (DWEN fuse), the pin becomes an open-drain line: a pull-up, if fitted, must be 10–20 kΩ, the pin must not be tied directly to VCC, and capacitors or other reset sources on it must be disconnected.",
+      "cite": "ATtiny25/45/85 datasheet 2586Q, Table 20-4 notes 1 and 2, p. 148; §18.3, pp. 139–140"
+    },
+    {
+      "pin": "XTAL1/PB3",
+      "note": "Default clock is the internal 8 MHz RC oscillator divided by 8 (CKSEL = 0010, CKDIV8 programmed), giving 1 MHz, so PB3 and PB4 are free for I/O unless the fuses select a crystal or external clock.",
+      "cite": "ATtiny25/45/85 datasheet 2586Q, §6.2.7, p. 30"
+    },
+    {
+      "pin": "AREF/PB0",
+      "note": "PB0 doubles as the external ADC reference (AREF) and as MOSI for ISP programming. PB1 is MISO and PB2 is SCK, and programming holds RESET low.",
+      "cite": "ATtiny25/45/85 datasheet 2586Q, Fig. 1-1, p. 2; §17.3, p. 123; §20.5 and Table 20-10, p. 151"
+    },
+    {
+      "pin": "PB1",
+      "note": "Every I/O pin is rated 40 mA DC absolute maximum. The output levels are specified at 10 mA (5 V) and 5 mA (3 V), and the sum over all pins must not exceed 60 mA sinking or 60 mA sourcing.",
+      "cite": "ATtiny25/45/85 datasheet 2586Q, Abs. max. ratings and Table 21-1, p. 161; Table 21-1 notes 4 and 5, p. 162"
+    }
+  ],
+  "mistakes": [
+    "Running at 16 or 20 MHz below 4.5 V. The ATtiny85 is limited to 10 MHz at 2.7 V, and the ATtiny85V to 4 MHz at 1.8 V and 10 MHz at 2.7 V (2586Q, p. 1; §21.3, p. 163).",
+    "Programming RSTDISBL to gain a sixth I/O pin, then finding that ISP no longer works. Only a 12 V high-voltage serial programmer can recover the chip (2586Q, Table 20-4 note 2, p. 148).",
+    "Loading the I/O pins beyond 60 mA in total, sinking or sourcing, even though each pin is rated 40 mA (2586Q, Table 21-1 notes 4 and 5, p. 162).",
+    "Tying unused pins straight to VCC or GND, which can draw excessive current if the pin is set as an output. Use the internal pull-up or an external pull resistor instead (2586Q, §10.2.6, p. 57).",
+    "Connecting the DNC pads of the QFN/MLF package. They must be left unconnected (2586Q, Fig. 1-1, p. 2)."
+  ]
+}

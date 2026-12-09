@@ -1,0 +1,653 @@
+import Foundation
+import PCBCore
+import Testing
+@testable import PCBImport
+
+/// A file laid out the way AutoCAD-compatible exporters (LibreCAD, FreeCAD,
+/// ezdxf) write R2000: right-aligned group codes, CRLF line endings, every
+/// section, handles, owner pointers, subclass markers, reactors, extended
+/// data, a block definition, annotation and a paper-space entity. Written by
+/// hand for this test.
+///
+/// The board is 120 × 80 mm with 3 mm corners at (10, 10), and has four
+/// 3.4 mm holes 4 mm in from the edges.
+private let cadExport = """
+  0
+SECTION
+  2
+HEADER
+  9
+$ACADVER
+  1
+AC1015
+  9
+$DWGCODEPAGE
+  3
+ANSI_1252
+  9
+$INSBASE
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  9
+$EXTMIN
+ 10
+10.0
+ 20
+10.0
+ 30
+0.0
+  9
+$EXTMAX
+ 10
+130.0
+ 20
+90.0
+ 30
+0.0
+  9
+$LUNITS
+ 70
+     2
+  9
+$LUPREC
+ 70
+     4
+  9
+$INSUNITS
+ 70
+     4
+  9
+$MEASUREMENT
+ 70
+     1
+  9
+$HANDSEED
+  5
+40
+  0
+ENDSEC
+  0
+SECTION
+  2
+CLASSES
+  0
+ENDSEC
+  0
+SECTION
+  2
+TABLES
+  0
+TABLE
+  2
+LAYER
+  5
+2
+330
+0
+100
+AcDbSymbolTable
+ 70
+     4
+  0
+LAYER
+  5
+10
+330
+2
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+0
+ 70
+     0
+ 62
+     7
+  6
+CONTINUOUS
+370
+    -3
+390
+F
+  0
+LAYER
+  5
+11
+330
+2
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+Outline
+ 70
+     0
+ 62
+     2
+  6
+CONTINUOUS
+  0
+LAYER
+  5
+12
+330
+2
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+Holes
+ 70
+     0
+ 62
+     1
+  6
+CONTINUOUS
+  0
+LAYER
+  5
+13
+330
+2
+100
+AcDbSymbolTableRecord
+100
+AcDbLayerTableRecord
+  2
+Dimensions
+ 70
+     0
+ 62
+     3
+  6
+CONTINUOUS
+  0
+ENDTAB
+  0
+TABLE
+  2
+BLOCK_RECORD
+  5
+1
+330
+0
+100
+AcDbSymbolTable
+ 70
+     3
+  0
+BLOCK_RECORD
+  5
+1F
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*Model_Space
+  0
+BLOCK_RECORD
+  5
+1E
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+*Paper_Space
+  0
+BLOCK_RECORD
+  5
+20
+330
+1
+100
+AcDbSymbolTableRecord
+100
+AcDbBlockTableRecord
+  2
+LOGO
+  0
+ENDTAB
+  0
+ENDSEC
+  0
+SECTION
+  2
+BLOCKS
+  0
+BLOCK
+  5
+21
+330
+20
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockBegin
+  2
+LOGO
+ 70
+     0
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+  3
+LOGO
+  1
+
+  0
+CIRCLE
+  5
+22
+330
+20
+100
+AcDbEntity
+  8
+0
+100
+AcDbCircle
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 40
+500.0
+  0
+ENDBLK
+  5
+23
+330
+20
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockEnd
+  0
+ENDSEC
+  0
+SECTION
+  2
+ENTITIES
+  0
+LWPOLYLINE
+  5
+30
+102
+{ACAD_REACTORS
+330
+3F
+102
+}
+330
+1F
+100
+AcDbEntity
+  8
+Outline
+  6
+ByLayer
+ 62
+   256
+370
+    -1
+100
+AcDbPolyline
+ 90
+        8
+ 70
+     1
+ 43
+0.0
+ 10
+13.0
+ 20
+10.0
+ 10
+127.0
+ 20
+10.0
+ 42
+0.4142135623730951
+ 10
+130.0
+ 20
+13.0
+ 10
+130.0
+ 20
+87.0
+ 42
+0.4142135623730951
+ 10
+127.0
+ 20
+90.0
+ 10
+13.0
+ 20
+90.0
+ 42
+0.4142135623730951
+ 10
+10.0
+ 20
+87.0
+ 10
+10.0
+ 20
+13.0
+ 42
+0.4142135623730951
+1001
+ACAD
+1000
+board edge
+1010
+1.0
+1020
+2.0
+1030
+0.0
+  0
+CIRCLE
+  5
+31
+330
+1F
+100
+AcDbEntity
+  8
+Holes
+100
+AcDbCircle
+ 10
+14.0
+ 20
+14.0
+ 30
+0.0
+ 40
+1.7
+  0
+CIRCLE
+  5
+32
+330
+1F
+100
+AcDbEntity
+  8
+Holes
+100
+AcDbCircle
+ 10
+126.0
+ 20
+14.0
+ 30
+0.0
+ 40
+1.7
+  0
+CIRCLE
+  5
+33
+330
+1F
+100
+AcDbEntity
+  8
+Holes
+100
+AcDbCircle
+ 10
+126.0
+ 20
+86.0
+ 30
+0.0
+ 40
+1.7
+  0
+CIRCLE
+  5
+34
+330
+1F
+100
+AcDbEntity
+  8
+Holes
+100
+AcDbCircle
+ 10
+14.0
+ 20
+86.0
+ 30
+0.0
+ 40
+1.7
+210
+0.0
+220
+0.0
+230
+1.0
+  0
+TEXT
+  5
+35
+330
+1F
+100
+AcDbEntity
+  8
+Dimensions
+100
+AcDbText
+ 10
+10.0
+ 20
+95.0
+ 30
+0.0
+ 40
+2.5
+  1
+Board 120 x 80
+100
+AcDbText
+  0
+DIMENSION
+  5
+36
+330
+1F
+100
+AcDbEntity
+  8
+Dimensions
+100
+AcDbDimension
+  2
+*D1
+ 10
+130.0
+ 20
+0.0
+ 30
+0.0
+ 11
+70.0
+ 21
+2.0
+ 31
+0.0
+ 70
+    32
+100
+AcDbAlignedDimension
+ 13
+10.0
+ 23
+10.0
+ 33
+0.0
+ 14
+130.0
+ 24
+10.0
+ 34
+0.0
+  0
+LINE
+  5
+37
+330
+1F
+100
+AcDbEntity
+  8
+Dimensions
+100
+AcDbLine
+ 10
+10.0
+ 20
+5.0
+ 30
+0.0
+ 11
+130.0
+ 21
+5.0
+ 31
+0.0
+  0
+INSERT
+  5
+38
+330
+1F
+100
+AcDbEntity
+  8
+0
+100
+AcDbBlockReference
+  2
+LOGO
+ 10
+70.0
+ 20
+50.0
+ 30
+0.0
+  0
+LINE
+  5
+39
+330
+1E
+100
+AcDbEntity
+ 67
+     1
+  8
+0
+100
+AcDbLine
+ 10
+0.0
+ 20
+0.0
+ 30
+0.0
+ 11
+297.0
+ 21
+0.0
+ 31
+0.0
+  0
+ENDSEC
+  0
+SECTION
+  2
+OBJECTS
+  0
+DICTIONARY
+  5
+C
+330
+0
+100
+AcDbDictionary
+281
+     1
+  3
+ACAD_GROUP
+350
+D
+  0
+ENDSEC
+  0
+EOF
+
+"""
+
+struct CADExportTests {
+    private var data: Data {
+        Data(cadExport.replacingOccurrences(of: "\n", with: "\r\n").utf8)
+    }
+
+    @Test func importsTheBoardAndIgnoresEverythingElse() throws {
+        let result = try DXFBoardImporter.importBoard(from: data)
+        #expect(result.detectedUnit == .millimeters)
+        #expect(result.layers == ["0", "Dimensions", "Holes", "Outline"])
+        #expect(result.drawingOrigin == .mm(10, 10))
+
+        #expect(result.outline.arcCount == 4)
+        #expect(result.outline.lineCount == 4)
+        #expect(isClose(result.outline.area, 120 * 80 - (4 - .pi) * 9, within: 1e-6))
+        #expect(isClose(result.outline.bounds, Rect(origin: .zero, width: .mm(120), height: .mm(80))))
+
+        #expect(result.cutouts.isEmpty)
+        #expect(Set(result.holes.map(\.position)) == [.mm(4, 4), .mm(116, 4), .mm(116, 76), .mm(4, 76)])
+        #expect(result.holes.allSatisfy { $0.diameter == .mm(3.4) })
+
+        #expect(result.warnings == [
+            "Ignored 1 block reference. Explode blocks in your CAD tool to import their geometry.",
+            "Ignored 1 segment that doesn't form a closed shape.",
+        ])
+    }
+
+    @Test func layerChoiceDropsTheDimensionLine() throws {
+        let result = try DXFBoardImporter.importBoard(from: data, options: DXFImportOptions(layers: ["Outline", "Holes"]))
+        #expect(result.holes.count == 4)
+        #expect(result.warnings.isEmpty)
+    }
+}

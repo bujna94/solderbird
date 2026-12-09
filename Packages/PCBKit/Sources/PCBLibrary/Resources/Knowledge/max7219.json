@@ -1,0 +1,164 @@
+{
+  "layout": [
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Supply Bypassing and Wiring, p. 10",
+      "kind": "placement",
+      "pins": [
+        "V+",
+        "GND"
+      ],
+      "rule": "Place the 10 µF electrolytic and the 0.1 µF ceramic capacitor between V+ and GND as close to the chip as possible."
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Supply Bypassing and Wiring, p. 10",
+      "kind": "placement",
+      "pins": [
+        "DIG_0",
+        "DIG_1",
+        "DIG_2",
+        "DIG_3",
+        "DIG_4",
+        "DIG_5",
+        "DIG_6",
+        "DIG_7",
+        "SEG_A",
+        "SEG_B",
+        "SEG_C",
+        "SEG_D",
+        "SEG_E",
+        "SEG_F",
+        "SEG_G",
+        "SEG_DP"
+      ],
+      "rule": "Place the driver close to the LED display and keep the digit and segment connections as short as possible, to reduce wiring inductance and EMI."
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Pin Description, p. 5; Supply Bypassing and Wiring, p. 10",
+      "kind": "grounding",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Connect both GND pins (4 and 9) to ground."
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Absolute Maximum Ratings, p. 2; Computing Power Dissipation and Table 12, p. 11",
+      "kind": "thermal",
+      "pins": [],
+      "rule": "Check dissipation: PD = V+ × 8 mA + (V+ − VLED) × DUTY × ISEG × N. The datasheet's example (40 mA, 8 segments, duty 31/32, VLED 1.8 V, V+ 5.25 V) gives 1.11 W. The continuous rating at TA = 85 °C is 0.76 W for the wide SO and 0.87 W for the narrow DIP (θJA 85 °C/W and 75 °C/W)."
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, No-Op Register, p. 10",
+      "kind": "routing",
+      "pins": [
+        "DOUT",
+        "DIN",
+        "LOAD",
+        "CLK"
+      ],
+      "rule": "To cascade drivers, connect DOUT of each chip to DIN of the next, and connect all LOAD pins together and all CLK pins together."
+    }
+  ],
+  "mistakes": [
+    "Using an RSET below 9.53 kΩ, or segment current above 40 mA. The maximum recommended segment current is 40 mA (MAX7219/MAX7221 datasheet 19-4452 Rev 3, Intensity Control, p. 8; Selecting RSET, p. 10).",
+    "Scanning three digits or fewer at full current. The digit drivers then dissipate too much, so limit the segment current to 10/20/30 mA for 1/2/3 digits and choose RSET to match (MAX7219/MAX7221 datasheet 19-4452 Rev 3, Scan-Limit Register and Table 9, p. 10).",
+    "Leaving out the 10 µF + 0.1 µF bypass at V+. Peak digit-driver currents cause supply ripple (MAX7219/MAX7221 datasheet 19-4452 Rev 3, Supply Bypassing and Wiring, p. 10).",
+    "Driving logic inputs from a 3.3 V microcontroller without checking levels. VIH is 3.5 V minimum with V+ at 5 V ±10% (MAX7219/MAX7221 datasheet 19-4452 Rev 3, Electrical Characteristics, p. 3).",
+    "Using the scan-limit register to blank digits, such as for leading-zero suppression. It changes the brightness of the digits that remain (MAX7219/MAX7221 datasheet 19-4452 Rev 3, Scan-Limit Register, p. 9)."
+  ],
+  "part": "MAX7219 LED Display Driver",
+  "pinNotes": [
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Pin Description, p. 5; Electrical Characteristics, p. 2",
+      "note": "Supply input: connect to +5 V. It operates from 4.0 V to 5.5 V and is rated −0.3 V to 6 V absolute maximum.",
+      "pin": "V+"
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Pin Description, p. 5; Intensity Control, p. 8; Table 11, p. 11",
+      "note": "Connect RSET from ISET to V+. Peak segment current is about 100 times the current into ISET. The typical circuit uses 9.53 kΩ, which is the minimum and gives about 40 mA. The resistor can be variable to give brightness adjustment.",
+      "pin": "ISET"
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Pin Description, p. 5; Serial-Addressing Modes, p. 6; Electrical Characteristics, p. 3",
+      "note": "Serial data input, shifted in on CLK's rising edge, MSB (D15) first, in 16-bit words. Logic thresholds are VIH 3.5 V min and VIL 0.8 V max. Rated −0.3 V to 6 V.",
+      "pin": "DIN"
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Pin Description, p. 5; Timing Characteristics, p. 3",
+      "note": "Serial clock, 10 MHz maximum (100 ns period, 50 ns high and 50 ns low minimum). On the MAX7219 it shifts data in whatever state LOAD is in.",
+      "pin": "CLK"
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Pin Description, p. 5; Serial-Addressing Modes, p. 6; Timing Characteristics, p. 3",
+      "note": "Data latches on LOAD's rising edge. LOAD must go high with or after the 16th rising clock edge and before the next one, and stay high at least 50 ns. On the MAX7221 this pin is CS, active low.",
+      "pin": "LOAD"
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Pin Description, p. 5",
+      "note": "Daisy-chain output: DIN data appears here 16.5 clocks later, clocked out on CLK's falling edge. It is never high-impedance.",
+      "pin": "DOUT"
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Pin Description, p. 5; Absolute Maximum Ratings, p. 2",
+      "note": "Digit drivers sink current from common-cathode displays (500 mA absolute maximum). The MAX7219 pulls them to V+ when off, so it only suits common-cathode displays.",
+      "pin": "DIG_0"
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Pin Description, p. 5; Absolute Maximum Ratings, p. 2",
+      "note": "Segment drivers (SEG A–G and DP) source current to the anodes (100 mA absolute maximum). On the MAX7219 they are pulled to GND when off.",
+      "pin": "SEG_A"
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Initial Power-Up, p. 7",
+      "note": "At power-up the control registers reset, the display is blanked and the chip enters shutdown mode. Program it before use, or it scans one digit, doesn't decode and sits at minimum intensity.",
+      "pin": "V+"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "19-4452; Rev 3; 7/97",
+      "title": "Maxim MAX7219/MAX7221 Serially Interfaced, 8-Digit LED Display Drivers (as hosted by LCSC for MAX7219CWG+T)",
+      "url": "https://datasheet.lcsc.com/datasheet/pdf/3b178ae47d5d4591ac7df5186640fe4d.pdf?productCode=C9964"
+    }
+  ],
+  "summary": "The MAX7219 is a 5 V serial driver for common-cathode LED displays: up to 8 digits or a 64-LED matrix. A single resistor, RSET, from ISET to V+ sets the peak segment current at about 100 times the current into ISET. The typical circuit uses 9.53 kΩ, which is the minimum and gives about 40 mA. Choose RSET from the datasheet's table for your LED forward voltage, and lower the current when scanning three digits or fewer. Put a 10 µF electrolytic and a 0.1 µF ceramic capacitor from V+ to GND as close to the chip as possible, connect both GND pins, and keep the display wiring short. The logic inputs need 3.5 V for a high level.",
+  "supportParts": [
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Typical Application Circuit, p. 1; Pin Description, p. 5; Intensity Control, p. 8; Table 11, p. 11",
+      "kind": "resistor",
+      "otherEnd": "V+",
+      "pins": [
+        "ISET"
+      ],
+      "required": true,
+      "role": "Segment-current set resistor (RSET); peak segment current is about 100 × the current into ISET",
+      "value": "9.53 kΩ minimum (about 40 mA). From Table 11, at ISEG = 40/30/20/10 mA and VLED = 2.0 V: 11.8/17.1/28.0/63.7 kΩ. Use 47 kΩ when external segment drivers do the current sourcing."
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Supply Bypassing and Wiring, p. 10",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "V+"
+      ],
+      "placement": "Between V+ and GND, as close to the chip as possible",
+      "required": true,
+      "role": "Bulk supply capacitor against ripple from the peak digit-driver currents",
+      "value": "10 µF electrolytic"
+    },
+    {
+      "cite": "MAX7219/MAX7221 datasheet 19-4452 Rev 3, Supply Bypassing and Wiring, p. 10",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "V+"
+      ],
+      "placement": "Between V+ and GND, as close to the chip as possible",
+      "required": true,
+      "role": "Ceramic supply bypass capacitor",
+      "value": "0.1 µF ceramic"
+    }
+  ],
+  "symbols": [
+    "Driver_LED:MAX7219"
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "layout" : [
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 14; Fig. 3-3, p. 9",
+      "kind" : "grounding",
+      "pins" : [
+        "VSS"
+      ],
+      "rule" : "Tie the exposed pad (the device's only VSS) to ground with multiple vias."
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §6.2.1, p. 43",
+      "kind" : "thermal",
+      "pins" : [
+        "VSS"
+      ],
+      "rule" : "Solder the exposed pad to thermal vias into the inner planes; the published thermal resistance (θJA 40.1 °C/W) assumes this on a 2S2P board."
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §1.0, p. 4; §5.1.29, p. 29",
+      "kind" : "routing",
+      "pins" : [
+        "USBDM_UP",
+        "USBDP_UP",
+        "USBDM_DN1/PRT_DIS_M1",
+        "USBDP_DN1/PRT_DIS_P1",
+        "USBDM_DN2/PRT_DIS_M2",
+        "USBDP_DN2/PRT_DIS_P2",
+        "USBDM_DN3/PRT_DIS_M3",
+        "USBDP_DN3/PRT_DIS_P3",
+        "USBDM_DN4/PRT_DIS_M4",
+        "USBDP_DN4/PRT_DIS_P4"
+      ],
+      "rule" : "Route each USB D+/D- pair straight to its connector without crossing; use PortSwap (register FAh) to swap D+/D- rather than crossing traces or uneven lengths."
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 14",
+      "kind" : "keepout",
+      "pins" : [
+        "TEST"
+      ],
+      "rule" : "Do not route any trace to the TEST pin; leave it unconnected or tie it to ground."
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §7.1 Table 7-1, Note 7-1, p. 44",
+      "kind" : "routing",
+      "pins" : [
+        "XTALIN/CLKIN",
+        "XTALOUT"
+      ],
+      "rule" : "Account for the trace capacitance and the parasitic capacitance between the XTALIN and XTALOUT traces when sizing the load capacitors."
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 14",
+      "kind" : "placement",
+      "pins" : [
+        "CRFILT",
+        "PLLFILT"
+      ],
+      "rule" : "Use low-ESR capacitors on CRFILT and PLLFILT, returned to VSS."
+    }
+  ],
+  "mistakes" : [
+    "Leaving the exposed pad unsoldered or poorly via'd: it is the chip's only ground (DS00001692C, §3.3 Table 3-2, p. 14).",
+    "Putting I2C pull-ups on SCL/SDA while expecting default strap mode: SCL is also CFG_SEL0, and straps are disabled in I2C/SMBus mode. EEPROM mode with a missing or blank EEPROM loads all-zero configuration (DS00001692C, Table 5-1, p. 19; §5.2, p. 32).",
+    "Letting the 3.3 V supply rise slower than 400 µs without holding RESET_N low until the supplies settle (DS00001692C, Note 6-2, p. 40).",
+    "Using a standard ~0.8 A port power switch on a battery-charging port: those ports must supply 1.5 A on VBUS (DS00001692C, §4.1, p. 17).",
+    "Connecting upstream VBUS directly to VBUS_DET instead of through the 2:1 divider; on a permanently attached self-powered design, leaving VBUS_DET without a host-controlled or 3.3 V source (DS00001692C, §3.3 Table 3-2, p. 12)."
+  ],
+  "part" : "USB2514B USB Hub",
+  "pinNotes" : [
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 14",
+      "note" : "The exposed pad is the only ground connection and must be connected to ground.",
+      "pin" : "VSS"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §6.1–6.2, p. 39; Note 6-2, p. 40",
+      "note" : "Connect both VDD33 pins (15, 23) and all VDDA33 pins to one 3.3 V supply (3.0–3.6 V, abs max 4.6 V). Rise time must be ≤400 µs, or up to 100 ms if RESET_N is held low until 1 µs after supplies are in range.",
+      "pin" : "VDD33"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, Table 3-1, p. 11; §6.2, p. 39",
+      "note" : "Pins 5, 10, 29 and 36 are the 3.3 V analog supply, fed from the same 3.0–3.6 V rail.",
+      "pin" : "VDDA33"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 13; Table 5-1, p. 19",
+      "note" : "CFG_SEL0 strap, latched on the rising edge of RESET_N. CFG_SEL[1:0]: 00 = default with straps (self-powered); 01 = SMBus slave; 10 = default, bus-powered; 11 = I2C EEPROM.",
+      "pin" : "SCL/SMBCLK/CFG_SEL0"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 13; §3.3.1.3, p. 15",
+      "note" : "CFG_SEL1 strap, latched on the rising edge of RESET_N. Strap high or low with a 47–100 kΩ resistor; an LED can share the resistor, and its polarity follows the strap.",
+      "pin" : "HS_IND/CFG_SEL1"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §5.5.1, p. 35",
+      "note" : "Schmitt-trigger input. Hold low for at least 1 µs after all supplies are in range. The hub is operational 500 µs after release.",
+      "pin" : "RESET_N"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 12",
+      "note" : "Detachable hub: connect to upstream VBUS through a 2:1 divider. Self-powered hub with a permanently attached host: must connect to a host control output or to the host's 3.3 V rail (typically VDD33).",
+      "pin" : "VBUS_DET"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §1.0, p. 4; Table 3-2, p. 12",
+      "note" : "Over-current sense inputs (OCS_N1–4) have internal pull-ups.",
+      "pin" : "OCS_N1"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3.1.2, p. 15; §4.1, p. 17",
+      "note" : "PRTPWR1–4/BC_EN1–4 have internal pull-downs (strap 0 = no battery charging). Strap high with a pull-up to enable battery charging; port power is then switched on right after reset, before enumeration.",
+      "pin" : "PRTPWR1/BC_EN1"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 14",
+      "note" : "NON_REM0 strap, sampled at RESET_N release in strap mode. Combined with NON_REM1 it selects the non-removable ports and the LED polarity (active low for 01 and 11).",
+      "pin" : "SUSP_IND/LOCAL_PWR/NON_REM0"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 13; §5.2.3, p. 32",
+      "note" : "NON_REM1 strap in default mode. In EEPROM/SMBus mode it is open-drain SDA, which needs an external pull-up.",
+      "pin" : "SDA/SMBDATA/NON_REM1"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §6.1–6.2, p. 39; §7.2, p. 45",
+      "note" : "Must not exceed VDD33 (abs max 4.0 V). An external 24 MHz clock should be 1.2 V CMOS level, ±350 ppm, jitter <100 ps rms.",
+      "pin" : "XTALIN/CLKIN"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 13; §6.1, p. 39; §7.1, p. 44",
+      "note" : "Weak output (<1 mA), 1.2 V p-p, abs max 2.5 V. Leave unconnected when an external clock drives XTALIN. A 1 MΩ feedback resistor is built in.",
+      "pin" : "XTALOUT"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 14",
+      "note" : "Leave unconnected or tie to ground; route no signal to it.",
+      "pin" : "TEST"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 12",
+      "note" : "To disable a downstream port in strap mode, pull both its DP and DM pins to 3.3 V through 10 kΩ. They are sampled at RESET_N release.",
+      "pin" : "USBDP_DN1/PRT_DIS_P1"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "DS00001692C (10-20-15)",
+      "title" : "USB251xB/xBi USB 2.0 Hi-Speed Hub Controller (data sheet)",
+      "url" : "http://ww1.microchip.com/downloads/en/DeviceDoc/00001692C.pdf"
+    }
+  ],
+  "summary" : "The USB2514B runs from a single 3.3 V supply (VDD33 and all VDDA33 pins, 3.0–3.6 V). Its only ground is the exposed pad, which must be soldered down with multiple vias. It needs a 12.0 kΩ ±1% RBIAS resistor to ground and a 24 MHz clock: either a parallel-resonant crystal with load capacitors (about 18 pF each) or an external 1.2 V CMOS clock. Set the configuration mode with the CFG_SEL[1:0] straps, which are read when RESET_N rises. Wire VBUS_DET to match how the hub is attached, and make sure supply rise time and RESET_N timing meet the datasheet limits.",
+  "supportParts" : [
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 12",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "RBIAS"
+      ],
+      "required" : true,
+      "role" : "USB transceiver bias resistor",
+      "value" : "12.0 kΩ ±1%"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §7.1 Fig. 7-1, p. 44; §3.3 Table 3-2, p. 13",
+      "kind" : "crystal",
+      "otherEnd" : "XTALOUT",
+      "pins" : [
+        "XTALIN/CLKIN",
+        "XTALOUT"
+      ],
+      "required" : false,
+      "role" : "24 MHz crystal between XTALIN/CLKIN and XTALOUT (alternative: external 24 MHz clock into XTALIN/CLKIN)",
+      "value" : "24 MHz, parallel resonant, fundamental mode, ±350 ppm"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §7.1 Fig. 7-2, Note 7-2, p. 44",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "XTALIN/CLKIN"
+      ],
+      "required" : false,
+      "role" : "Crystal load capacitor C1 on XTALIN; C1 = 2×(CL−C0)−CS1",
+      "value" : "≈18 pF typical (calculate from crystal CL and stray capacitance)"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §7.1 Fig. 7-2, Note 7-2, p. 44",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "XTALOUT"
+      ],
+      "required" : false,
+      "role" : "Crystal load capacitor C2 on XTALOUT; C2 = 2×(CL−C0)−CS2",
+      "value" : "≈18 pF typical (calculate from crystal CL and stray capacitance)"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 14",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "CRFILT"
+      ],
+      "required" : false,
+      "role" : "Core regulator filter capacitor (optional; pin may be left unconnected)",
+      "value" : "up to 0.1 µF, low ESR"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 14",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "PLLFILT"
+      ],
+      "required" : false,
+      "role" : "PLL regulator filter capacitor (optional; pin may be left unconnected)",
+      "value" : "up to 0.1 µF, low ESR"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 12",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "VBUS_DET"
+      ],
+      "required" : false,
+      "role" : "VBUS_DET 2:1 divider, upper resistor from upstream VBUS (detachable hub)",
+      "value" : "100 kΩ"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 12",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VBUS_DET"
+      ],
+      "required" : false,
+      "role" : "VBUS_DET 2:1 divider, lower resistor to ground (detachable hub)",
+      "value" : "100 kΩ"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §5.2.3, p. 32",
+      "kind" : "resistor",
+      "otherEnd" : "VDD33",
+      "pins" : [
+        "SDA/SMBDATA/NON_REM1"
+      ],
+      "required" : false,
+      "role" : "I2C/SMBus pull-up on SDA (EEPROM or SMBus mode)",
+      "value" : "10 kΩ to VDD33"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §5.2.3, p. 32",
+      "kind" : "resistor",
+      "otherEnd" : "VDD33",
+      "pins" : [
+        "SCL/SMBCLK/CFG_SEL0"
+      ],
+      "required" : false,
+      "role" : "I2C/SMBus pull-up on SCL (EEPROM or SMBus mode; also sets CFG_SEL0 = 1)",
+      "value" : "10 kΩ to VDD33"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3.1 Table 3-3, p. 14; §3.3.1.3 Fig. 3-6, p. 15",
+      "kind" : "resistor",
+      "pins" : [
+        "HS_IND/CFG_SEL1"
+      ],
+      "required" : false,
+      "role" : "CFG_SEL1 strap/LED resistor (pull-up = 1, pull-down = 0)",
+      "value" : "47–100 kΩ"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3.1 Table 3-3, p. 14; §3.3.1.3, p. 15",
+      "kind" : "resistor",
+      "pins" : [
+        "SUSP_IND/LOCAL_PWR/NON_REM0"
+      ],
+      "required" : false,
+      "role" : "NON_REM0 strap/LED resistor (strap mode)",
+      "value" : "47–100 kΩ"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3.1 Table 3-3, p. 14; §3.3.1.2, p. 15; §4.0 Fig. 4-1, p. 17",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "PRTPWR1/BC_EN1",
+        "PRTPWR2/BC_EN2",
+        "PRTPWR3/BC_EN3",
+        "PRTPWR4/BC_EN4"
+      ],
+      "required" : false,
+      "role" : "Battery-charging strap pull-up (RSTRAP); omit for strap 0 (internal pull-down)",
+      "value" : "10 kΩ to 3.3 V"
+    },
+    {
+      "cite" : "USB251xB/xBi datasheet DS00001692C, §3.3 Table 3-2, p. 12",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "USBDM_DN1/PRT_DIS_M1",
+        "USBDP_DN1/PRT_DIS_P1",
+        "USBDM_DN2/PRT_DIS_M2",
+        "USBDP_DN2/PRT_DIS_P2",
+        "USBDM_DN3/PRT_DIS_M3",
+        "USBDP_DN3/PRT_DIS_P3",
+        "USBDM_DN4/PRT_DIS_M4",
+        "USBDP_DN4/PRT_DIS_P4"
+      ],
+      "required" : false,
+      "role" : "Port-disable pull-ups: fit on both D+ and D- of an unused downstream port",
+      "value" : "10 kΩ to 3.3 V"
+    }
+  ],
+  "symbols" : [
+    "Interface_USB:USB2514B_Bi"
+  ]
+}

@@ -1,0 +1,425 @@
+{
+  "layout": [
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 10; §21.1, p. 79",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Connect the exposed die pad to a solid GND plane with as many thermal vias as possible. It is the ground for the power stage and analog circuits."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §21.2, p. 79",
+      "kind": "grounding",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Connect all GND pins under the device to a common ground area with the die pad, and treat the plane under the pad as the star point."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.5, p. 14; §21.2, p. 79",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Tie the top-layer copper to a large GND plane to spread heat. Take particular care with thermal layout at 1.4A RMS or more."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.1, p. 12; §21.3, p. 79",
+      "kind": "placement",
+      "pins": [
+        "5VOUT"
+      ],
+      "rule": "Place the 5VOUT capacitor right at the pin and return it directly to the die pad or nearest GND pin. Don't share that return with other loads or vias, and keep the connections short and wide."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 10; §21.3, p. 79",
+      "kind": "placement",
+      "pins": [
+        "VS"
+      ],
+      "rule": "Place the VS ceramic and bulk capacitors close to the device, with the shortest possible loop to the GND pad."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.1, p. 12",
+      "kind": "placement",
+      "pins": [
+        "BRA",
+        "BRB",
+        "VS",
+        "5VOUT",
+        "VCC_IO"
+      ],
+      "rule": "Place the sense resistors and all filter capacitors as close as possible to their pins."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §8, p. 50; §21.2, p. 79",
+      "kind": "routing",
+      "pins": [
+        "BRA",
+        "BRB"
+      ],
+      "rule": "Lay out the sense resistors symmetrically, with short, straight traces of equal length. Give each its own via(s) to GND, with no shared ground trace or via between them, and keep any other current off their connections."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §10, pp. 54–55",
+      "kind": "routing",
+      "pins": [
+        "BRA",
+        "BRB"
+      ],
+      "rule": "In internal RDSon mode, connect BRA and BRB to GND by the shortest possible path near the package, because trace resistance adds to the effective sense resistance."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §19, p. 73",
+      "kind": "routing",
+      "pins": [
+        "VS",
+        "GND"
+      ],
+      "rule": "Keep GND and VS connections low-inductance. Stray inductance causes supply ringing and overshoot near the 33V maximum."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §21.3, p. 79",
+      "kind": "keepout",
+      "pins": [
+        "OA1",
+        "OA2",
+        "OB1",
+        "OB2"
+      ],
+      "rule": "Keep high-impedance signal traces away from the motor output traces over long runs, because the outputs' high dV/dt couples into them."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 9; §18, p. 72",
+      "kind": "routing",
+      "pins": [
+        "CLK"
+      ],
+      "rule": "When using the internal clock, tie CLK to GND near the IC with a short connection."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §13.1, p. 61",
+      "kind": "routing",
+      "pins": [
+        "STEP",
+        "DIR"
+      ],
+      "rule": "If STEP and DIR come from far away or over cables, filter them or send them differentially."
+    }
+  ],
+  "mistakes": [
+    "The MS1/MS2 table differs from the TMC2208: MS1 high alone gives 1/32 and MS2 high alone gives 1/64 (TMC2209 datasheet rev 1.02, §3.4, p. 14).",
+    "Omitting the sense resistors without switching the chip to internal-Rsense mode (GCONF or OTP) before enabling the driver. Start with ENN high (TMC2209 datasheet rev 1.02, §3.2, pp. 12–13).",
+    "Sharing a ground trace or via between the two sense resistors, or between the 5VOUT capacitor and other loads. This causes current coupling and ripple errors (TMC2209 datasheet rev 1.02, §8, p. 50; §21.2–21.3, p. 79).",
+    "Driving VREF more than 10% above both VCC_IO and 5VOUT, which enables a test mode (TMC2209 datasheet rev 1.02, §19, p. 73).",
+    "Not enough thermal copper and vias under the pad. In the 5x5mm QFN, PCB thermal design becomes critical at 1.4A RMS or more (TMC2209 datasheet rev 1.02, §3.5, p. 14; §21.1, p. 79)."
+  ],
+  "part": "TMC2209 Stepper Driver",
+  "pinNotes": [
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 9; §3.2 Fig. 3.2, p. 13; §3.6, p. 15",
+      "note": "Active low. A high level switches the power stage off and leaves the outputs floating; a high level also clears DIAG errors. Drive it low during standby. In internal RDSon mode, start with it high until the internal sense mode is set.",
+      "pin": "~{EN}"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 9; §18, p. 72",
+      "note": "Tie to GND for the internal 12MHz clock, or drive a clean external clock of 4–16MHz (8–13.4MHz typical) with about 50% duty. The first rising edge switches the chip to the external clock.",
+      "pin": "CLK"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.4, p. 14; §4.1, p. 17; §4.3, p. 18",
+      "note": "Without UART, GND enables automatic standstill current reduction and VCC_IO disables it. With UART, the line must idle high and pdn_disable must be set. The pin uses VCC_IO logic levels.",
+      "pin": "~{PD}/UART"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 9; §3.4, p. 14",
+      "note": "Internal pull-down. Strap to GND or VCC_IO for microstep resolution (with MS2: 00=1/8, 01=1/32, 10=1/64, 11=1/16). It is also UART address bit 0.",
+      "pin": "MS1/AD0"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 9; §3.4, p. 14",
+      "note": "Internal pull-down. Microstep select bit 2 and UART address bit 1.",
+      "pin": "MS2/AD1"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 9; §3.4, p. 14",
+      "note": "Internal pull-down and may be left open. Low or open selects StealthChop; VCC_IO selects SpreadCycle.",
+      "pin": "SPREAD"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 10; §3.3, p. 14; §3.6, p. 15",
+      "note": "100kΩ pull-down and may be left open. Pull it to VCC_IO for low-power standby; ENN and VREF must then be low and VCC_IO must stay powered. Standby does not work when 5VOUT is bridged to an external 5V supply.",
+      "pin": "STDBY"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §9, p. 51; §9.1, pp. 52–53; §19, p. 73; §20.2, p. 77",
+      "note": "Left open, it sits at 5VOUT/2 and gives 100% current. Between 0.5V and 2.5V the current scales linearly. Absolute maximum is 6V, and VREF must not exceed both VCC_IO and 5VOUT by more than 10%, or the chip enters a test mode. In internal-sense mode it takes a reference current through RREF.",
+      "pin": "VREF"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 10",
+      "note": "Internal pull-down.",
+      "pin": "DIR"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.1, p. 12; §19, p. 73; §20.1, p. 73",
+      "note": "3.0–5.25V I/O supply (may drop to 1.5V in standby). It can be fed from 5VOUT or an external 3.3V regulator. Logic inputs must not exceed VCC_IO+0.5V.",
+      "pin": "VCC_IO"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §19, p. 73",
+      "note": "Internal regulator output. Total load (internal plus external) is 25mA maximum, and dissipation (VS−5V)×I must stay under 0.5W.",
+      "pin": "5VOUT"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 10; §19, p. 73; §20.1, p. 73",
+      "note": "Connect both VS pins (22 and 28) to the motor supply: 5.5–29V with the internal regulator, 32V absolute maximum with an inductive load. A 4.7–5.4V supply works only with 5VOUT bridged to it.",
+      "pin": "VS"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 10",
+      "note": "Sense resistor to GND for coil A. In internal-sense mode, tie it directly to GND.",
+      "pin": "BRA"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 10",
+      "note": "Sense resistor to GND for coil B. In internal-sense mode, tie it directly to GND.",
+      "pin": "BRB"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 10",
+      "note": "Unused. It may be connected to GND for easier routing.",
+      "pin": "NC"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, pp. 9–10",
+      "note": "Connect pins 3 and 18 to the GND plane near the pins. The exposed pad (symbol pin 29) is the power and analog ground.",
+      "pin": "GND"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 9",
+      "note": "Push-pull output, high on a driver error or stall.",
+      "pin": "DIAG"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "Rev. 1.02 / 2019-MAY-14",
+      "title": "TMC2209/TMC2226 family Datasheet – Step/Dir Drivers for Two-Phase Bipolar Stepper Motors up to 2.8A peak",
+      "url": "https://datasheet.lcsc.com/datasheet/pdf/1bc47021bea1eea7a1f2a7a8cd8f5b6d.pdf"
+    }
+  ],
+  "summary": "The TMC2209 needs its charge pump (22nF 50V from CPO to CPI, 100nF from VCP to VS), a 2.2–4.7µF ceramic on 5VOUT with a short, unshared return to the die pad, 100nF on VCC_IO, and VS decoupling of ceramics plus about 100µF of low-ESR bulk close to the chip. Coil current is set by low-inductance sense resistors from BRA and BRB to GND. Each resistor needs its own ground connection. In internal RDSon mode, tie BRA and BRB straight to GND and fit RREF from 5VOUT to VREF instead. The exposed pad is the power and analog ground and the main heat path, so give it as many vias as possible into a solid GND plane, especially at 1.4A RMS or more.",
+  "supportParts": [
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 9; §3.1 Fig. 3.1, p. 12; §21.3, p. 79",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "5VOUT"
+      ],
+      "placement": "As close as possible to 5VOUT, with its ground return going straight to the die pad or nearest GND pin and not shared with other loads or vias",
+      "required": true,
+      "role": "5VOUT internal regulator filter capacitor",
+      "value": "2.2µF 6.3V ceramic (2.2–4.7µF range)"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 9; §3.1 Fig. 3.1, p. 12",
+      "kind": "capacitor",
+      "otherEnd": "CPI",
+      "pins": [
+        "CPO"
+      ],
+      "placement": "Close to the IC",
+      "required": true,
+      "role": "Charge pump flying capacitor",
+      "value": "22nF 50V"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 9; §3.1 Fig. 3.1, p. 12",
+      "kind": "capacitor",
+      "otherEnd": "VS",
+      "pins": [
+        "VCP"
+      ],
+      "placement": "Close to the IC",
+      "required": true,
+      "role": "Charge pump storage capacitor",
+      "value": "100nF 16V"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §2.2, p. 10; §3.1 Fig. 3.1, p. 12; §21.3, p. 79",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VS"
+      ],
+      "placement": "Near the VS pins, with the shortest possible loop to the GND pad",
+      "required": true,
+      "role": "VS motor supply ceramic decoupling (two shown)",
+      "value": "2 × 100nF ceramic"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.1, p. 12; §21.3, p. 79",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VS"
+      ],
+      "placement": "Near the driver",
+      "required": false,
+      "role": "VS bulk capacitor",
+      "value": "100µF low-ESR electrolytic (§21.3: 47µF or larger); must handle the chopper ripple current"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.1 Fig. 3.1, p. 12",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VCC_IO"
+      ],
+      "placement": "Close to the VCC_IO pin",
+      "required": true,
+      "role": "VCC_IO decoupling",
+      "value": "100nF"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.1 Fig. 3.1, p. 12; §8, p. 50; §10, p. 55; §21.2, p. 79",
+      "kind": "resistor",
+      "otherEnd": "GND",
+      "pins": [
+        "BRA",
+        "BRB"
+      ],
+      "placement": "Next to BRA and BRB, laid out symmetrically with short, straight traces of equal length. Each resistor gets its own via(s) to the GND plane, with no shared ground trace.",
+      "required": false,
+      "role": "Coil A and coil B current sense resistors (RSA, RSB), external-sense mode",
+      "value": "Set by motor current, e.g. 100mΩ for 2A or 220mΩ for 1A RMS (table §8). Low-inductance SMD type (e.g. 1206), 0.5W. 1% recommended for precise current."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.2 Fig. 3.2, p. 13; §9, p. 51; §10, p. 54",
+      "kind": "resistor",
+      "otherEnd": "5VOUT",
+      "pins": [
+        "VREF"
+      ],
+      "required": false,
+      "role": "RREF current reference resistor, internal RDSon sensing mode only (replaces the sense resistors)",
+      "value": "6.2k–33k per the RREF table, e.g. 10k ≈ 0.96A RMS. A tiny resistor such as 0603."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §9.1 Fig. 9.1, p. 53",
+      "kind": "resistor",
+      "otherEnd": "5VOUT",
+      "pins": [
+        "VREF"
+      ],
+      "required": false,
+      "role": "VREF fixed divider for analog current scaling",
+      "value": "R1/R2 divider from 5VOUT or a precise reference, R1+R2 ≥ 10k, giving 1–2.4V"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §9.1, pp. 53",
+      "kind": "resistor",
+      "pins": [
+        "VREF"
+      ],
+      "placement": "At the VREF pin",
+      "required": false,
+      "role": "VREF PWM-to-analog low-pass filter",
+      "value": "22k series resistor with 1µF to GND, PWM above 20kHz"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.3 Fig. 3.3, pp. 13–14",
+      "kind": "resistor",
+      "otherEnd": "supply",
+      "pins": [
+        "5VOUT"
+      ],
+      "required": false,
+      "role": "5V-only supply: 5VOUT bypass resistor from external 5V and larger 5VOUT capacitor",
+      "value": "10Ω (with 10µF 6.3V on 5VOUT). Leave it out if standby is needed. The external supply must not exceed 5.5V."
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.7 Fig. 3.4, p. 15",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "OA1",
+        "OA2",
+        "OB1",
+        "OB2"
+      ],
+      "placement": "At the driver outputs",
+      "required": false,
+      "role": "ESD/EMI capacitors on motor outputs",
+      "value": "470pF 100V (100pF–1nF range)"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.7 Fig. 3.4, p. 15",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "BRA",
+        "BRB"
+      ],
+      "required": false,
+      "role": "Capacitor across the sense resistor in the ESD protection scheme",
+      "value": "100nF 16V"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.7 Fig. 3.4, p. 15",
+      "kind": "ferriteBead",
+      "pins": [
+        "OA1",
+        "OA2",
+        "OB1",
+        "OB2"
+      ],
+      "placement": "Between the driver outputs and the motor connector",
+      "required": false,
+      "role": "Series ferrite/inductor in motor output lines (LC filter)",
+      "value": "50Ω @ 100MHz, rated for full motor coil current"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §3.7 Fig. 3.4, p. 15",
+      "kind": "other",
+      "pins": [
+        "OA1",
+        "OA2",
+        "OB1",
+        "OB2"
+      ],
+      "placement": "At the motor connector",
+      "required": false,
+      "role": "Varistors across each coil, against live-plug overvoltage (optional extra varistors to GND)",
+      "value": "Varistor rated for the supply voltage"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §4.3 Fig. 4.1, p. 18",
+      "kind": "resistor",
+      "pins": [
+        "~{PD}/UART"
+      ],
+      "placement": "Between MCU TXD and the shared PDN_UART line",
+      "required": false,
+      "role": "UART single-wire series resistor (MCU TXD to PDN_UART line, RXD connected directly)",
+      "value": "1k"
+    },
+    {
+      "cite": "TMC2209 datasheet rev 1.02, §4.4 Fig. 4.2, p. 19",
+      "kind": "resistor",
+      "otherEnd": "VCC_IO",
+      "pins": [
+        "~{PD}/UART"
+      ],
+      "required": false,
+      "role": "PDN_UART pull-up when multiple drivers are addressed through analog switches",
+      "value": "22k"
+    }
+  ],
+  "symbols": [
+    "Driver_Motor:TMC2209-LA"
+  ]
+}

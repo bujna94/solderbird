@@ -1,0 +1,69 @@
+{
+  "layout" : [
+
+  ],
+  "mistakes" : [
+    "Supplying VCC from 5V: the part is specified at 3.3V ±5%, and 6.0V is the absolute maximum (only the logic inputs are 5V-interoperable). SP3485 datasheet rev 1.0.0, p. 1–2",
+    "Swapping A and B: A is the non-inverting line and B the inverting one, so swapping them inverts the data. SP3485 datasheet rev 1.0.0, Pin Function, p. 4",
+    "Holding DE high when not transmitting: the driver keeps driving the shared half-duplex bus; DE must be low to release it. SP3485 datasheet rev 1.0.0, Description/Driver and Table 1, p. 7",
+    "Assuming RO is always driven: it is high impedance while ~{RE} is high. SP3485 datasheet rev 1.0.0, Table 2, p. 7",
+    "Exceeding the bus limits: the bus allows at most 32 transceivers, and the driver is specified for a 54Ω differential load (≥1.5V into 27Ω per Figure 1). SP3485 datasheet rev 1.0.0, p. 1, p. 2, p. 7"
+  ],
+  "part" : "SP3485 RS485 Transceiver",
+  "pinNotes" : [
+    {
+      "cite" : "SP3485 datasheet rev 1.0.0, Absolute Maximum Ratings and Electrical Characteristics, p. 2",
+      "note" : "Run from 3.3V ±5%. The absolute maximum is 6.0V.",
+      "pin" : "VCC"
+    },
+    {
+      "cite" : "SP3485 datasheet rev 1.0.0, Description/Receiver and Table 2, p. 7; Electrical Characteristics, p. 2",
+      "note" : "Receiver enable, active low. Low enables RO; high puts RO in high impedance. Do not leave it floating. Logic thresholds are VIH 2.0V min and VIL 0.8V max, and the input range is -0.3V to 6.0V, so 5V logic is OK.",
+      "pin" : "~{RE}"
+    },
+    {
+      "cite" : "SP3485 datasheet rev 1.0.0, Description/Driver and Table 1, p. 7; Electrical Characteristics, p. 2",
+      "note" : "Driver enable, active high. High drives A/B; low puts A/B in high impedance. Drive it from the MCU and do not leave it floating. VIH is 2.0V and VIL is 0.8V. ~{RE} and DE are commonly tied together for half-duplex direction control (practice, not stated in this datasheet).",
+      "pin" : "DE"
+    },
+    {
+      "cite" : "SP3485 datasheet rev 1.0.0, Table 1, p. 7; Absolute Maximum Ratings, p. 2",
+      "note" : "Driver input. DI high drives A high and B low. VIH is 2.0V, VIL is 0.8V, and the input accepts up to 6.0V.",
+      "pin" : "DI"
+    },
+    {
+      "cite" : "SP3485 datasheet rev 1.0.0, Description/Receiver and Table 2, p. 7; Electrical Characteristics, p. 3",
+      "note" : "Receiver output, which swings rail to rail at VCC (3.3V). Fail-safe: RO is high when A/B are open. RO is high impedance whenever ~{RE} is high.",
+      "pin" : "RO"
+    },
+    {
+      "cite" : "SP3485 datasheet rev 1.0.0, Pin Function, p. 4; Description/Receiver, p. 7; Absolute Maximum Ratings, p. 2",
+      "note" : "Non-inverting driver output and receiver input. Common-mode range is -7V to +12V, with an absolute maximum of ±15V. Receiver input resistance is 12kΩ min.",
+      "pin" : "A"
+    },
+    {
+      "cite" : "SP3485 datasheet rev 1.0.0, Pin Function, p. 4; Absolute Maximum Ratings, p. 2",
+      "note" : "Inverting driver output and receiver input. Common-mode range is -7V to +12V, with an absolute maximum of ±15V.",
+      "pin" : "B"
+    },
+    {
+      "cite" : "SP3485 datasheet rev 1.0.0, Pin Function, p. 4",
+      "note" : "Ground connection.",
+      "pin" : "GND"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "1.0.0 (06/19/12)",
+      "title" : "SP3485 +3.3V Low Power Half-Duplex RS-485 Transceiver with 10Mbps Data Rate (Exar, SP3485_100_061912)",
+      "url" : "https://datasheet.lcsc.com/datasheet/pdf/621d20e6d635fc4ea92a536db4271ee0.pdf"
+    }
+  ],
+  "summary" : "The SP3485 is a half-duplex RS-485/RS-422 transceiver that runs from a single 3.3V ±5% supply. Its logic inputs also accept 5V logic. Wire ~{RE} (active low) and DE (active high) so the MCU controls the bus direction, and keep A (non-inverting) and B (inverting) in the right polarity. A/B accept -7V to +12V common mode, and the driver is specified into a 54Ω differential load. One bus can carry up to 32 transceivers.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "Interface_UART:SP3485EN"
+  ]
+}

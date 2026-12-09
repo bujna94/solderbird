@@ -1,0 +1,114 @@
+{
+  "layout": [
+    {
+      "cite": "LM324 datasheet SLOS066AE, §9.3, p. 25; §9.4.1, p. 26; Fig. 9-3, p. 26",
+      "kind": "placement",
+      "pins": [
+        "V+",
+        "V-"
+      ],
+      "rule": "Put a low-ESR 0.1 µF ceramic bypass capacitor from each supply pin to ground, as close to the chip as possible. A single-supply design needs only the one from V+ to ground."
+    },
+    {
+      "cite": "LM324 datasheet SLOS066AE, §9.4.1, p. 26",
+      "kind": "placement",
+      "pins": [
+        "-"
+      ],
+      "rule": "Place the external components close to the chip, with RF and RG next to the inverting input, to keep parasitic capacitance low."
+    },
+    {
+      "cite": "LM324 datasheet SLOS066AE, §9.4.1, p. 26",
+      "kind": "routing",
+      "pins": [
+        "-",
+        "+"
+      ],
+      "rule": "Keep input traces short and away from supply and output traces. Where they must cross a noisy trace, cross at right angles rather than running in parallel."
+    },
+    {
+      "cite": "LM324 datasheet SLOS066AE, §9.4.1, p. 26",
+      "kind": "grounding",
+      "pins": [],
+      "rule": "Use a ground plane and keep analog and digital grounds physically separate, minding where the ground currents flow."
+    },
+    {
+      "cite": "LM324 datasheet SLOS066AE, §9.4.1, p. 26",
+      "kind": "routing",
+      "pins": [
+        "-",
+        "+"
+      ],
+      "rule": "Consider a driven, low-impedance guard ring around high-impedance input traces to reduce leakage from nearby traces."
+    }
+  ],
+  "mistakes": [
+    "Expecting rail-to-rail inputs. The common-mode range is 0 V to VCC − 1.5 V at 25 °C (VCC − 2 V over temperature) (§6.3, p. 6; §8.3.3, p. 23).",
+    "Expecting the output to reach the positive rail. VOH is VCC − 1.5 V with a 2 kΩ load at 25 °C, and only 26–27 V at a 30 V supply. Near ground the output sinks only 12 µA at 200 mV (§6.7, p. 11).",
+    "Exceeding the supply rating. The LM324/LM324A are recommended at 3–30 V with 32 V absolute maximum. The LM2902 is recommended at 3–26 V with 26 V absolute maximum (§6.1, p. 5; §6.3, p. 6).",
+    "Pulling an input below −0.3 V. Limit that input's current to 1 mA, and expect the output phase to be undefined (§8.3.3, p. 23).",
+    "Shorting an output to VCC. Only a short to ground at VCC ≤ 15 V and TA ≤ 25 °C is allowed indefinitely, and only for one amplifier at a time (§6.1 and note 4, p. 5)."
+  ],
+  "part": "LM324 / LM2902 Quad Op Amp",
+  "pinNotes": [
+    {
+      "cite": "LM324 datasheet SLOS066AE, Table 5-1, p. 3; §6.1, p. 5; §6.3, p. 6",
+      "note": "Positive supply (VCC+). The recommended supply is 3–30 V for the LM324/LM324A, 3–26 V for the LM2902 and 3–36 V for the B/BA versions. Absolute maximum is 32 V, 26 V and 40 V respectively. The four amplifiers draw 0.7 mA typical (1.2 mA max) at 5 V, no load.",
+      "pin": "V+"
+    },
+    {
+      "cite": "LM324 datasheet SLOS066AE, Table 5-1, p. 3; §8.1, p. 21",
+      "note": "Negative (lowest) supply (VCC−), or ground for single-supply operation. Split supplies work if their difference is within the supply range and VCC+ is at least 1.5 V above the input common-mode voltage.",
+      "pin": "V-"
+    },
+    {
+      "cite": "LM324 datasheet SLOS066AE, §6.1, p. 5; §6.3, p. 6; §8.3.3, p. 23",
+      "note": "Non-inverting inputs. The valid common-mode range is 0 V to VCC − 1.5 V (VCC − 2 V over temperature). Inputs may go above VCC up to the maximum supply voltage without damage, and down to −0.3 V. At least one input must be in the valid range for the output phase to be correct.",
+      "pin": "+"
+    },
+    {
+      "cite": "LM324 datasheet SLOS066AE, §6.1, p. 5; §8.3.3, p. 23",
+      "note": "Inverting inputs. Same limits as the non-inverting inputs. The differential input may be as large as ±32 V (±26 V for the LM2902).",
+      "pin": "-"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "SLOS066AE – August 1975 – revised September 2025",
+      "title": "LMx24, LMx24x, LMx24xx, LM2902, LM2902x, LM2902xx, LM2902xxx Quadruple Operational Amplifiers",
+      "url": "https://www.ti.com/lit/ds/symlink/lm324.pdf"
+    }
+  ],
+  "summary": "A quad single-supply op amp. The inputs work down to ground but only up to VCC − 1.5 V (VCC − 2 V hot), and the output doesn't reach VCC. The LM324 needs a 3–30 V supply and the LM2902 a 3–26 V supply. Place a 0.1 µF ceramic bypass capacitor close to V+ (and at V− with split supplies), keep the gain resistors at the inverting inputs, and keep input traces short.",
+  "supportParts": [
+    {
+      "cite": "LM324 datasheet SLOS066AE, §9.3, p. 25; §9.4.1, p. 26",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "V+"
+      ],
+      "placement": "As close to the V+ pin as possible",
+      "required": true,
+      "role": "V+ supply bypass capacitor",
+      "value": "0.1 µF low-ESR ceramic"
+    },
+    {
+      "cite": "LM324 datasheet SLOS066AE, §9.4.1, p. 26; Fig. 9-3, p. 26",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "V-"
+      ],
+      "placement": "As close to the V− pin as possible",
+      "required": false,
+      "role": "V− supply bypass capacitor, only for split-supply operation (V− tied to ground needs none)",
+      "value": "0.1 µF low-ESR ceramic"
+    }
+  ],
+  "symbols": [
+    "Amplifier_Operational:LM324",
+    "Amplifier_Operational:LM324A",
+    "Amplifier_Operational:LM2902"
+  ]
+}

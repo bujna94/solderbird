@@ -1,0 +1,15 @@
+{
+  "name": "lipo-charger",
+  "description": "A tiny USB-C LiPo charger: MCP73831 charger, a JST PH 2-pin battery connector, a charge-status LED, about 25 × 20 mm.",
+  "plan": {
+    "boardWidthMM": [15, 40], "boardHeightMM": [12, 35], "copperLayers": [2],
+    "requiredParts": ["mcp73831", "usb-c-16p", "jst-ph-2"],
+    "requiredAnyOf": [["led-0603", "led-0805"]],
+    "maxDecisions": 3, "maxMissingParts": 0
+  },
+  "start": {
+    "requiredNets": ["GND"],
+    "connectedPins": [["mcp73831", ["1", "2", "3", "4", "5"]]],
+    "minAddedParts": 3
+  }
+}

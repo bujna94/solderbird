@@ -1,0 +1,166 @@
+{
+  "symbols": [
+    "Driver_Motor:L293D",
+    "Driver_Motor:L293"
+  ],
+  "part": "L293D / L293 Motor Driver",
+  "sources": [
+    {
+      "title": "L293x Quadruple Half-H Drivers",
+      "url": "https://www.ti.com/lit/ds/symlink/l293.pdf",
+      "revision": "SLRS008D (September 1986, revised January 2016)"
+    }
+  ],
+  "summary": "Four half-H drivers with a 5 V logic supply (VCC1) and a separate motor supply (VCC2, from VCC1 up to 36 V). Bypass both supplies with at least 0.1 µF each. The L293D is rated 600 mA per channel (1.2 A peak) and has internal clamp diodes. The L293 is rated 1 A per channel (2 A peak) and needs external fast clamp diodes for inductive loads. The four GND pins are also the heat sink: solder them to a ground copper area with many vias.",
+  "supportParts": [
+    {
+      "role": "VCC1 (logic supply) bypass capacitor",
+      "kind": "capacitor",
+      "value": "0.1 µF or greater",
+      "pins": [
+        "VCC1"
+      ],
+      "otherEnd": "GND",
+      "placement": "At the VCC1 pin",
+      "maxDistanceMM": null,
+      "required": true,
+      "cite": "L293 datasheet SLRS008D, §10, p. 13; Fig. 13, p. 14"
+    },
+    {
+      "role": "VCC2 (motor supply) bypass capacitor",
+      "kind": "capacitor",
+      "value": "0.1 µF or greater (the layout example uses 1 µF)",
+      "pins": [
+        "VCC2"
+      ],
+      "otherEnd": "GND",
+      "placement": "At the VCC2 pin",
+      "maxDistanceMM": null,
+      "required": true,
+      "cite": "L293 datasheet SLRS008D, §10, p. 13; Fig. 13, p. 14"
+    },
+    {
+      "role": "Pull-up holding both enable inputs high, as in the typical application",
+      "kind": "resistor",
+      "value": "10 kΩ",
+      "pins": [
+        "EN1,2",
+        "EN3,4"
+      ],
+      "otherEnd": "VCC1",
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "L293 datasheet SLRS008D, Fig. 6, p. 9; Fig. 8, p. 10"
+    },
+    {
+      "role": "External high-speed clamp diode from each output to VCC2 (L293 only; the L293D has them inside)",
+      "kind": "diode",
+      "value": "Fast diode (SES5001 in the examples)",
+      "pins": [
+        "1Y",
+        "2Y",
+        "3Y",
+        "4Y"
+      ],
+      "otherEnd": "VCC2",
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "L293 datasheet SLRS008D, §8.1, p. 7; Fig. 6, p. 9; Fig. 11, p. 12"
+    },
+    {
+      "role": "External high-speed clamp diode from GND to each output (L293 only; the L293D has them inside)",
+      "kind": "diode",
+      "value": "Fast diode (SES5001 in the examples)",
+      "pins": [
+        "1Y",
+        "2Y",
+        "3Y",
+        "4Y"
+      ],
+      "otherEnd": "GND",
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "L293 datasheet SLRS008D, §8.1, p. 7; Fig. 6, p. 9; Fig. 11, p. 12"
+    }
+  ],
+  "layout": [
+    {
+      "rule": "Place the chip near the load and keep the output traces short to reduce EMI.",
+      "kind": "placement",
+      "pins": [
+        "1Y",
+        "2Y",
+        "3Y",
+        "4Y"
+      ],
+      "cite": "L293 datasheet SLRS008D, §11.1, p. 14"
+    },
+    {
+      "rule": "Connect the four GND pins to the ground plane with multiple solid vias to carry heat away.",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "cite": "L293 datasheet SLRS008D, Pin Functions, p. 3; §11.1, p. 14"
+    },
+    {
+      "rule": "For high current, solder the GND pins to a copper area or an external heat sink, and connect that copper to electrical ground. The datasheet plots θJA against the size of two square 35 µm copper areas.",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "cite": "L293 datasheet SLRS008D, §10 and Fig. 12, p. 13; Fig. 14, p. 14"
+    },
+    {
+      "rule": "Place the bypass capacitors at the VCC1 and VCC2 pins.",
+      "kind": "placement",
+      "pins": [
+        "VCC1",
+        "VCC2"
+      ],
+      "cite": "L293 datasheet SLRS008D, §10, p. 13; Fig. 13, p. 14"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "VCC1",
+      "note": "Logic supply: 5 V ± 0.5 V (recommended 4.5 V to 7 V; absolute maximum 36 V). It draws up to 60 mA with all outputs low. There is no supply sequencing requirement.",
+      "cite": "L293 datasheet SLRS008D, §6.1 and §6.3, p. 4; §6.5, p. 5; §10, p. 13"
+    },
+    {
+      "pin": "VCC2",
+      "note": "Motor (output) supply, from VCC1 up to 36 V. It can be the same supply as VCC1. It must be able to supply the loads' current.",
+      "cite": "L293 datasheet SLRS008D, §6.3, p. 4; §9.1, p. 9; §10, p. 13"
+    },
+    {
+      "pin": "EN1,2",
+      "note": "Active-high enable for drivers 1 and 2. Low puts 1Y and 2Y in high impedance, which lets the motor coast. EN3,4 does the same for drivers 3 and 4.",
+      "cite": "L293 datasheet SLRS008D, Pin Functions, p. 3; §8.1, p. 7; Table 1, p. 8; Table 2, p. 11"
+    },
+    {
+      "pin": "1A",
+      "note": "Non-inverting inputs (1A–4A), TTL compatible and tolerant to 7 V. High is 2.3 V minimum and low is 1.5 V maximum, so 3.3 V logic qualifies as high.",
+      "cite": "L293 datasheet SLRS008D, §6.1 and §6.3, p. 4; §8.1, p. 7"
+    },
+    {
+      "pin": "1Y",
+      "note": "Outputs 1Y–4Y. L293D: 600 mA continuous, 1.2 A peak (non-repetitive, ≤ 100 µs), internal clamp diodes. L293: 1 A continuous, 2 A peak (non-repetitive, ≤ 5 ms), no internal diodes. At rated current VOH can be as low as VCC2 − 1.8 V and VOL as high as 1.8 V. Output voltage must stay within −3 V to VCC2 + 3 V.",
+      "cite": "L293 datasheet SLRS008D, §6.1, p. 4; §6.5, p. 5; §8.1, p. 7"
+    },
+    {
+      "pin": "GND",
+      "note": "Pins 4, 5, 12 and 13 are both ground and the heat sink. Connect all four to the PCB ground plane with multiple solid vias.",
+      "cite": "L293 datasheet SLRS008D, Pin Functions, p. 3"
+    }
+  ],
+  "mistakes": [
+    "Using the L293 (no D) with a motor or relay without external fast clamp diodes. Only the L293D has them built in (SLRS008D §8.1, p. 7).",
+    "Exceeding the per-channel current: 600 mA for the L293D and 1 A for the L293 (SLRS008D §6.1, p. 4; §9.2.1, p. 9).",
+    "Skimping on heat sinking. The GND pins are the heat path and need copper area or a heat sink (SLRS008D §9.2.2, p. 9; §10, p. 13).",
+    "Feeding VCC1 from a motor supply above 7 V. The logic supply should be 5 V ± 0.5 V (SLRS008D §6.3, p. 4; §10, p. 13).",
+    "Forgetting the output drop. At full current up to 1.8 V is lost on each side of the bridge, so the motor sees noticeably less than VCC2 (SLRS008D §6.5, p. 5)."
+  ]
+}

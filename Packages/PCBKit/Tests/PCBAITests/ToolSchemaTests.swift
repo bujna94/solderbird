@@ -1,0 +1,64 @@
+import Testing
+@testable import PCBAI
+
+/// The API checks tool and output schemas before running anything; a
+/// schema it rejects breaks Start and Ask Claude for everyone.
+struct ToolSchemaTests {
+    /// Every enum sits on one plain type its values all have. The API
+    /// rejected `"type": ["string", "null"]` with an enum that included null
+    /// ("Enum value 'signal' does not match declared type").
+    @Test func enumsHaveOnePlainType() {
+        var problems: [String] = []
+        func walk(_ value: JSONValue, path: String) {
+            switch value {
+            case .object(let object):
+                if let values = object["enum"]?.arrayValue {
+                    if case .string(let type)? = object["type"] {
+                        for item in values {
+                            let matches = switch (type, item) {
+                            case ("string", .string), ("number", .number), ("integer", .number), ("boolean", .bool): true
+                            default: false
+                            }
+                            if !matches { problems.append("\(path): \(item) isn't a \(type)") }
+                        }
+                    } else {
+                        problems.append("\(path): an enum needs one plain type")
+                    }
+                }
+                for (key, child) in object { walk(child, path: "\(path).\(key)") }
+            case .array(let items):
+                for (index, item) in items.enumerated() { walk(item, path: "\(path)[\(index)]") }
+            default:
+                break
+            }
+        }
+        for tool in CircuitDesigner.tools + CircuitDesigner.revisionTools + DesignPlanner.tools {
+            walk(tool, path: tool["name"]?.stringValue ?? "tool")
+        }
+        walk(DesignPlanner.schema, path: "plan")
+        #expect(problems.isEmpty, "\(problems)")
+    }
+
+    /// The board text tool is offered both when completing a circuit and
+    /// when changing a board, with the schema the handler reads.
+    @Test func addTextToolIsOffered() throws {
+        let tool = try #require(CircuitDesigner.tools.first { $0["name"]?.stringValue == "add_text" })
+        let properties = try #require(tool["input_schema"]?["properties"]?.objectValue)
+        #expect(Set(properties.keys) == ["text", "near", "x", "y", "side", "height_mm"])
+        #expect(properties["side"]?["enum"] == ["top", "bottom"])
+        #expect(properties["near"]?["type"] == ["string", "null"])
+        #expect(properties["x"]?["type"] == ["number", "null"])
+        #expect(tool["strict"] == true)
+    }
+
+    /// Strict tools must list every property as required and allow no others.
+    @Test func strictToolsRequireEveryProperty() {
+        for tool in CircuitDesigner.tools + CircuitDesigner.revisionTools + DesignPlanner.tools {
+            let schema = tool["input_schema"]
+            let properties = Set(schema?["properties"]?.objectValue?.keys.map { $0 } ?? [])
+            let required = Set(schema?["required"]?.arrayValue?.compactMap(\.stringValue) ?? [])
+            #expect(properties == required, "\(tool["name"]?.stringValue ?? "")")
+            #expect(schema?["additionalProperties"] == .bool(false))
+        }
+    }
+}

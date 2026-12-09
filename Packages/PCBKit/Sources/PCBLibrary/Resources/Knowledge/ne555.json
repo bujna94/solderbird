@@ -1,0 +1,139 @@
+{
+  "layout": [
+    {
+      "cite": "NE555 datasheet SLFS022K, §7.3, p. 18",
+      "kind": "placement",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "rule": "Put the 0.1 µF ceramic bypass capacitor directly between the VCC and GND pins."
+    },
+    {
+      "cite": "NE555 datasheet SLFS022K, Fig. 6-5 note A, p. 12; Fig. 7-1, p. 14",
+      "kind": "placement",
+      "pins": [
+        "CONT",
+        "GND"
+      ],
+      "rule": "When fitted, put the CONT decoupling capacitor (0.01 µF in the typical circuits) from CONT to GND near the pin."
+    }
+  ],
+  "mistakes": [
+    "Leaving RESET floating. Tie it to VCC when unused, or pull it up to VCC with a resistor when it is driven, or the timer can be falsely reset (§6.3.1, p. 11; §6.4, p. 13).",
+    "Running from less than 4.5 V or more than 16 V. The recommended supply is 4.5–16 V for the NE555, with 18 V absolute maximum (§5.1 and §5.3, p. 4).",
+    "Driving CONT, RESET, THRES or TRIG above VCC. Their absolute maximum input voltage is VCC (§5.1, p. 4).",
+    "Using very large timing resistors. The THRES input current limits RA + RB to about 3.4 MΩ at 5 V and about 10 MΩ at 15 V (§5.5 note 1, p. 6).",
+    "Loading the output beyond 200 mA, or expecting rail-to-rail swing. At 15 V and 100 mA source the output high is only 12.75 V min, and at 100 mA sink the output low is 2 V typical (§5.3, p. 4; §5.5, p. 6)."
+  ],
+  "part": "NE555 Timer",
+  "pinNotes": [
+    {
+      "cite": "NE555 datasheet SLFS022K, Table 4-1, p. 3; §5.1 and §5.3, p. 4; §7.3, p. 18",
+      "note": "Supply pin. The recommended range is 4.5–16 V for the NE555 (18 V for the SE555), with 18 V absolute maximum. Supply current is up to 15 mA at 15 V with the output low and no load.",
+      "pin": "VCC"
+    },
+    {
+      "cite": "NE555 datasheet SLFS022K, Table 4-1, p. 3; §5.5, p. 5; §6.3.1, p. 11; §6.4, p. 13",
+      "note": "Active-low reset. It overrides all other inputs and forces OUT low with the discharge transistor on. The reset threshold is 0.3–1 V. When unused, connect it directly to VCC; when driven, use an external pull-up to VCC. It sources up to 1.5 mA when held at 0 V.",
+      "pin": "~{RST}"
+    },
+    {
+      "cite": "NE555 datasheet SLFS022K, Table 4-1, p. 3; §5.5, p. 6; Fig. 6-5 note A, p. 12; §7.2.2, p. 15",
+      "note": "Control voltage. It sits at 2/3 × VCC (9–11 V open-circuit at 15 V) and sets both comparator thresholds. Decouple it to GND with a capacitor if it isn't used, or drive it to modulate the timing (PWM and pulse-position circuits). Account for the source's voltage and impedance when coupling directly.",
+      "pin": "CONT"
+    },
+    {
+      "cite": "NE555 datasheet SLFS022K, Table 4-1, p. 3; §5.5, p. 5; §6.3.1, p. 11",
+      "note": "Trigger input. Pulling it below about 1/3 × VCC (half the CONT voltage) sets OUT high and opens the discharge transistor. In monostable use, it must return high at least 10 µs before the timing interval ends. It draws up to 2 µA at 0 V.",
+      "pin": "TRIG"
+    },
+    {
+      "cite": "NE555 datasheet SLFS022K, Table 4-1, p. 3; §5.5, p. 5",
+      "note": "Threshold input. Above the CONT voltage (about 2/3 × VCC) it sets OUT low and turns the discharge transistor on. Its input current is up to 250 nA, which limits the timing resistors' value.",
+      "pin": "THRES"
+    },
+    {
+      "cite": "NE555 datasheet SLFS022K, Table 4-1, p. 3; §5.5, p. 5",
+      "note": "Open-collector discharge for the timing capacitor. It is on whenever OUT is low (0.4 V max at 8 mA, 5 V supply) and off-state leakage is up to 100 nA.",
+      "pin": "DISCH"
+    },
+    {
+      "cite": "NE555 datasheet SLFS022K, §5.1 and §5.3, p. 4; §5.5, p. 6; §7.2.1.2, p. 14",
+      "note": "Totem-pole output that sinks or sources up to 200 mA (±225 mA absolute maximum). It does not swing to the rails. A pull-up RL improves the high level but is not needed for TTL compatibility.",
+      "pin": "OUT"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "SLFS022K – September 1973 – revised March 2026",
+      "title": "NA555, NE555, SA555, SE555 xx555 Precision Timers",
+      "url": "https://www.ti.com/lit/ds/symlink/ne555.pdf"
+    }
+  ],
+  "summary": "Bipolar 555 timer for 4.5–16 V supplies. A 0.1 µF ceramic bypass capacitor from VCC to GND is highly recommended. RESET must be tied to VCC, or pulled up to VCC when it is used, and CONT may be decoupled to GND with about 0.01 µF. Timing is tw ≈ 1.1 × RA × C in monostable mode and f ≈ 1.44 / ((RA + 2RB) × C) in astable mode. Keep RA + RB below about 3.4 MΩ at 5 V (10 MΩ at 15 V) and the frequency at or below 100 kHz.",
+  "supportParts": [
+    {
+      "cite": "NE555 datasheet SLFS022K, §7.3, p. 18",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VCC"
+      ],
+      "placement": "From VCC to the GND pin",
+      "required": false,
+      "role": "Supply bypass capacitor (highly recommended)",
+      "value": "0.1 µF ceramic"
+    },
+    {
+      "cite": "NE555 datasheet SLFS022K, Fig. 6-5 note A, p. 12; Fig. 7-1, p. 14; Fig. 7-7, p. 17",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "CONT"
+      ],
+      "placement": "At the CONT pin",
+      "required": false,
+      "role": "CONT decoupling capacitor; can improve operation when CONT isn't used for modulation",
+      "value": "0.01 µF in the typical circuits"
+    },
+    {
+      "cite": "NE555 datasheet SLFS022K, §6.3.1, p. 11; §6.4, p. 13",
+      "kind": "resistor",
+      "otherEnd": "supply",
+      "pins": [
+        "~{RST}"
+      ],
+      "required": false,
+      "role": "RESET pull-up to VCC when RESET is driven; tie RESET straight to VCC when it isn't used",
+      "value": "value not given in the datasheet"
+    },
+    {
+      "cite": "NE555 datasheet SLFS022K, §6.3.1, p. 11; §6.3.2, p. 12; §5.5 note 1, p. 6",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "THRES",
+        "TRIG"
+      ],
+      "required": false,
+      "role": "Timing capacitor C: monostable tw ≈ 1.1 × RA × C; astable tH ≈ 0.693 × (RA + RB) × C and tL ≈ 0.693 × RB × C",
+      "value": "Chosen for the timing (e.g. 0.01 µF to 10 µF in the datasheet's examples)"
+    },
+    {
+      "cite": "NE555 datasheet SLFS022K, Fig. 6-2, p. 11; Fig. 6-5, p. 12; §5.5 note 1, p. 6",
+      "kind": "resistor",
+      "otherEnd": "supply",
+      "pins": [
+        "DISCH"
+      ],
+      "required": false,
+      "role": "Timing resistor RA from VCC to DISCH (astable: RB then runs from DISCH to THRES/TRIG)",
+      "value": "Chosen for the timing; RA + RB up to about 3.4 MΩ at 5 V or 10 MΩ at 15 V"
+    }
+  ],
+  "symbols": [
+    "Timer:NE555P",
+    "Timer:NE555D"
+  ]
+}

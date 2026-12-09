@@ -1,0 +1,69 @@
+{
+  "layout" : [
+
+  ],
+  "mistakes" : [
+    "Feeding VIN outside 7–15 V. It goes through an LDO, so it needs headroom above 5 V and has a 15 V upper limit (p. 2, p. 7).",
+    "Putting an unregulated supply on +5V. That pin accepts only regulated 5 V (Features: Power, p. 2).",
+    "Connecting the 5 V TTL UART or other I/O straight to 3.3 V-only devices without level shifting (§3.2, p. 7).",
+    "Trusting the §5.1 table's '5V USB Power' description of the 3V3 pin. The power tree says it comes from a 3.3 V regulator (p. 7, p. 10).",
+    "Ignoring the temperature limits. §2.1 gives −40 to 85 °C for the board, but p. 14 says the operating temperature must stay between −20 °C and 80 °C, so design to the narrower range (p. 5, p. 14)."
+  ],
+  "part" : "Arduino Nano",
+  "pinNotes" : [
+    {
+      "cite" : "Arduino Nano user manual A000005 rev 5, Features: Power, p. 2; §3.3 Power Tree, p. 7",
+      "note" : "Unregulated external supply input, 7–15 V. An onboard LDO regulates it down to 5 V.",
+      "pin" : "VIN"
+    },
+    {
+      "cite" : "Arduino Nano user manual A000005 rev 5, Features: Power, p. 2; §5.1, p. 10",
+      "note" : "The 5 V rail. It can also take a regulated 5 V external supply. Feed it only regulated 5 V, never a raw supply.",
+      "pin" : "+5V"
+    },
+    {
+      "cite" : "Arduino Nano user manual A000005 rev 5, §3.3 Power Tree, p. 7; §5.1, p. 10",
+      "note" : "Output of the onboard 3.3 V regulator, for powering low-voltage parts. The §5.1 table describes this pin as '5V USB Power', which looks like an error in the table. Treat the pin as 3.3 V.",
+      "pin" : "3V3"
+    },
+    {
+      "cite" : "Arduino Nano user manual A000005 rev 5, §3.2 Processor, p. 7; §5.2, p. 10",
+      "note" : "UART receive. The UART is TTL at 5 V, so a 3.3 V-only device needs level shifting.",
+      "pin" : "D0/RX"
+    },
+    {
+      "cite" : "Arduino Nano user manual A000005 rev 5, §3.2 Processor, p. 7; §5.2, p. 10",
+      "note" : "UART transmit. It drives 5 V TTL levels, so add level shifting before any 3.3 V-only input.",
+      "pin" : "D1/TX"
+    },
+    {
+      "cite" : "Arduino Nano user manual A000005 rev 5, §5.1 and §5.2, p. 10",
+      "note" : "Reset appears on both headers (pins 3 and 28), with GND on both as well (pins 4 and 29).",
+      "pin" : "~{RESET}"
+    },
+    {
+      "cite" : "Arduino Nano user manual A000005 rev 5, §5.1, p. 10",
+      "note" : "Listed as analog input 6 / GPIO.",
+      "pin" : "A6"
+    },
+    {
+      "cite" : "Arduino Nano user manual A000005 rev 5, §5.1, p. 10",
+      "note" : "Listed as analog input 7 / GPIO.",
+      "pin" : "A7"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "Rev 5 (revision history 20/10/2026; page footer Modified: 03/11/2026)",
+      "title" : "Arduino® Nano User Manual, SKU A000005",
+      "url" : "https://docs.arduino.cc/resources/datasheets/A000005-datasheet.pdf"
+    }
+  ],
+  "summary" : "The Nano is a finished module (ATmega328 at 16 MHz) that already carries its own regulators, so the host board only has to supply power correctly and route signals. Power it with either 7–15 V unregulated on VIN, which the onboard LDO steps down to 5 V, or regulated 5 V on +5V. The I/O, including the D0/RX and D1/TX UART, uses 5 V logic levels. The onboard 3.3 V regulator feeds the 3V3 pin for low-voltage parts.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "MCU_Module:Arduino_Nano_v3.x"
+  ]
+}

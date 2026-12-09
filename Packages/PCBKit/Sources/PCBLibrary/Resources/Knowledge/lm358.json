@@ -1,0 +1,113 @@
+{
+  "layout": [
+    {
+      "cite": "LM358 datasheet SLOS068AB, §8.3, p. 28; §8.4.1, p. 28; Fig. 8-3, p. 29",
+      "kind": "placement",
+      "pins": [
+        "V+",
+        "V-"
+      ],
+      "rule": "Put a low-ESR 0.1 µF ceramic bypass capacitor from each supply pin to ground, as close to the chip as possible. A single-supply design needs only the one from V+ to ground."
+    },
+    {
+      "cite": "LM358 datasheet SLOS068AB, §8.4.1, p. 28; Fig. 8-3, p. 29",
+      "kind": "placement",
+      "pins": [
+        "-"
+      ],
+      "rule": "Place the feedback and gain resistors close to the chip, with RF and RG next to the inverting input, to keep parasitic capacitance low."
+    },
+    {
+      "cite": "LM358 datasheet SLOS068AB, §8.4.1, p. 28",
+      "kind": "routing",
+      "pins": [
+        "-",
+        "+"
+      ],
+      "rule": "Keep input traces short and away from supply and output traces. Where they must cross a noisy trace, cross at right angles rather than running in parallel."
+    },
+    {
+      "cite": "LM358 datasheet SLOS068AB, §8.4.1, p. 28",
+      "kind": "grounding",
+      "pins": [],
+      "rule": "Use a ground plane and keep analog and digital grounds physically separate, minding where the ground currents flow."
+    },
+    {
+      "cite": "LM358 datasheet SLOS068AB, §8.4.1, p. 28",
+      "kind": "routing",
+      "pins": [
+        "-",
+        "+"
+      ],
+      "rule": "Consider a driven, low-impedance guard ring around high-impedance input traces to reduce leakage from nearby traces."
+    }
+  ],
+  "mistakes": [
+    "Expecting rail-to-rail inputs. The common-mode range is V− to V+ − 1.5 V at 25 °C (V+ − 2 V over temperature), so an input near the positive rail doesn't work (§5.3, p. 5; §7.3.3, p. 26).",
+    "Expecting the output to reach the positive rail. On the LM358 it stays up to 1.5 V below V+ with a 5 V supply and 2 kΩ load, and up to 3–4 V below at 30 V. Near ground it can sink only about 12 µA at 200 mV (§5.7, p. 10).",
+    "Exceeding the supply rating. The LM358 and LM2904V are recommended at 3–30 V and the LM2904 at 3–26 V. Absolute maximum is 32 V (LM358) or 26 V (LM2904) (§5.1, p. 4; §5.3, p. 5).",
+    "Pulling an input more than 0.3 V below V−. Limit that input's current to 1 mA, and expect the output phase to be undefined (§7.3.3, p. 26).",
+    "Shorting an output to the positive supply. Only a short to ground at VS ≤ 15 V and TA ≤ 25 °C is allowed indefinitely; a short to VS can overheat and destroy the chip (§5.1 note 3, p. 4)."
+  ],
+  "part": "LM358 / LM2904 Dual Op Amp",
+  "pinNotes": [
+    {
+      "cite": "LM358 datasheet SLOS068AB, Table 4-1, p. 3; §5.1, p. 4; §5.3, p. 5",
+      "note": "Positive supply. The recommended VS (V+ − V−) is 3–30 V for the LM358/LM358A/LM2904V, 3–26 V for the LM2904 and 3–36 V for the B/BA versions. Absolute maximum is 32 V, 26 V and 40 V respectively.",
+      "pin": "V+"
+    },
+    {
+      "cite": "LM358 datasheet SLOS068AB, Table 4-1, p. 3; §7.1, p. 25",
+      "note": "Negative (lowest) supply, or ground for single-supply operation. Split supplies work if their total is within the recommended VS.",
+      "pin": "V-"
+    },
+    {
+      "cite": "LM358 datasheet SLOS068AB, §5.1, p. 4; §5.3, p. 5; §7.3.3, p. 26",
+      "note": "Non-inverting inputs. The valid common-mode range includes V− and goes up to V+ − 1.5 V (V+ − 2 V over temperature). Inputs may go above V+ up to the maximum supply voltage without damage, and down to −0.3 V. At least one input must be in the valid range for the output phase to be correct.",
+      "pin": "+"
+    },
+    {
+      "cite": "LM358 datasheet SLOS068AB, §5.1, p. 4; §7.3.3, p. 26",
+      "note": "Inverting inputs. Same limits as the non-inverting inputs. The differential input may be as large as ±32 V (±26 V for the LM2904).",
+      "pin": "-"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "SLOS068AB – June 1976 – revised October 2024",
+      "title": "LMx58, LM2904 Industry-Standard Dual Operational Amplifiers (LM158, LM158A, LM258, LM258A, LM2904, LM2904B, LM2904BA, LM2904V, LM358, LM358A, LM358B, LM358BA)",
+      "url": "https://www.ti.com/lit/ds/symlink/lm358.pdf"
+    }
+  ],
+  "summary": "A dual single-supply op amp. The inputs work down to V− but only up to V+ − 1.5 V (V+ − 2 V hot), and the output can't reach V+. The LM358 needs a 3–30 V supply and the LM2904 a 3–26 V supply. Place a 0.1 µF ceramic bypass capacitor right at V+ (and at V− with split supplies). The classic parts have 0.7 MHz gain-bandwidth and slew at 0.3 V/µs; the B versions reach 1.2 MHz and 0.5 V/µs.",
+  "supportParts": [
+    {
+      "cite": "LM358 datasheet SLOS068AB, §8.3, p. 28; §8.4.1, p. 28",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "V+"
+      ],
+      "placement": "As close to the V+ pin as possible",
+      "required": true,
+      "role": "V+ supply bypass capacitor",
+      "value": "0.1 µF low-ESR ceramic"
+    },
+    {
+      "cite": "LM358 datasheet SLOS068AB, §8.4.1, p. 28; Fig. 8-3, p. 29",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "V-"
+      ],
+      "placement": "As close to the V− pin as possible",
+      "required": false,
+      "role": "V− supply bypass capacitor, only for split-supply operation (V− tied to ground needs none)",
+      "value": "0.1 µF low-ESR ceramic"
+    }
+  ],
+  "symbols": [
+    "Amplifier_Operational:LM358",
+    "Amplifier_Operational:LM2904"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "pd-stepper",
+  "description": "make me PD Stepper - NEMA 17 Stepper Driver and Controller - The PD Stepper is an all-in-one, USB-PD-powered NEMA 17 controller featuring an ESP32-S3, a silent TMC2209 driver, and a magnetic encoder for closed-loop control. will be mounted on the back of the nema 17",
+  "plan": {
+    "boardWidthMM": [38, 50], "boardHeightMM": [38, 50],
+    "holeCount": 4,
+    "maxDecisions": 4
+  },
+  "start": {
+    "requiredNets": ["GND"],
+    "minAddedParts": 8
+  }
+}

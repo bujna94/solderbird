@@ -1,0 +1,326 @@
+{
+  "layout" : [
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §11.1 item 1 and Figure 11-1, pp. 30–31; §9.2.2.5, p. 21",
+      "kind" : "placement",
+      "pins" : [
+        "VIN",
+        "GND"
+      ],
+      "rule" : "Place the input capacitors (220 nF closest) as near as possible to VIN and GND pin 1, and keep the input-capacitor/power-ground loop short, wide and small in area."
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §11.1 item 2, p. 30",
+      "kind" : "placement",
+      "pins" : [
+        "VCC",
+        "GND"
+      ],
+      "rule" : "Place the VCC capacitor close to the VCC pin and connect it with short, wide traces to VCC and GND."
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §11.1 item 3, p. 30",
+      "kind" : "placement",
+      "pins" : [
+        "BOOT",
+        "SW"
+      ],
+      "rule" : "Place CBOOT close to the device and connect it with short, wide traces to BOOT and SW."
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §11.1 item 4, p. 30",
+      "kind" : "routing",
+      "pins" : [
+        "FB"
+      ],
+      "rule" : "Place RFBT, RFBB and CFF close to FB with short connections to FB and GND. Route the VOUT sense trace away from SW and other noise sources."
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §11.1 item 9, p. 30",
+      "kind" : "routing",
+      "pins" : [
+        "SW"
+      ],
+      "rule" : "Keep the SW-to-inductor copper short and wide but small in total area to limit radiated EMI."
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §11.1 item 5, p. 30; §11.1.1, p. 31",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Use at least one solid ground plane on an inner layer as a shield and heat path."
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §11.1.1, p. 31",
+      "kind" : "grounding",
+      "pins" : [
+        "GND",
+        "VIN",
+        "SW"
+      ],
+      "rule" : "Connect GND pin 1 (PGND) and the pad (AGND) to the ground planes with vias next to the bypass capacitors. Keep PGND, VIN and SW traces on one side of the ground plane and route sensitive signals on the quiet side."
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §11.1 items 6 and 8, p. 30; §11.1.1, p. 31",
+      "kind" : "thermal",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Solder the thermal pad to the ground plane using at least a 4×4 array of 10 mil thermal vias spread evenly under the pad, connected to inner and bottom ground planes."
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §11.1 item 8, p. 30; §11.1.1, p. 31; Figure 9-3, p. 24",
+      "kind" : "thermal",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Give the part as much ground copper on the top and bottom layers as possible. Use a 4-layer board at 2 oz/1 oz/1 oz/2 oz, with outer layers no thinner than 1 oz."
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §11.1 item 7, p. 30",
+      "kind" : "routing",
+      "pins" : [
+        "VIN",
+        "GND"
+      ],
+      "rule" : "Make the VIN, VOUT and GND paths wide and direct."
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §10, p. 29",
+      "kind" : "placement",
+      "pins" : [
+        "VIN"
+      ],
+      "rule" : "Keep the regulator close to its input supply; long input leads or traces need an electrolytic damping capacitor."
+    }
+  ],
+  "mistakes" : [
+    "Leaving EN floating. It must be driven, tied to VIN or set by a UVLO divider.",
+    "Letting VIN fall below VOUT, or VOUT go below ground. The output caps then discharge through the VIN–SW body diode; fit a Schottky if this can happen.",
+    "Using a snap-back (thyristor-type) TVS on the input. Its low clamp voltage can discharge the output back through the device and damage it.",
+    "Choosing an inductor that saturates below the current limit, or sizing capacitors by nameplate value instead of the effective capacitance left after DC-bias derating.",
+    "Sizing thermal design from the RθJA in the Thermal Information table, or fitting more than about 10× the design output capacitance (or over 1000 µF), which hurts start-up and stability."
+  ],
+  "part" : "LMR33640 Buck Converter",
+  "pinNotes" : [
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §6 Table 6-1, p. 4; §8.3.2, p. 12; §7.1 note 2, p. 5; §7.5, p. 6",
+      "note" : "Must not float. Tie it directly to VIN if unused, or drive it from a divider for a custom UVLO. Switching starts at 1.231 V rising (1.2–1.26 V), with 100 mV hysteresis. Must never exceed VIN by more than 0.3 V.",
+      "pin" : "EN"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §6 Table 6-1, p. 4; §7.1, p. 5; §7.5, p. 6",
+      "note" : "Do not float and do not ground. Connect only to the divider tap; regulates to 1 V (0.985–1.015 V). Absolute max 5.5 V.",
+      "pin" : "FB"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §8.3.1, p. 11; §7.1, p. 5; §7.3, p. 5",
+      "note" : "Open-drain output that needs an external pull-up (recommended max 18 V, abs max 22 V, and never above VIN + 0.3 V). Keep the DC current below 5 mA. Leave it floating if unused. It is held low while EN is low.",
+      "pin" : "PG"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §6 Table 6-1, p. 4; §9.2.2.7, p. 22",
+      "note" : "Internal 5 V LDO output. Don't power external loads from it except a PG pull-up, and never short it to ground or another voltage. Needs a 1 µF capacitor.",
+      "pin" : "VCC"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §7.1, p. 5; §6 Table 6-1, p. 4",
+      "note" : "Absolute max BOOT-to-SW is 5.5 V. Its only connection is the 100 nF capacitor to SW.",
+      "pin" : "BOOT"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §7.1 and §7.3, p. 5; §10, p. 29",
+      "note" : "Operating range 3.8–36 V, abs max 38 V. VIN must never fall below VOUT.",
+      "pin" : "VIN"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §6 Table 6-1, p. 4; §7.1, p. 5",
+      "note" : "Pin 1 is PGND and pin 9 (the exposed pad) is AGND. Tie both to system ground; the pad must be soldered to a ground plane. AGND and PGND may differ by no more than ±0.3 V.",
+      "pin" : "GND"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §6 Table 6-1, p. 4; §7.1, p. 5",
+      "note" : "Connects only to the inductor and to CBOOT. Absolute range is −0.3 V to VIN + 0.3 V, with −3.5 V allowed for transients under 100 ns.",
+      "pin" : "SW"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "SNVSB99C – October 2019 – Revised November 2020",
+      "title" : "LMR33640 SIMPLE SWITCHER® 3.8-V to 36-V, 4-A Synchronous Step-down Converter",
+      "url" : "http://www.ti.com/lit/ds/symlink/lmr33640.pdf"
+    }
+  ],
+  "summary" : "The LMR33640ADDA is a 400 kHz, 4 A synchronous buck with internal compensation. Place the 220 nF and 10 µF input capacitors right at VIN/GND (pins 2 and 1) to keep the input loop as small as possible. Fit the 100 nF BOOT–SW and 1 µF VCC capacitors, and put the feedback divider close to FB. Solder the exposed pad, which is AGND, to a ground plane through an array of thermal vias. Never leave EN or FB floating, and pick an inductor and 6.8 µH / ~4×22 µF output bank that suit the internal compensation and the 6.2 A peak current limit.",
+  "supportParts" : [
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §9.2.2.5, p. 21; §11.1 item 1, p. 30",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VIN"
+      ],
+      "placement" : "As close as possible to VIN and GND (pins 2 and 1, which are adjacent)",
+      "required" : true,
+      "role" : "Input ceramic capacitor (bulk ceramic on VIN)",
+      "value" : "10 µF ceramic minimum; rated for at least max VIN, preferably 2× (example: 50 V, X7R or better)"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §9.2.2.5, p. 21; Figure 9-1, p. 18",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VIN"
+      ],
+      "placement" : "As close as possible to the regulator, nearest of all input caps to VIN/GND",
+      "required" : true,
+      "role" : "High-frequency input bypass",
+      "value" : "220 nF ceramic, small case size, 50 V, X7R"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §10, p. 29; §9.2.2.5, p. 21",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VIN"
+      ],
+      "placement" : "At the regulator input, useful when the supply is connected through long leads or traces",
+      "required" : false,
+      "role" : "Input damping bulk capacitor (aluminum electrolytic or tantalum)",
+      "value" : "20 µF to 100 µF, aluminum or tantalum, in parallel with the ceramics"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §6 Table 6-1, p. 4; §9.2.2.6, p. 22; §11.1 item 3, p. 30",
+      "kind" : "capacitor",
+      "otherEnd" : "SW",
+      "pins" : [
+        "BOOT"
+      ],
+      "placement" : "Close to the device with short, wide traces to BOOT and SW",
+      "required" : true,
+      "role" : "Bootstrap capacitor",
+      "value" : "100 nF high-quality ceramic, at least 10 V"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §9.2.2.7, p. 22; §11.1 item 2, p. 30",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VCC"
+      ],
+      "placement" : "Close to the VCC pin with short, wide traces to VCC and GND",
+      "required" : true,
+      "role" : "Internal LDO (VCC) bypass",
+      "value" : "1 µF ceramic, 16 V"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §9.2.2.3, p. 20; Table 9-2, p. 19; Table 9-3, p. 28; §7.5, p. 6",
+      "kind" : "inductor",
+      "pins" : [
+        "SW"
+      ],
+      "placement" : "Next to SW, with a short, wide, small-area SW copper connection",
+      "required" : true,
+      "role" : "Power inductor",
+      "value" : "6.8 µH for 400 kHz at 3.3 V or 5 V output (example 18 mΩ DCR). Sized for 20–40% ripple (30% best). Saturation current ideally ≥ ISC (6.2 A max) and never below ILIMIT (5 A max). L ≥ 0.23·VOUT/fSW"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §9.2.2.4, p. 21; Table 9-2, p. 19",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+
+      ],
+      "placement" : "On VOUT at the inductor output, returning to the same ground as the input caps",
+      "required" : true,
+      "role" : "Output capacitor bank",
+      "value" : "4 × 22 µF ceramic typical, 3 × 22 µF minimum at 400 kHz (example: 16 V, 1210). Rated ≥10 V for VOUT ≤ 3.3 V and ≥16 V for VOUT ≥ 5 V. Keep total below 10× the design value or 1000 µF, whichever is smaller"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §9.2.2.4, p. 21",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+
+      ],
+      "placement" : "On the output",
+      "required" : false,
+      "role" : "Output high-frequency noise capacitor",
+      "value" : "1 nF to 100 nF small-case ceramic"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §9.2.2.2, p. 19; §11.1 item 4, p. 30",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "FB"
+      ],
+      "placement" : "Physically close to FB; the trace to VOUT can be longer but must stay away from SW",
+      "required" : true,
+      "role" : "Feedback divider top resistor (RFBT)",
+      "value" : "100 kΩ recommended, 1 MΩ maximum"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §9.2.2.2 Eq. 3, p. 20; Table 9-2, p. 19; §11.1 item 4, p. 30",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "FB"
+      ],
+      "placement" : "Close to FB with short connections to FB and GND",
+      "required" : true,
+      "role" : "Feedback divider bottom resistor (RFBB)",
+      "value" : "RFBB = RFBT / (VOUT/1 V − 1): 24.9 kΩ for 5 V; ≈43.2 kΩ for 3.3 V (with RFBT = 100 kΩ)"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §9.2.2.8, p. 22; §9.2.2.2, p. 19",
+      "kind" : "capacitor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "FB"
+      ],
+      "placement" : "Close to FB, alongside RFBT",
+      "required" : false,
+      "role" : "Feedforward capacitor (CFF) across RFBT",
+      "value" : "Start from Eq. 9: CFF = VOUT·COUT / (120·RFBT·√(VREF/VOUT)), then try lower values. Mandatory if RFBT = 1 MΩ"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §8.3.1, p. 11; §9.2.2.7, p. 22; §7.3, p. 5",
+      "kind" : "resistor",
+      "otherEnd" : "VCC",
+      "pins" : [
+        "PG"
+      ],
+      "required" : false,
+      "role" : "Power-good pull-up",
+      "value" : "100 kΩ to VCC, VOUT or a logic supply ≤18 V; keep PG current below 5 mA"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §9.2.2.9, pp. 22–23",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "EN"
+      ],
+      "required" : false,
+      "role" : "External UVLO divider on EN (RENT from VIN, RENB to GND)",
+      "value" : "RENB 10 kΩ to 100 kΩ; RENT = (VON/1.231 V − 1)·RENB"
+    },
+    {
+      "cite" : "LMR33640 datasheet SNVSB99C, §10, p. 29",
+      "kind" : "diode",
+      "otherEnd" : "supply",
+      "pins" : [
+        "VIN"
+      ],
+      "placement" : "Between the input supply and the output, used when VIN can fall below VOUT",
+      "required" : false,
+      "role" : "Reverse-protection Schottky from output to input supply",
+      "value" : "Schottky diode"
+    }
+  ],
+  "symbols" : [
+    "Regulator_Switching:LMR33640ADDA"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "layout" : [
+    {
+      "cite" : "GK SMAJ Series datasheet REV 2.0 2025 JAN, Package Dimensions & Suggested Pad Layout, p. 6",
+      "kind" : "placement",
+      "pins" : [
+        "K",
+        "A"
+      ],
+      "rule" : "Use the suggested SMA land pattern: 2.30 mm wide × 2.00 mm long pads, 4.20 mm between pad centres, 1.90 mm gap between pads, 6.50 mm overall length."
+    },
+    {
+      "cite" : "GK SMAJ Series datasheet REV 2.0 2025 JAN, Maximum Ratings Note 2, p. 1; Fig. 1, p. 2",
+      "kind" : "thermal",
+      "pins" : [
+        "K",
+        "A"
+      ],
+      "rule" : "Give each terminal at least 5.0 mm² of copper. The power ratings and derating curves assume this pad area."
+    }
+  ],
+  "mistakes" : [
+    "Fitting it backwards. The colour band marks the cathode (K), which goes to the protected line. Fitted the other way, the part conducts forward at normal voltage.",
+    "Using it on a line that normally runs above 5.0 V. VRWM is the most voltage the part can take without starting to conduct, and it breaks down from 6.40 V.",
+    "Assuming protected parts only see about 5 V. During a surge the clamp can reach 9.2 V at 43.5 A, so downstream parts must tolerate that.",
+    "Expecting full surge rating at high temperature or with long pulses. Peak pulse power and current derate above 25 °C ambient (Fig. 2) and with pulse width (Fig. 1). Derate current by 20 % for capacitive loads.",
+    "Choosing SMAJ5.0A for AC or bipolar lines. It is unidirectional; the bidirectional version is SMAJ5.0CA (marking WE rather than AE)."
+  ],
+  "part" : "SMAJ5.0A TVS Diode",
+  "pinNotes" : [
+    {
+      "cite" : "GK SMAJ Series datasheet REV 2.0 2025 JAN, Mechanical Data, p. 1; table row SMAJ5.0(C)A, p. 3; I-V definitions, p. 5",
+      "note" : "Cathode, marked by the colour band. On this unidirectional part it goes to the protected line or rail. Reverse stand-off voltage (VRWM) is 5.0 V; the line's normal voltage must stay at or below it.",
+      "pin" : "K"
+    },
+    {
+      "cite" : "GK SMAJ Series datasheet REV 2.0 2025 JAN, table row SMAJ5.0(C)A, p. 3; I-V definitions, p. 5",
+      "note" : "Anode, the end without the band. Connect it to ground or the return. Positive transients clamp at up to 9.2 V at Ipp = 43.5 A. Negative transients pass through the diode's forward direction (VF).",
+      "pin" : "A"
+    },
+    {
+      "cite" : "GK SMAJ Series datasheet REV 2.0 2025 JAN, table row SMAJ5.0(C)A, p. 3",
+      "note" : "Breakdown is 6.40 V min to 7.25 V max at IT = 10 mA. Reverse leakage at VRWM is listed as 800; the table does not print the unit.",
+      "pin" : "K"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "REV 2.0 2025 JAN",
+      "title" : "GK (Goodwork) SMAJ Series Transient Voltage Suppressor datasheet",
+      "url" : "https://datasheet.lcsc.com/datasheet/pdf/a80e1e10308b613a2995351971a1558c.pdf?productCode=C908757"
+    }
+  ],
+  "summary" : "The SMAJ5.0A is a unidirectional 400 W (10/1000 µs) TVS in an SMA package. Its stand-off voltage is 5.0 V, breakdown is 6.40–7.25 V at 10 mA, and it clamps at up to 9.2 V at 43.5 A. Put the cathode (K, the band end) on the protected rail or signal and the anode (A) on ground. Make sure the line never normally runs above 5.0 V and that the parts behind it can survive the 9.2 V clamp. Use the suggested SMA land pattern and enough copper at both terminals.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "Diode:SMAJ5.0A"
+  ]
+}

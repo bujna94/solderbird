@@ -1,0 +1,202 @@
+/// The complete design: the single source of truth that the board, 3D and
+/// schematic views all show and edit.
+public struct Design: Hashable, Sendable, Codable {
+    public var board: Board
+    public var parts: [Part]
+    /// Footprints used by the parts, keyed by footprint ID. Stored in the
+    /// design so it opens without the library that supplied them.
+    public var footprints: [String: Footprint]
+    /// Schematic symbols used by the parts, keyed by symbol ID, for pin names
+    /// and electrical types.
+    public var symbols: [String: Symbol]
+    public var nets: [Net]
+    public var tracks: [Track]
+    public var vias: [Via]
+    public var zones: [Zone]
+    public var schematicLayout: SchematicLayout
+    public var intent: Intent
+    /// Distances the user set between parts and the board.
+    public var dimensions: [PlacementDimension]
+    /// Text printed on the silkscreen, apart from the parts' own markings.
+    public var texts: [BoardText]
+
+    public init(
+        board: Board = .rectangular(width: .mm(100), height: .mm(80)),
+        parts: [Part] = [],
+        footprints: [String: Footprint] = [:],
+        symbols: [String: Symbol] = [:],
+        nets: [Net] = [],
+        tracks: [Track] = [],
+        vias: [Via] = [],
+        zones: [Zone] = [],
+        schematicLayout: SchematicLayout = SchematicLayout(),
+        intent: Intent = Intent(),
+        dimensions: [PlacementDimension] = [],
+        texts: [BoardText] = []
+    ) {
+        self.board = board
+        self.parts = parts
+        self.footprints = footprints
+        self.symbols = symbols
+        self.nets = nets
+        self.tracks = tracks
+        self.vias = vias
+        self.zones = zones
+        self.schematicLayout = schematicLayout
+        self.intent = intent
+        self.dimensions = dimensions
+        self.texts = texts
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case board, parts, footprints, symbols, nets, tracks, vias, zones, schematicLayout, intent, dimensions, texts
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(board, forKey: .board)
+        try container.encode(parts, forKey: .parts)
+        try container.encode(footprints, forKey: .footprints)
+        try container.encode(symbols, forKey: .symbols)
+        try container.encode(nets, forKey: .nets)
+        try container.encode(tracks, forKey: .tracks)
+        try container.encode(vias, forKey: .vias)
+        try container.encode(zones, forKey: .zones)
+        try container.encode(schematicLayout, forKey: .schematicLayout)
+        try container.encode(intent, forKey: .intent)
+        try container.encode(dimensions, forKey: .dimensions)
+        // Written only when there is some, so boards without text encode as
+        // they always have.
+        if !texts.isEmpty {
+            try container.encode(texts, forKey: .texts)
+        }
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        board = try container.decode(Board.self, forKey: .board)
+        parts = try container.decode([Part].self, forKey: .parts)
+        // Footprints, symbols, zones and the schematic layout were added after
+        // format 1 was first written; older files have none.
+        footprints = try container.decodeIfPresent([String: Footprint].self, forKey: .footprints) ?? [:]
+        symbols = try container.decodeIfPresent([String: Symbol].self, forKey: .symbols) ?? [:]
+        nets = try container.decode([Net].self, forKey: .nets)
+        tracks = try container.decode([Track].self, forKey: .tracks)
+        vias = try container.decode([Via].self, forKey: .vias)
+        zones = try container.decodeIfPresent([Zone].self, forKey: .zones) ?? []
+        schematicLayout = try container.decodeIfPresent(SchematicLayout.self, forKey: .schematicLayout) ?? SchematicLayout()
+        intent = try container.decode(Intent.self, forKey: .intent)
+        dimensions = try container.decodeIfPresent([PlacementDimension].self, forKey: .dimensions) ?? []
+        // Added later; older files have none.
+        texts = try container.decodeIfPresent([BoardText].self, forKey: .texts) ?? []
+    }
+
+    public func part(_ id: ID<Part>) -> Part? {
+        parts.first { $0.id == id }
+    }
+
+    public func footprint(of part: Part) -> Footprint? {
+        footprints[part.library.footprint]
+    }
+
+    public func symbol(of part: Part) -> Symbol? {
+        part.library.symbol.flatMap { symbols[$0] }
+    }
+}
+
+/// What the user wants the board to do, and the choices made along the way.
+public struct Intent: Hashable, Sendable, Codable {
+    /// The user's own description, e.g. "USB-C powered, ESP32 reads a BME280".
+    public var description: String
+    public var decisions: [Decision]
+    /// The size the user gave the board (in the inspector, by dragging a
+    /// corner or typing it), which planning keeps. Nil when the board still
+    /// has the size it started with or that planning chose.
+    public var boardSize: Size?
+    /// Whether the AI has changed the board (planned it, completed it or
+    /// edited it on request), and whether the user has reviewed the board
+    /// for safety since the AI's last change. Exporting and ordering an AI
+    /// board waits for the review.
+    public var aiChanged: Bool
+    public var reviewed: Bool
+
+    public init(description: String = "", decisions: [Decision] = [], boardSize: Size? = nil, aiChanged: Bool = false, reviewed: Bool = false) {
+        self.description = description
+        self.decisions = decisions
+        self.boardSize = boardSize
+        self.aiChanged = aiChanged
+        self.reviewed = reviewed
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case description, decisions, boardSize, aiChanged, reviewed
+    }
+
+    public init(from decoder: any Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        description = try container.decode(String.self, forKey: .description)
+        decisions = try container.decode([Decision].self, forKey: .decisions)
+        boardSize = try container.decodeIfPresent(Size.self, forKey: .boardSize)
+        // Added later; older files predate the review.
+        aiChanged = try container.decodeIfPresent(Bool.self, forKey: .aiChanged) ?? false
+        reviewed = try container.decodeIfPresent(Bool.self, forKey: .reviewed) ?? false
+    }
+}
+
+extension Design {
+    /// Whether the board needs the user's safety review before it's
+    /// exported or ordered: the AI changed it, or added parts to it, since
+    /// the last review.
+    public var needsReview: Bool {
+        (intent.aiChanged || parts.contains { $0.origin == .ai }) && !intent.reviewed
+    }
+}
+
+/// A multiple-choice question the app asked, with its recommended answer and
+/// the user's choice. Stored so regenerating the design never asks twice.
+public struct Decision: Identifiable, Hashable, Sendable, Codable {
+    public struct Option: Identifiable, Hashable, Sendable, Codable {
+        public var id: String
+        public var title: String
+        public var detail: String
+
+        public init(id: String, title: String, detail: String = "") {
+            self.id = id
+            self.title = title
+            self.detail = detail
+        }
+    }
+
+    /// Stable key for the question, e.g. "mounting-hole-size".
+    public var id: String
+    public var question: String
+    public var options: [Option]
+    public var recommended: Option.ID
+    public var chosen: Option.ID?
+    /// The user's own answer, kept while they try the listed options; it
+    /// applies when `chosen` is `Decision.ownAnswer`.
+    public var ownAnswer: String?
+
+    /// The choice that stands for the user's own answer.
+    public static let ownAnswer = "own-answer"
+
+    public init(id: String, question: String, options: [Option], recommended: Option.ID, chosen: Option.ID? = nil, ownAnswer: String? = nil) {
+        self.id = id
+        self.question = question
+        self.options = options
+        self.recommended = recommended
+        self.chosen = chosen
+        self.ownAnswer = ownAnswer
+    }
+
+    /// The user's choice, or the recommended option if they haven't chosen.
+    public var effectiveChoice: Option.ID {
+        chosen ?? recommended
+    }
+
+    /// The answer in words: the chosen option's title, or the user's own.
+    public var answerText: String {
+        if effectiveChoice == Self.ownAnswer { return ownAnswer ?? "" }
+        return options.first { $0.id == effectiveChoice }?.title ?? effectiveChoice
+    }
+}

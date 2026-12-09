@@ -1,0 +1,12 @@
+revision 0 unrouted 0
+problems 0
+problemParts []
+drc 0
+ratsnest 0
+deadCopper tracks []
+deadCopper vias []
+deadCopper nets []
+placement 0
+broken nets [] connections 0 parts []
+fills 1
+  zone 0 polygons 1 points 3156 digest 2b791d703bd653d5

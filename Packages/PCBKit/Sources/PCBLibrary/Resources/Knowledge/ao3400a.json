@@ -1,0 +1,56 @@
+{
+  "layout" : [
+    {
+      "cite" : "AO3400A datasheet Rev 3.1, Electrical Characteristics note A and note D, p. 2; Thermal Characteristics, p. 1",
+      "kind" : "thermal",
+      "pins" : [
+
+      ],
+      "rule" : "Give the part copper area for heat spreading. The thermal resistance and power ratings were measured on 1 in² of 2 oz copper on FR-4 in still air, so derate if the board has less copper."
+    }
+  ],
+  "mistakes" : [
+    "Driving the gate above ±12 V, for example from a 15 V or 24 V rail, exceeds the absolute maximum VGS.",
+    "Assuming the 26.5 mΩ figure applies at low gate drive: RDS(on) max is 32 mΩ at 4.5 V and 48 mΩ at 2.5 V, and at 10 V it rises to 38 mΩ max at TJ=125 °C.",
+    "Using the 25 °C current rating at elevated ambient: continuous ID falls to 4.7 A and PD to 0.9 W at TA=70 °C.",
+    "Planning dissipation from the 1.4 W rating: that rating uses the ≤10 s thermal resistance, and steady-state RθJA is up to 125 °C/W on 1 in² of 2 oz copper.",
+    "Relying on the body diode for heavy freewheeling or reverse current: its continuous rating is only 2 A."
+  ],
+  "part" : "AO3400A N-MOSFET",
+  "pinNotes" : [
+    {
+      "cite" : "AO3400A datasheet Rev 3.1, Absolute Maximum Ratings, p. 1; Electrical Characteristics, p. 2",
+      "note" : "Gate-source voltage is limited to ±12 V absolute maximum. Threshold is 0.65–1.45 V (1.05 V typ). RDS(on) is specified only at gate drives of 10 V, 4.5 V and 2.5 V, so the gate drive must reach one of these levels for the specified on-resistance.",
+      "pin" : "G"
+    },
+    {
+      "cite" : "AO3400A datasheet Rev 3.1, Electrical Characteristics (Rg, Qg), p. 2",
+      "note" : "Internal gate resistance is 1.5–4.5 Ω (3 Ω typ) and total gate charge is 6 nC typ (7 nC max) at 4.5 V, which is the load the gate driver sees.",
+      "pin" : "G"
+    },
+    {
+      "cite" : "AO3400A datasheet Rev 3.1, Absolute Maximum Ratings, p. 1",
+      "note" : "Drain-source voltage is limited to 30 V maximum. Continuous drain current is 5.7 A at TA=25 °C and 4.7 A at TA=70 °C. Pulsed current is 30 A.",
+      "pin" : "D"
+    },
+    {
+      "cite" : "AO3400A datasheet Rev 3.1, Electrical Characteristics (VSD, IS), p. 2",
+      "note" : "The body diode runs from S to D. It is limited to 2 A continuous, with VSD up to 1 V at 1 A.",
+      "pin" : "S"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "Rev 3.1: July 2023",
+      "title" : "AO3400A 30V N-Channel MOSFET datasheet",
+      "url" : "http://www.aosmd.com/pdfs/datasheet/AO3400A.pdf"
+    }
+  ],
+  "summary" : "The AO3400A is a 30 V, SOT23 N-channel MOSFET for load switches and PWM. Its gate is rated to only ±12 V, so it must not be driven from a higher-voltage gate supply. On-resistance is specified at gate drives of 10 V, 4.5 V and 2.5 V, and it is worst at 2.5 V (48 mΩ max). Its current and power ratings assume 1 in² of 2 oz copper, so plan the copper area and derate for temperature from the 125 °C/W steady-state thermal resistance.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "Transistor_FET:AO3400A"
+  ]
+}

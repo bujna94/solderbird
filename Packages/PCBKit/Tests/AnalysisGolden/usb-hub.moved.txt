@@ -1,0 +1,61 @@
+revision 0 unrouted 9
+problems 16
+  1 error C17 pad 2 (GND) touches Track (+5V) on the top layer, shorting different nets. parts [C17#42] at (23600000,29120000)
+  2 error R2 pad 2 (GND) touches Track (XTALIN) on the top layer, shorting different nets. parts [R2#16] at (34200625,28528125)
+  3 error R2 pad 2 (GND) touches Via (RBIAS) on the top layer, shorting different nets. parts [R2#16] at (34667500,28700000)
+  4 error J3 pad 3 (USB_DN4_D+) touches Track (USB_DN4_D-) on the top layer, shorting different nets. (×3) parts [J3#3] at (64435000,12555000)
+  0 warning J3 extends past the board edge. parts [J3#3] at -
+  7 warning R2 pad 2 (GND) is 0.005 mm from Track (XTALIN) on the top layer; they need 0.15 mm. parts [R2#16] at (34127500,28962500)
+  8 warning R2 pad 2 (GND) is 0.005 mm from Track (RBIAS) on the top layer; they need 0.15 mm. parts [R2#16] at (34672500,28700000)
+  9 warning R5 pad 1 (VBUS_DET) is 0.07353 mm from Track (GND) on the top layer; they need 0.15 mm. parts [R5#29] at (48581961,29753287)
+  10 warning R5 pad 1 (VBUS_DET) is 0.065 mm from Track (LED_A) on the top layer; they need 0.15 mm. parts [R5#29] at (48662500,30442500)
+  11 warning R5 pad 2 (GND) is 0.065 mm from Track (LED_A) on the top layer; they need 0.15 mm. parts [R5#29] at (49682500,30442500)
+  12 warning R5 pad 2 (GND) is 0.148511 mm from Track (LED_A) on the top layer; they need 0.15 mm. parts [R5#29] at (50079279,30441478)
+  13 warning J3 pad 1 (VBUS_P4) is 0.098762 mm from Track (USB_DN4_D-) on the bottom layer; they need 0.15 mm. parts [J3#3] at (61131694,13421694)
+  14 warning J3 pad 1 (VBUS_P4) is 0.098814 mm from Track (USB_DN4_D-) on the bottom layer; they need 0.15 mm. parts [J3#3] at (61134849,13418530)
+  15 warning J3 pad 2 (USB_DN4_D-) is 0.117017 mm from Track (USB_DN4_D+) on the bottom layer; they need 0.15 mm. parts [J3#3] at (63389051,13393830)
+  16 warning J3 pad 2 (USB_DN4_D-) is 0.117017 mm from Track (USB_DN4_D+) on the top layer; they need 0.15 mm. parts [J3#3] at (63389051,13393830)
+  17 todo 9 connections aren't routed yet. parts [] at -
+problemParts [C17#42 J3#3 R2#16]
+drc 22
+  short C17 pad 2 (GND) touches Track (+5V) on the top layer, shorting different nets. at (23600000,29120000) parts [C17#42] pins [C17#42.2] tracks [136] vias [] holes [] nets [GND#0 +5V#2] layer 0 measured 0 required 150000 missing -
+  short R2 pad 2 (GND) touches Track (XTALIN) on the top layer, shorting different nets. at (34200625,28528125) parts [R2#16] pins [R2#16.2] tracks [379] vias [] holes [] nets [GND#0 XTALIN#6] layer 0 measured 0 required 150000 missing -
+  short R2 pad 2 (GND) touches Via (RBIAS) on the top layer, shorting different nets. at (34667500,28700000) parts [R2#16] pins [R2#16.2] tracks [] vias [32] holes [] nets [GND#0 RBIAS#8] layer 0 measured 0 required 150000 missing -
+  short J3 pad 3 (USB_DN4_D+) touches Track (USB_DN4_D-) on the top layer, shorting different nets. at (64435000,12555000) parts [J3#3] pins [J3#3.3] tracks [593] vias [] holes [] nets [USB_DN4_D+#38 USB_DN4_D-#37] layer 0 measured 0 required 150000 missing -
+  short J3 pad 3 (USB_DN4_D+) touches Track (USB_DN4_D-) on the top layer, shorting different nets. at (64730000,12850000) parts [J3#3] pins [J3#3.3] tracks [594] vias [] holes [] nets [USB_DN4_D+#38 USB_DN4_D-#37] layer 0 measured 0 required 150000 missing -
+  short J3 pad 3 (USB_DN4_D+) touches Track (USB_DN4_D-) on the top layer, shorting different nets. at (64885000,13005000) parts [J3#3] pins [J3#3.3] tracks [595] vias [] holes [] nets [USB_DN4_D+#38 USB_DN4_D-#37] layer 0 measured 0 required 150000 missing -
+  clearance R2 pad 2 (GND) is 0.005 mm from Track (XTALIN) on the top layer; they need 0.15 mm. at (34127500,28962500) parts [R2#16] pins [R2#16.2] tracks [378] vias [] holes [] nets [GND#0 XTALIN#6] layer 0 measured 5000 required 150000 missing -
+  clearance R2 pad 2 (GND) is 0.005 mm from Track (RBIAS) on the top layer; they need 0.15 mm. at (34672500,28700000) parts [R2#16] pins [R2#16.2] tracks [306] vias [] holes [] nets [GND#0 RBIAS#8] layer 0 measured 5000 required 150000 missing -
+  clearance R5 pad 1 (VBUS_DET) is 0.07353 mm from Track (GND) on the top layer; they need 0.15 mm. at (48581961,29753287) parts [R5#29] pins [R5#29.1] tracks [767] vias [] holes [] nets [VBUS_DET#4 GND#0] layer 0 measured 73530 required 150000 missing -
+  clearance R5 pad 1 (VBUS_DET) is 0.065 mm from Track (LED_A) on the top layer; they need 0.15 mm. at (48662500,30442500) parts [R5#29] pins [R5#29.1] tracks [524] vias [] holes [] nets [VBUS_DET#4 LED_A#39] layer 0 measured 65000 required 150000 missing -
+  clearance R5 pad 2 (GND) is 0.065 mm from Track (LED_A) on the top layer; they need 0.15 mm. at (49682500,30442500) parts [R5#29] pins [R5#29.2] tracks [524] vias [] holes [] nets [GND#0 LED_A#39] layer 0 measured 65000 required 150000 missing -
+  clearance R5 pad 2 (GND) is 0.148511 mm from Track (LED_A) on the top layer; they need 0.15 mm. at (50079279,30441478) parts [R5#29] pins [R5#29.2] tracks [523] vias [] holes [] nets [GND#0 LED_A#39] layer 0 measured 148511 required 150000 missing -
+  clearance J3 pad 1 (VBUS_P4) is 0.098762 mm from Track (USB_DN4_D-) on the bottom layer; they need 0.15 mm. at (61131694,13421694) parts [J3#3] pins [J3#3.1] tracks [615] vias [] holes [] nets [VBUS_P4#26 USB_DN4_D-#37] layer 3 measured 98762 required 150000 missing -
+  clearance J3 pad 1 (VBUS_P4) is 0.098814 mm from Track (USB_DN4_D-) on the bottom layer; they need 0.15 mm. at (61134849,13418530) parts [J3#3] pins [J3#3.1] tracks [616] vias [] holes [] nets [VBUS_P4#26 USB_DN4_D-#37] layer 3 measured 98814 required 150000 missing -
+  clearance J3 pad 2 (USB_DN4_D-) is 0.117017 mm from Track (USB_DN4_D+) on the bottom layer; they need 0.15 mm. at (63389051,13393830) parts [J3#3] pins [J3#3.2] tracks [672] vias [] holes [] nets [USB_DN4_D-#37 USB_DN4_D+#38] layer 3 measured 117017 required 150000 missing -
+  clearance J3 pad 2 (USB_DN4_D-) is 0.117017 mm from Track (USB_DN4_D+) on the top layer; they need 0.15 mm. at (63389051,13393830) parts [J3#3] pins [J3#3.2] tracks [663] vias [] holes [] nets [USB_DN4_D-#37 USB_DN4_D+#38] layer 0 measured 117017 required 150000 missing -
+  unrouted GND has 3 unrouted connections. at (34480000,26687500) parts [C10#24 R2#16 R9#33 R5#29 C21#46 C17#42] pins [C10#24.2 R2#16.2 R9#33.2 R5#29.2 C21#46.2 C17#42.2] tracks [] vias [] holes [] nets [GND#0] layer - measured - required - missing 3
+  unrouted USB_DN4_D+ has 2 unrouted connections. at (37062500,20500000) parts [U1#0 J3#3 U11#63] pins [U1#0.9 J3#3.3 U11#63.1] tracks [] vias [] holes [] nets [USB_DN4_D+#38] layer - measured - required - missing 2
+  unrouted USB_DN4_D- has 1 unrouted connection. at (37062500,21000000) parts [U1#0 J3#3] pins [U1#0.8 J3#3.2] tracks [] vias [] holes [] nets [USB_DN4_D-#37] layer - measured - required - missing 1
+  unrouted RBIAS has 1 unrouted connection. at (38500000,25437500) parts [U1#0 R2#16] pins [U1#0.35 R2#16.1] tracks [] vias [] holes [] nets [RBIAS#8] layer - measured - required - missing 1
+  unrouted VBUS_DET has 1 unrouted connection. at (45947500,29500000) parts [R4#28 R5#29] pins [R4#28.2 R5#29.1] tracks [] vias [] holes [] nets [VBUS_DET#4] layer - measured - required - missing 1
+  unrouted VBUS_P4 has 1 unrouted connection. at (60370000,12710000) parts [J3#3 C20#45] pins [J3#3.1 C20#45.1] tracks [] vias [] holes [] nets [VBUS_P4#26] layer - measured - required - missing 1
+ratsnest 9
+  GND#0 C10#24.2 R2#16.2 (34480000,26687500) (34400000,28777500)
+  GND#0 R9#33.2 R5#29.2 (49947500,27000000) (49817500,30090000)
+  GND#0 C21#46.2 C17#42.2 (24092500,22825000) (24230000,29670000)
+  VBUS_DET#4 R4#28.2 R5#29.1 (45947500,29500000) (48797500,30090000)
+  RBIAS#8 U1#0.35 R2#16.1 (38500000,25437500) (33380000,28777500)
+  VBUS_P4#26 J3#3.1 C20#45.1 (60370000,12710000) (60200000,21540000)
+  USB_DN4_D-#37 U1#0.8 J3#3.2 (37062500,21000000) (62870000,12710000)
+  USB_DN4_D+#38 U1#0.9 J3#3.3 (37062500,20500000) (64870000,12710000)
+  USB_DN4_D+#38 J3#3.3 U11#63.1 (64870000,12710000) (70362500,20490000)
+deadCopper tracks [48 303 304 305 306 307 350 592 609 610 611 612 613 614 615 616 663 664 667 668 669 670 671 672 716 717 739 740 766 767]
+deadCopper vias [31 32 70]
+deadCopper nets [GND#0 RBIAS#8 USB_DN4_D+#38 USB_DN4_D-#37 VBUS_DET#4 VBUS_P4#26]
+placement 1
+  J3 extends past the board edge. [J3#3]
+broken nets [GND#0 RBIAS#8 USB_DN4_D+#38 USB_DN4_D-#37 VBUS_DET#4 VBUS_P4#26] connections 9 parts [J1#1 J2#2 J3#3 J4#4 J5#5 U1#0]
+fills 2
+  zone 0 polygons 3 points 10486 digest b29f9e9ea05c63de
+  zone 1 polygons 3 points 11010 digest ec57086916105dea

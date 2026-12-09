@@ -1,0 +1,47 @@
+{
+  "layout" : [
+    {
+      "cite" : "ESD9B datasheet Rev. 5, Package Dimensions, Soldering Footprint, p. 4",
+      "kind" : "other",
+      "pins" : [
+        "A1",
+        "A2"
+      ],
+      "rule" : "Use the recommended SOD-923 soldering footprint: two 0.36 × 0.25 mm pads spanning 1.20 mm overall."
+    }
+  ],
+  "mistakes" : [
+    "Using it on a line whose normal signal goes beyond ±5.0 V. That exceeds VRWM, and breakdown can start as low as 5.8 V.",
+    "Confusing it with the ESD9B3.3ST5G. That part has a 3.3 V VRWM and marking '2*', while the 5.0 V part is marked 'E'.",
+    "Ignoring the 15 pF typical capacitance it adds to the protected line.",
+    "Assuming it clamps near 5 V. At 1–2 A surge it clamps at up to 12.5–15 V, so the protected IC sees well above the stand-off voltage.",
+    "Exceeding the 300 mW dissipation rating (on an FR-5 test board) or the 400 °C/W junction-to-ambient thermal resistance limit, for example with a sustained overvoltage."
+  ],
+  "part" : "ESD9B5.0ST5G ESD Diode",
+  "pinNotes" : [
+    {
+      "cite" : "ESD9B datasheet Rev. 5, Electrical Characteristics table and Bi-Directional TVS curve, p. 2",
+      "note" : "The diode is bidirectional, so A1 and A2 are interchangeable. Connect one pin to the protected line and the other to ground. Keep the line's working voltage within ±5.0 V (VRWM). Leakage is up to 100 nA at 5.0 V.",
+      "pin" : "A1"
+    },
+    {
+      "cite" : "ESD9B datasheet Rev. 5, Electrical Characteristics table, p. 2",
+      "note" : "Same as A1 because the diode is bidirectional. Breakdown is 5.8 V min to 7.8 V max at 1 mA. Clamping is up to 12.5 V at 1 A and 15.0 V at 2 A (8×20 µs pulse), so the protected IC must survive those voltages.",
+      "pin" : "A2"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "Rev. 5, May 2015",
+      "title" : "ESD9B, SZESD9B Transient Voltage Suppressors – Micro-Packaged Diodes for ESD Protection (ESD9B/D)",
+      "url" : "https://datasheet.lcsc.com/datasheet/pdf/67e9affdf17c402daf1f6017bddfa8f8.pdf?productCode=C111566"
+    }
+  ],
+  "summary" : "The ESD9B5.0ST5G is a bidirectional TVS diode in a tiny SOD-923 (1.0 × 0.6 mm) package. It has a 5.0 V working peak reverse voltage and 15 pF typical capacitance, and it is rated for ±18 kV contact and air discharge under IEC 61000-4-2. The protected line's normal swing in both polarities must stay within 5.0 V, because breakdown can start at 5.8 V. Use the datasheet's SOD-923 land pattern: 1.20 mm overall, with 0.36 × 0.25 mm pads.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "Diode:ESD9B5.0ST5G"
+  ]
+}

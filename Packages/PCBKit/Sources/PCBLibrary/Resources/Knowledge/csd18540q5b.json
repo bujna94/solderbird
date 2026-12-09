@@ -1,0 +1,79 @@
+{
+  "layout" : [
+    {
+      "cite" : "CSD18540Q5B datasheet SLPS488B, §5.2 Thermal Information note (2) p. 3; thermal figure p. 4",
+      "kind" : "thermal",
+      "pins" : [
+        "D"
+      ],
+      "rule" : "Put a large copper pour on the drain pad: use about 1 in² (6.45 cm²) of 2-oz copper for a maximum RθJA of 50 °C/W."
+    },
+    {
+      "cite" : "CSD18540Q5B datasheet SLPS488B, p. 4 (Max RθJA = 125 °C/W on minimum pad)",
+      "kind" : "thermal",
+      "pins" : [
+        "D"
+      ],
+      "rule" : "Don't use a minimum-size drain pad for any real power. On a minimum pad, RθJA rises to 125 °C/W."
+    },
+    {
+      "cite" : "CSD18540Q5B datasheet SLPS488B, §7.2–7.3, p. 9",
+      "kind" : "placement",
+      "pins" : [
+        "S",
+        "G",
+        "D"
+      ],
+      "rule" : "Use TI's recommended land pattern and stencil for the Q5B package. The stencil splits the exposed drain pad into several openings."
+    },
+    {
+      "cite" : "CSD18540Q5B datasheet SLPS488B, §7.2, p. 9",
+      "kind" : "routing",
+      "pins" : [
+        "D",
+        "S",
+        "G"
+      ],
+      "rule" : "Lay out the switching loop following TI's 'Reducing Ringing Through PCB Layout Techniques' (SLPA005), which the datasheet points to for recommended circuit layout."
+    }
+  ],
+  "mistakes" : [
+    "Treating the 100 A package-limited or 205 A silicon-limited rating as usable current. With 1 in² of 2-oz copper and ambient cooling, the continuous rating is 29 A at 3.8 W (datasheet p. 1, note 1).",
+    "Driving the gate below 4.5 V, for example straight from 3.3 V logic. RDS(on) is only specified at 4.5 V and 10 V, and the threshold can be as high as 2.3 V (§5.1, p. 3).",
+    "Letting the gate-to-source voltage exceed ±20 V, for example by driving from an unregulated rail or through ringing (Absolute Maximum Ratings, p. 1).",
+    "Skimping on drain copper. On a minimum pad, RθJA is 125 °C/W instead of 50 °C/W (p. 4).",
+    "Handling the part without ESD precautions. It has limited built-in ESD protection for the gate (§6.4, p. 7)."
+  ],
+  "part" : "CSD18540Q5B Power N-MOSFET",
+  "pinNotes" : [
+    {
+      "cite" : "CSD18540Q5B datasheet SLPS488B, Absolute Maximum Ratings p. 1; §5.1, p. 3",
+      "note" : "Gate-to-source voltage must stay within ±20 V (absolute maximum). Threshold is 1.5–2.3 V. RDS(on) is only specified at VGS = 4.5 V (max 3.3 mΩ) and 10 V (max 2.2 mΩ). Total gate charge is 41 nC typical at 10 V.",
+      "pin" : "G"
+    },
+    {
+      "cite" : "CSD18540Q5B datasheet SLPS488B, pinout Top View p. 1",
+      "note" : "Symbol pins 1–3 are the three source leads. Tie them together with wide copper, because they carry the full drain current.",
+      "pin" : "S"
+    },
+    {
+      "cite" : "CSD18540Q5B datasheet SLPS488B, pinout Top View and Absolute Maximum Ratings p. 1",
+      "note" : "Symbol pin 5 stands for package pins 5–8 plus the exposed pad, which are all drain. Drain-to-source voltage must not exceed 60 V.",
+      "pin" : "D"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "SLPS488B – June 2014 – Revised April 2017",
+      "title" : "CSD18540Q5B 60-V, N-Channel NexFET Power MOSFETs",
+      "url" : "http://www.ti.com/lit/gpn/csd18540q5b"
+    }
+  ],
+  "summary" : "60 V, 1.8 mΩ (10 V gate) N-channel MOSFET in a 5×6 mm SON whose drain is the large exposed pad plus pins 5–8. Heat leaves through the drain pad, so give the drain a large copper area: with 1 in² of 2-oz copper the junction-to-ambient resistance is at most 50 °C/W, and on a minimum pad it is 125 °C/W. Drive the gate to 4.5 V or 10 V, where RDS(on) is specified, and keep it within ±20 V.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "Transistor_FET:CSD18540Q5B"
+  ]
+}

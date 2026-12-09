@@ -1,0 +1,94 @@
+{
+  "layout" : [
+    {
+      "cite" : "W25Q128JV-DTR datasheet rev C, §10.2, p. 94; §10.3, p. 95",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "On the WSON package, leave the exposed center pad floating or connect it to GND. It has no internal electrical connection."
+    },
+    {
+      "cite" : "W25Q128JV-DTR datasheet rev C, §10.2, p. 94; §10.3, p. 95",
+      "kind" : "keepout",
+      "pins" : [
+
+      ],
+      "rule" : "Don't put exposed PCB vias under the WSON exposed pad."
+    }
+  ],
+  "mistakes" : [
+    "Letting ~{CS} float or sit low while VCC ramps up or down. It must follow VCC; add a pull-up if the controller doesn't hold it high (§4.1 p. 10, §6.2 p. 15).",
+    "Driving the flash from 5 V logic or exceeding VCC+0.4 V on any pin. The absolute maximum is VCC+0.4 V and the supply maximum is 4.6 V (§9.1 p. 86).",
+    "Expecting /WP or /HOLD to work while QE=1. In quad mode both become data lines, and QE=1 is the factory default on IQ/JQ parts (§4.3–4.4 p. 10, §7.1.10 p. 19).",
+    "Expecting the 8-pin part's pin 7 to act as a hardware reset by default. It is /HOLD unless HOLD/RST=1 and QE=0, and if it is held low with ~{CS} low the device pauses (§6.1.7 p. 14, §7.1.13 p. 20).",
+    "Running 133 MHz with VCC below 3.0 V (the limit there is 104 MHz), or placing exposed vias under the WSON pad (§9.2 p. 86, §10.2 p. 94)."
+  ],
+  "part" : "W25Q128JV Flash",
+  "pinNotes" : [
+    {
+      "cite" : "W25Q128JV-DTR datasheet rev C, §9.1, §9.2, p. 86; §9.3, p. 87",
+      "note" : "Operating range is 2.7–3.6 V. 133 MHz needs 3.0–3.6 V; at 2.7–3.0 V the limit is 104 MHz. Absolute maximum is 4.6 V. Below VWI (1.0–2.0 V) the device stays in reset, and writes are blocked for tPUW (5 ms) after power-up.",
+      "pin" : "VCC"
+    },
+    {
+      "cite" : "W25Q128JV-DTR datasheet rev C, §4.1, p. 10; §6.2, p. 15; §9.3, p. 87",
+      "note" : "Active low. It must follow VCC during power-up (until VCC-min plus tVSL = 20 µs) and during power-down. Use a pull-up if needed. After power-up it must go high then low before the first instruction is accepted. Don't let it float low.",
+      "pin" : "~{CS}"
+    },
+    {
+      "cite" : "W25Q128JV-DTR datasheet rev C, §4.3, p. 10; §7.1.7, p. 18; §7.1.10, p. 19",
+      "note" : "Active-low write protect for the status register, used together with the SRP bit. With the factory default SRP=0 the pin has no effect. When QE=1 it becomes data line IO2 and write protect is unavailable. QE=1 is the factory default on IQ/JQ part numbers.",
+      "pin" : "~{WP}/IO_{2}"
+    },
+    {
+      "cite" : "W25Q128JV-DTR datasheet rev C, §4.4, §4.6, p. 10; §6.1.6, p. 13; §6.1.7, p. 14; §7.1.13, p. 20",
+      "note" : "With QE=0 this pin is active-low /HOLD by default (HOLD/RST=0). Holding it low while ~{CS} is low pauses the device. Setting HOLD/RST=1 turns it into /RESET; a low pulse of at least ~1 µs resets the device. With QE=1 it is data line IO3. The datasheet gives an internal pull-up only for the SOIC-16's dedicated /RESET pin, not for this 8-pin pin.",
+      "pin" : "~{HOLD}/~{RESET}/IO_{3}"
+    },
+    {
+      "cite" : "W25Q128JV-DTR datasheet rev C, §4.2, p. 10; §6.1.2, p. 12",
+      "note" : "Data input in standard SPI, sampled on the rising edge of CLK. Becomes bidirectional IO0 in dual, quad and QPI modes.",
+      "pin" : "DI/IO_{0}"
+    },
+    {
+      "cite" : "W25Q128JV-DTR datasheet rev C, §4.1, §4.2, p. 10",
+      "note" : "Data output in standard SPI, driven on the falling edge of CLK and high-impedance while ~{CS} is high. Becomes bidirectional IO1 in dual, quad and QPI modes.",
+      "pin" : "DO/IO_{1}"
+    },
+    {
+      "cite" : "W25Q128JV-DTR datasheet rev C, §6.1.1, p. 12; §9.6, p. 90",
+      "note" : "Supports SPI Mode 0 and Mode 3. Maximum clock is 133 MHz at 3.0–3.6 V and 104 MHz at 2.7–3.0 V. The Read Data (03h) command is limited to 50 MHz, and DTR reads to 66 MHz (3.0–3.6 V) or 52 MHz (2.7–3.0 V).",
+      "pin" : "CLK"
+    },
+    {
+      "cite" : "W25Q128JV-DTR datasheet rev C, §9.1, p. 86; §9.4, p. 88",
+      "note" : "Logic levels on all inputs: VIH ≥ 0.7·VCC, VIL ≤ 0.3·VCC, and no pin may exceed VCC+0.4 V (absolute maximum). Don't drive any pin directly from 5 V logic.",
+      "pin" : "~{CS}"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "Revision C, March 27, 2018",
+      "title" : "W25Q128JV-DTR 3V 128M-bit Serial Flash Memory with Dual/Quad SPI & QPI & DTR (Industrial & Industrial Plus Grade)",
+      "url" : "https://www.winbond.com/resource-files/w25q128jv_dtr%20revc%2003272018%20plus.pdf"
+    }
+  ],
+  "summary" : "Power the part from a single 2.7–3.6 V supply. Use at least 3.0 V for 133 MHz clocks; at 2.7–3.0 V the limit is 104 MHz. Keep every I/O at or below VCC+0.4 V. ~{CS} must follow VCC up and down during power-up and power-down, so it must not float low; a pull-up does this. ~{WP}/IO_{2} and ~{HOLD}/~{RESET}/IO_{3} work as control pins only while QE=0. With QE=1 they become quad data lines, and that is the factory default on IQ/JQ part numbers, so wire them to suit the mode you will use. The datasheet gives no decoupling capacitor or other PCB layout guidance beyond the WSON exposed-pad note.",
+  "supportParts" : [
+    {
+      "cite" : "W25Q128JV-DTR datasheet rev C, §4.1, p. 10; §6.2, p. 15",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "~{CS}"
+      ],
+      "required" : false,
+      "role" : "Pull-up on chip select so ~{CS} follows VCC during power-up and power-down",
+      "value" : "not specified"
+    }
+  ],
+  "symbols" : [
+    "Memory_Flash:W25Q128JVS"
+  ]
+}

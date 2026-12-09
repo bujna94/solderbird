@@ -1,0 +1,38 @@
+{
+  "name": "printer-mainboard",
+  "description": "A small 3D-printer mainboard, 100×80 mm: 24 V input on a screw terminal with a fuse and reverse-polarity protection, a buck converter to 5 V and 3.3 V, an RP2040, four TMC2209 stepper drivers with JST-XH motor connectors, two MOSFET heater outputs (hotend and bed) on screw terminals, two thermistor inputs, three endstop connectors, a fan output and a USB-C port.",
+  "plan": {
+    "boardWidthMM": [
+      100,
+      100
+    ],
+    "boardHeightMM": [
+      80,
+      80
+    ],
+    "copperLayers": [
+      2,
+      4
+    ],
+    "requiredParts": [
+      "rp2040",
+      "usb-c-16p",
+      "jst-xh-4"
+    ],
+    "requiredAnyOf": [
+      [
+        "tmc2209",
+        "stepstick"
+      ]
+    ],
+    "maxDecisions": 4,
+    "maxMissingParts": 0
+  },
+  "start": {
+    "requiredNets": [
+      "GND"
+    ],
+    "minAddedParts": 15,
+    "maxPlaceholders": 0
+  }
+}

@@ -1,0 +1,35 @@
+revision 0 unrouted 13
+problems 1
+  0 todo 13 connections aren't routed yet. parts [] at -
+problemParts []
+drc 9
+  unrouted VBUS has 2 unrouted connections. at (7910000,12400000) parts [J1#0 F1#7 D2#8] pins [J1#0.A4 F1#7.1 J1#0.A9 D2#8.1] tracks [] vias [] holes [] nets [VBUS#0] layer - measured - required - missing 2
+  unrouted BAT+ has 2 unrouted connections. at (12362500,9050000) parts [U1#1 R5#15 C2#12] pins [U1#1.3 R5#15.1 C2#12.1] tracks [] vias [] holes [] nets [BAT+#8] layer - measured - required - missing 2
+  unrouted STAT has 1 unrouted connection. at (12362500,10950000) parts [U1#1 D1#3] pins [U1#1.1 D1#3.1] tracks [] vias [] holes [] nets [STAT#5] layer - measured - required - missing 1
+  unrouted VIN has 1 unrouted connection. at (14112500,13050000) parts [C1#11 R4#14] pins [C1#11.1 R4#14.1] tracks [] vias [] holes [] nets [VIN#2] layer - measured - required - missing 1
+  unrouted GND has 3 unrouted connections. at (16637500,15050000) parts [C2#12 R6#16 R3#13 J1#0 D2#8] pins [C2#12.2 R6#16.1 R3#13.2 J1#0.SH D2#8.2] tracks [] vias [] holes [] nets [GND#1] layer - measured - required - missing 3
+  unrouted FET_D has 1 unrouted connection. at (17562500,3250000) parts [Q1#5 Q2#6] pins [Q1#5.3 Q2#6.3] tracks [] vias [] holes [] nets [FET_D#11] layer - measured - required - missing 1
+  unrouted OC has 1 unrouted connection. at (19987500,2300000) parts [U2#4 Q2#6] pins [U2#4.3 Q2#6.1] tracks [] vias [] holes [] nets [OC#13] layer - measured - required - missing 1
+  unrouted CS has 1 unrouted connection. at (19987500,3250000) parts [U2#4 R6#16] pins [U2#4.2 R6#16.2] tracks [] vias [] holes [] nets [CS#14] layer - measured - required - missing 1
+  unrouted BAT- has 1 unrouted connection. at (22262500,4200000) parts [U2#4 Q1#5] pins [U2#4.6 Q1#5.2] tracks [] vias [] holes [] nets [BAT-#10] layer - measured - required - missing 1
+ratsnest 13
+  VBUS#0 J1#0.A4 F1#7.1 (7910000,12400000) (10222500,13150000)
+  VBUS#0 J1#0.A9 D2#8.1 (7910000,7600000) (6860000,3100000)
+  GND#1 C2#12.2 R6#16.1 (16637500,15050000) (19162500,16250000)
+  GND#1 R6#16.1 R3#13.2 (19162500,16250000) (20212500,13450000)
+  GND#1 J1#0.SH D2#8.2 (7335000,5680000) (8960000,3100000)
+  VIN#2 C1#11.1 R4#14.1 (14112500,13050000) (15175000,17000000)
+  STAT#5 U1#1.1 D1#3.1 (12362500,10950000) (11712500,16750000)
+  BAT+#8 U1#1.3 R5#15.1 (12362500,9050000) (11937500,2750000)
+  BAT+#8 U1#1.3 C2#12.1 (12362500,9050000) (15087500,15050000)
+  BAT-#10 U2#4.6 Q1#5.2 (22262500,4200000) (15687500,2300000)
+  FET_D#11 Q1#5.3 Q2#6.3 (17562500,3250000) (14312500,5750000)
+  OC#13 U2#4.3 Q2#6.1 (19987500,2300000) (12437500,6700000)
+  CS#14 U2#4.2 R6#16.2 (19987500,3250000) (20812500,16250000)
+deadCopper tracks [0 1 2 3 4 8 24 48 55 56 57 58 65 66 67 70 71 72 77 78 79 95 96 97 103 104 105 109 110 111 112 113 114]
+deadCopper vias [8]
+deadCopper nets [BAT+#8 BAT-#10 CS#14 FET_D#11 GND#1 OC#13 STAT#5 VBUS#0]
+placement 0
+broken nets [BAT+#8 BAT-#10 CS#14 FET_D#11 GND#1 OC#13 STAT#5 VBUS#0] connections 12 parts [D1#3 J1#0 J2#2 Q1#5 U1#1 U2#4]
+fills 1
+  zone 0 polygons 1 points 1502 digest b80e9812bf74ceda

@@ -1,0 +1,156 @@
+{
+  "layout": [
+    {
+      "cite": "LM317 datasheet SLVS044Z, §8.5.1, p. 23",
+      "kind": "placement",
+      "pins": [
+        "VI"
+      ],
+      "rule": "Place the input bypass capacitor closest to the input pin and system ground, and keep the loop through the capacitor, VI and ground small."
+    },
+    {
+      "cite": "LM317 datasheet SLVS044Z, §8.5.1, p. 23",
+      "kind": "routing",
+      "pins": [
+        "VI",
+        "VO"
+      ],
+      "rule": "At full rated load, use wide traces to cut I × R drop and heat."
+    },
+    {
+      "cite": "LM317 datasheet SLVS044Z, §5 Pin Functions, p. 5; §8.5.1.1.2, p. 24",
+      "kind": "thermal",
+      "pins": [
+        "VO"
+      ],
+      "rule": "The tab is the OUTPUT on SOT-223, TO-263 and TO-220. Solder it to a copper plane used as the heatsink, and that plane must be the VO net, not ground."
+    },
+    {
+      "cite": "LM317 datasheet SLVS044Z, §8.5.1.1.2.2, p. 25; §6.4–6.5, p. 7",
+      "kind": "thermal",
+      "pins": [
+        "VO"
+      ],
+      "rule": "For TO-263, copper area beyond about 1 in² gives very little improvement, and the minimum RθJA on a PCB is 32 °C/W. On SOT-223, RθJA is about 74 °C/W with 1 oz copper and 59.6 °C/W with 2 oz."
+    }
+  ],
+  "mistakes": [
+    "Treating the tab as ground: on SOT-223, TO-263 and TO-220 the tab is OUTPUT, so a heatsink or copper plane on it carries VO (SLVS044Z, §5, p. 5).",
+    "Too little headroom: the device needs up to 3 V between input and output to stay in regulation (SLVS044Z, §6.3, p. 6; §7.4.2, p. 14).",
+    "Too light a load: the regulator needs its minimum load current (3.5 mA typical, 10 mA max at 40 V differential), or the output rises. The R1/R2 divider can supply it (SLVS044Z, §6.6, p. 8; §7.4.3, p. 14).",
+    "Adding CADJ or CO without the protection diodes: D2 (ADJ to VO) and D1 (VO to VI) give those capacitors a discharge path that doesn't go through the regulator (SLVS044Z, §8.2.1, p. 15).",
+    "Exceeding the 40 V absolute-maximum input-output differential (SLVS044Z, §6.1, p. 6)."
+  ],
+  "part": "LM317 Adjustable Regulator",
+  "pinNotes": [
+    {
+      "cite": "LM317 datasheet SLVS044Z, §6.6, p. 8; §8.2.2, p. 16",
+      "note": "Sits 1.25 V (1.2–1.3 V) below VO. VO = 1.25 V × (1 + R2/R1) + IADJ × R2. IADJ is 50 µA typical (100 µA max) and is usually negligible.",
+      "pin": "ADJ"
+    },
+    {
+      "cite": "LM317 datasheet SLVS044Z, §6.1 and §6.3, p. 6",
+      "note": "The input-output differential is limited to 40 V absolute maximum. Recommended operation is 3–40 V above VO.",
+      "pin": "VI"
+    },
+    {
+      "cite": "LM317 datasheet SLVS044Z, §5, p. 5; §6.3, p. 6; §6.6, p. 8",
+      "note": "Output range is 1.25–37 V at 10 mA to 1.5 A. Current limit is 1.5–2.2 A at 15 V or less differential, falling to 0.15–0.4 A at 40 V. This pin is also the tab.",
+      "pin": "VO"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "SLVS044Z (September 1997, revised April 2025)",
+      "title": "LM317 3-Pin Adjustable Regulator",
+      "url": "https://www.ti.com/lit/ds/symlink/lm317.pdf"
+    }
+  ],
+  "summary": "A 1.5 A adjustable linear regulator. R1 from VO to ADJ (240 Ω) and R2 from ADJ to ground set VO = 1.25 V × (1 + R2/R1). Allow up to 3 V of headroom, stay within 40 V input-output, and make sure at least the minimum load current (10 mA max) flows. The tab is the OUTPUT on SOT-223, TO-263 and TO-220, so the heatsink copper must be on VO, not ground. Ci (0.1–1 µF) is needed when the regulator is more than about 6 inches from the filter capacitors. CO and CADJ are optional, and each should get its protection diode.",
+  "supportParts": [
+    {
+      "cite": "LM317 datasheet SLVS044Z, Fig. 8-1 and §8.2.1, p. 15",
+      "kind": "resistor",
+      "otherEnd": "ADJ",
+      "pins": [
+        "VO"
+      ],
+      "placement": "Close to the regulator",
+      "required": true,
+      "role": "R1, the upper divider resistor from OUTPUT to ADJUST that sets VO with R2 (in current-source use, the single resistor 1.25 V / IO goes here)",
+      "value": "240 Ω in the typical application"
+    },
+    {
+      "cite": "LM317 datasheet SLVS044Z, Fig. 8-1 and §8.2.1, p. 15; §8.2.2, p. 16",
+      "kind": "resistor",
+      "otherEnd": "GND",
+      "pins": [
+        "ADJ"
+      ],
+      "required": false,
+      "role": "R2, the lower divider resistor from ADJUST to ground. The datasheet requires it for voltage regulation, but it isn't used in the current-regulator configuration.",
+      "value": "Sets VO = 1.25 V × (1 + R2/R1) + IADJ × R2"
+    },
+    {
+      "cite": "LM317 datasheet SLVS044Z, p. 1; §8.2.1, p. 15; §8.4, p. 23",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VI"
+      ],
+      "placement": "Closest to the input pin and system ground",
+      "required": false,
+      "role": "Input bypass capacitor (Ci), needed if the regulator is more than 6 inches from the input filter capacitors",
+      "value": "0.1 µF or 1 µF ceramic or tantalum (0.1 µF minimum)"
+    },
+    {
+      "cite": "LM317 datasheet SLVS044Z, Fig. 8-1 and §8.2.1, p. 15",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VO"
+      ],
+      "required": false,
+      "role": "Output capacitor (CO); improves transient response, not needed for stability",
+      "value": "1.0 µF in the typical application"
+    },
+    {
+      "cite": "LM317 datasheet SLVS044Z, §8.2.1, p. 15; §6.6, p. 8",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "ADJ"
+      ],
+      "required": false,
+      "role": "Adjustment-pin bypass (CADJ), improves ripple rejection",
+      "value": "10 µF (the value used for the ripple-rejection specification)"
+    },
+    {
+      "cite": "LM317 datasheet SLVS044Z, Fig. 8-1 and §8.2.1, p. 15",
+      "kind": "diode",
+      "otherEnd": "VO",
+      "pins": [
+        "ADJ"
+      ],
+      "required": false,
+      "role": "Protection diode D2 (anode to ADJ, cathode to VO), recommended when CADJ is fitted",
+      "value": "1N4002"
+    },
+    {
+      "cite": "LM317 datasheet SLVS044Z, Fig. 8-1 and §8.2.1, p. 15",
+      "kind": "diode",
+      "otherEnd": "VI",
+      "pins": [
+        "VO"
+      ],
+      "required": false,
+      "role": "Protection diode D1 (anode to VO, cathode to VI), recommended when CO is fitted",
+      "value": "1N4002"
+    }
+  ],
+  "symbols": [
+    "Regulator_Linear:LM317_TO-220",
+    "Regulator_Linear:LM317_SOT-223",
+    "Regulator_Linear:LM317_TO-263"
+  ]
+}

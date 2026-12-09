@@ -1,0 +1,393 @@
+{
+  "layout" : [
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §11.1, p. 47",
+      "kind" : "routing",
+      "pins" : [
+        "VC0",
+        "VC1",
+        "VC2",
+        "VC3",
+        "VC4",
+        "VC5",
+        "SRP",
+        "SRN",
+        "VSS"
+      ],
+      "rule" : "Keep high-current paths away from the measurement inputs and their ground."
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §11.1, p. 47; Figures 11-2 and 11-3, p. 48",
+      "kind" : "grounding",
+      "pins" : [
+        "VSS",
+        "REGSRC",
+        "REGOUT",
+        "VC0",
+        "VC1"
+      ],
+      "rule" : "Ground the input filter capacitors and power capacitors to one common ground with as little parasitic resistance between them as possible."
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §11.2, Figure 11-1, p. 47",
+      "kind" : "placement",
+      "pins" : [
+        "VSS"
+      ],
+      "rule" : "Put the AFE, host MCU and measurement filter parts in a low-current ground area. Put the protection FETs and sense resistor in a separate high-current ground area, and join the two at a single ground interconnect near the battery-negative side of the sense resistor."
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §10, p. 46",
+      "kind" : "placement",
+      "pins" : [
+        "BAT"
+      ],
+      "rule" : "Place Rf and Cf for BAT as close to the IC as possible."
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, Caution §11.2, p. 47",
+      "kind" : "routing",
+      "pins" : [
+        "REGSRC",
+        "REGOUT",
+        "BAT",
+        "SRP",
+        "SRN"
+      ],
+      "rule" : "Keep trace impedance low to the power pin capacitors and to the RC network around the sense resistor; high impedance can reset the device at peak current draw."
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §9.1.5, p. 38",
+      "kind" : "grounding",
+      "pins" : [
+        "VSS",
+        "SRP"
+      ],
+      "rule" : "Reference VSS to battery negative on the battery side of the sense resistor, near the SRP filter connection."
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §8.3.1.3.4 Note, p. 25; §9.1.4, p. 38",
+      "kind" : "keepout",
+      "pins" : [
+        "ALERT"
+      ],
+      "rule" : "Keep ALERT traces very short, put its pull-down next to the IC, and run a guard ring or guard traces around the ALERT pin and its parts."
+    }
+  ],
+  "mistakes" : [
+    "Leaving out a boot path. The device is always in SHIP mode after POR and stays off until TS1 sees a rising edge above VBOOT (BQ76920 datasheet SLUSBK2I, §8.4.2, p. 27–28).",
+    "Leaving TS1 open or making the thermistor removable without a substitute. A resistor is needed for normal operation; without it you get XREADY faults or ADC and startup problems (SLUSBK2I, §9.1.6, p. 38–39).",
+    "Leaving out the REGOUT, CAP1 or BAT filter capacitors, or routing their grounds through a high-impedance path. This can cause resets and measurement errors (SLUSBK2I, Table 9-1, p. 39; §11.2 Caution, p. 47).",
+    "Wiring a 3- or 4-cell pack without shorting the right inputs: the top cell must go on VC5–VC4 (SLUSBK2I, Table 9-2, p. 39–40).",
+    "Using a Schottky for the power-pin diode instead of a conventional one, or balancing two adjacent cells at once, which can push cell pins past their absolute maximum (SLUSBK2I, §9.1.3, p. 38; §8.3.1.3.3, p. 24)."
+  ],
+  "part" : "BQ76920 3–5 Cell Battery Monitor",
+  "pinNotes" : [
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.1 note 2, p. 8; §7.5 Boot Detector, p. 13; §8.4.2, p. 27–28; §9.1.6, p. 39",
+      "note" : "Also the boot input. The device enters SHIP mode after every POR and wakes only on a rising edge above VBOOT (0.3–1 V threshold), applied for 10–2000 µs. Keep TS1 ≤5 V until POR completes; after that the absolute maximum is 3.6 V. Never pull it below VSS. A level held on TS1 after boot skews the thermistor reading.",
+      "pin" : "TS1"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, Table 6-1 note 1, p. 4; §8.3.1.1.4, p. 20; Table 9-1, p. 39",
+      "note" : "Must not float. Fit a 10 kΩ 103AT thermistor or a 10 kΩ resistor to VSS even if external temperature sensing is unused. An internal 10 kΩ pull-up to about 3.3 V biases it.",
+      "pin" : "TS1"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.1, p. 8; §7.3, p. 9; §7.5, p. 10; Table 9-1, p. 39",
+      "note" : "Main power pin. Connect it to the top cell through the Rf/Cf filter. Operating range is 6–25 V; absolute maximum is 36 V. Shutdown occurs below VSHUT (3.6 V max).",
+      "pin" : "BAT"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.3, p. 9; §8.3.1.3.1, p. 23; §10, p. 46; Table 9-1, p. 39",
+      "note" : "Must be supplied (6–25 V, absolute maximum 36 V). It powers the LDO and the CHG/DSG drivers. On the BQ76920 it needs no source-follower FET because the pack voltage is already inside its range.",
+      "pin" : "REGSRC"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, Table 5, p. 3; §7.5 External Regulator, p. 13; Table 9-1, p. 39",
+      "note" : "Factory-set LDO output: 2.5 V or 3.3 V depending on the variant. Current limit is 30–45 mA. It also supplies internal circuits, so it needs its capacitor even when unused externally. Absolute maximum is 3.6 V.",
+      "pin" : "REGOUT"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, Table 6-1, p. 4; Table 9-1, p. 39",
+      "note" : "Needs a capacitor (≥1 µF) to VSS. Absolute maximum is 3.6 V.",
+      "pin" : "CAP1"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.3, p. 9",
+      "note" : "Bottom cell negative. Must stay within ±10 mV of VSS.",
+      "pin" : "VC0"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, Table 9-2, p. 39–40; §7.1, p. 8; §7.3, p. 9",
+      "note" : "For 3 or 4 cells, short the unused inputs. With 4 cells, short VC4 to VC3. With 3 cells, short VC4–VC3 and VC3–VC2. The top cell always connects to VC5–VC4. The differential limit per input is 9 V absolute maximum (2–5 V in use).",
+      "pin" : "VC4"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.3, p. 9; Table 9-1, p. 39",
+      "note" : "Sense input on the VSS side. Keep it within ±10 mV of VSS. Tie it to VSS if current sensing is unused.",
+      "pin" : "SRP"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.3, p. 9; Table 9-1, p. 39",
+      "note" : "Sense input on the pack side. The input range is ±200 mV relative to VSS. Tie it to VSS if unused.",
+      "pin" : "SRN"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.6, p. 14; Table 5, p. 3; Table 9-1, p. 39",
+      "note" : "Open-drain I2C, 100 kHz maximum. Logic thresholds are 0.25/0.75 × REGOUT and the absolute maximum is 3.6 V. The pin must be used. The 7-bit address is 0x08 or 0x18 depending on the variant.",
+      "pin" : "SDA"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.6, p. 14; Table 9-1, p. 39",
+      "note" : "I2C clock, 100 kHz maximum. Logic thresholds are 0.25/0.75 × REGOUT and the absolute maximum is 3.6 V. The pin must be used.",
+      "pin" : "SCL"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §8.3.1.3.4, p. 25; §7.1, p. 8; Table 9-1, p. 39",
+      "note" : "Active-high interrupt output with no debounce. Driving it high externally while the chip holds it low forces both FETs off (override). The absolute maximum is 3.6 V. If unused, a pull-down is recommended.",
+      "pin" : "ALERT"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §8.3.1.3.1, p. 23; §7.5, p. 13; Table 9-1, p. 39",
+      "note" : "Low-side NFET driver: about 12 V when on, weak 1 MΩ pull-down when off, internal clamp of about 20 V. Limit current into the pin with a series resistor when PACK– can rise. May be left unconnected if unused.",
+      "pin" : "CHG"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.1, p. 8; §7.3, p. 9; Table 9-1, p. 39",
+      "note" : "Low-side NFET driver: about 12 V when on, fast pull-down to VSS when off. Recommended operating range is 0–16 V and the absolute maximum is 20 V. May be left unconnected if unused.",
+      "pin" : "DSG"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §9.1.5, p. 38; Table 9-1, p. 39",
+      "note" : "Must be connected. It references battery negative on the battery side of the sense resistor.",
+      "pin" : "VSS"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, Table 6-1, p. 4",
+      "note" : "No connect on the BQ76920.",
+      "pin" : "NC"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "SLUSBK2I – October 2013 – Revised March 2022",
+      "title" : "BQ769x0 3-Series to 15-Series Cell Battery Monitor Family for Li-Ion and Phosphate Applications (BQ76920, BQ76930, BQ76940)",
+      "url" : "http://www.ti.com/lit/ds/symlink/bq76920.pdf"
+    }
+  ],
+  "summary" : "The BQ76920 is an analog front end that needs a host microcontroller over I2C. It comes up in SHIP mode after every power-on reset and only starts when TS1 sees a rising edge. Every cell input needs its RC filter. BAT needs its Rf/Cf supply filter and a non-Schottky diode from the top cell input. REGOUT, CAP1 and REGSRC each need their capacitors to VSS, and TS1 always needs a 10 kΩ thermistor or resistor to VSS. VSS must be referenced to the battery side of the sense resistor, and the low-current measurement ground must be kept apart from the high-current FET and sense-resistor path.",
+  "supportParts" : [
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.3 Rf, p. 9; §10, p. 46",
+      "kind" : "resistor",
+      "pins" : [
+        "BAT"
+      ],
+      "placement" : "As close to the IC as possible",
+      "required" : true,
+      "role" : "BAT supply filter resistor (Rf), in series from the top of the battery stack to BAT",
+      "value" : "40 Ω to 1 kΩ, typ 100 Ω"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.3 Cf, p. 9; §10, p. 46",
+      "kind" : "capacitor",
+      "otherEnd" : "VSS",
+      "pins" : [
+        "BAT"
+      ],
+      "placement" : "As close to the IC as possible, with a low-impedance return to the common VSS ground",
+      "required" : true,
+      "role" : "BAT supply filter capacitor (Cf)",
+      "value" : "1 µF to 40 µF, typ 10 µF"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §9.1.3, p. 38",
+      "kind" : "diode",
+      "otherEnd" : "BAT",
+      "pins" : [
+        "VC5",
+        "BAT"
+      ],
+      "required" : true,
+      "role" : "Power pin diode from the top cell input to BAT (anode at the VC5 side, cathode at BAT); limits how far the input can rise above the supply",
+      "value" : "Conventional (not Schottky) diode; two in series if needed"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.3 CCAP, p. 9; Figure 9-1, p. 41",
+      "kind" : "capacitor",
+      "otherEnd" : "VSS",
+      "pins" : [
+        "REGSRC"
+      ],
+      "placement" : "Close to the pin, with low trace impedance to VSS",
+      "required" : true,
+      "role" : "REGSRC capacitor",
+      "value" : "≥1 µF (1 µF in the typical application)"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.3 CCAP, p. 9; Table 9-1, p. 39",
+      "kind" : "capacitor",
+      "otherEnd" : "VSS",
+      "pins" : [
+        "CAP1"
+      ],
+      "placement" : "Close to the pin",
+      "required" : true,
+      "role" : "CAP1 internal regulator capacitor",
+      "value" : "≥1 µF (1 µF in the typical application)"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.3 CL, p. 9; Table 9-1, p. 39",
+      "kind" : "capacitor",
+      "otherEnd" : "VSS",
+      "pins" : [
+        "REGOUT"
+      ],
+      "placement" : "Close to the pin",
+      "required" : true,
+      "role" : "REGOUT LDO output capacitor (fit it even if REGOUT powers nothing external)",
+      "value" : "1 µF min, typ 4.7 µF"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.3 RC, p. 9; Figure 9-1, p. 41",
+      "kind" : "resistor",
+      "pins" : [
+        "VC0",
+        "VC1",
+        "VC2",
+        "VC3",
+        "VC4",
+        "VC5"
+      ],
+      "placement" : "In the low-current measurement area near the IC",
+      "required" : true,
+      "role" : "Cell input filter resistor (Rc), in series on each cell sense input",
+      "value" : "40 Ω to 1 kΩ, typ 100 Ω (BQ76920)"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.3 CC, p. 9; Figure 9-1, p. 41; §11.1, p. 47",
+      "kind" : "capacitor",
+      "pins" : [
+        "VC0",
+        "VC1",
+        "VC2",
+        "VC3",
+        "VC4",
+        "VC5"
+      ],
+      "placement" : "At the IC side of each Rc, grounded to the common low-impedance VSS",
+      "required" : true,
+      "role" : "Cell input filter capacitor (Cc) at each cell sense input, as drawn in the typical application",
+      "value" : "0.1 µF to 10 µF, typ 1 µF"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §9.2.2.1, p. 45; Figure 11-1, p. 47",
+      "kind" : "resistor",
+      "pins" : [
+        "SRP",
+        "SRN"
+      ],
+      "placement" : "In the high-current area",
+      "required" : true,
+      "role" : "Current sense resistor between battery negative and pack negative, sensed by SRP (VSS side) and SRN",
+      "value" : "Sized so OCD/SCD and CC stay within ±200 mV; the worked example uses 5 mΩ, 75 ppm/°C, 5 W"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §7.3 RFILT, p. 9; Figure 9-1, p. 41",
+      "kind" : "resistor",
+      "pins" : [
+        "SRP",
+        "SRN"
+      ],
+      "placement" : "Near the IC, with low trace impedance",
+      "required" : true,
+      "role" : "Sense filter resistors, in series from each end of the sense resistor to SRP and SRN",
+      "value" : "RFILT ≥100 Ω, typ 1 kΩ (100 Ω in Figure 9-1)"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, Figure 9-1, p. 41; Caution §11.2, p. 47",
+      "kind" : "capacitor",
+      "otherEnd" : "VSS",
+      "pins" : [
+        "SRP",
+        "SRN"
+      ],
+      "placement" : "Near the IC, with low trace impedance to VSS",
+      "required" : true,
+      "role" : "Sense filter capacitors: one across SRP–SRN and one from each input to VSS",
+      "value" : "0.1 µF (three fitted)"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, Table 6-1 note 1, p. 4; §9.1.6, p. 38–39; Table 9-1, p. 39",
+      "kind" : "resistor",
+      "otherEnd" : "VSS",
+      "pins" : [
+        "TS1"
+      ],
+      "required" : true,
+      "role" : "TS1 thermistor, or a fixed resistor when no thermistor is used (needed for normal operation either way)",
+      "value" : "10 kΩ NTC 103AT, or 10 kΩ nominal resistor"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §9.1.6, p. 39",
+      "kind" : "capacitor",
+      "otherEnd" : "VSS",
+      "pins" : [
+        "TS1"
+      ],
+      "placement" : "Across the thermistor",
+      "required" : false,
+      "role" : "Optional noise filter capacitor across the thermistor",
+      "value" : "4.7 nF or smaller"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §8.3.1.3.4 Note, p. 25; §7.3 RALERT, p. 9",
+      "kind" : "resistor",
+      "otherEnd" : "VSS",
+      "pins" : [
+        "ALERT"
+      ],
+      "placement" : "As close to the IC as possible, with very short traces",
+      "required" : false,
+      "role" : "ALERT pull-down resistor",
+      "value" : "500 kΩ to 1 MΩ (RALERT typ 1 MΩ)"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, §9.1.4, p. 38",
+      "kind" : "capacitor",
+      "otherEnd" : "VSS",
+      "pins" : [
+        "ALERT"
+      ],
+      "placement" : "At the pin",
+      "required" : false,
+      "role" : "ALERT RC noise filter capacitor (time constant ≤250 µs)",
+      "value" : "470 pF (with 500 kΩ)"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, Figure 9-1, p. 41; §8.4.2, p. 28",
+      "kind" : "other",
+      "pins" : [
+        "TS1"
+      ],
+      "required" : false,
+      "role" : "Boot switch that applies a rising edge above VBOOT on TS1 (push button in the typical application; the boot switch alternatives app note covers other methods)",
+      "value" : "Push button"
+    },
+    {
+      "cite" : "BQ76920 datasheet SLUSBK2I, Figure 8-2, p. 23; Figure 9-1, p. 41",
+      "kind" : "resistor",
+      "pins" : [
+        "CHG"
+      ],
+      "placement" : "Gate to source of the charge FET",
+      "required" : true,
+      "role" : "CHG FET gate pull-down (R2 in Figure 8-2) that holds the charge FET off when CHG is disabled",
+      "value" : "1 MΩ"
+    }
+  ],
+  "symbols" : [
+    "Battery_Management:BQ76920PW"
+  ]
+}

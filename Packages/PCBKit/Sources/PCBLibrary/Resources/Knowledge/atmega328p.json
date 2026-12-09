@@ -1,0 +1,160 @@
+{
+  "symbols": [
+    "MCU_Microchip_ATmega:ATmega328P-P",
+    "MCU_Microchip_ATmega:ATmega328P-A",
+    "MCU_Microchip_ATmega:ATmega328P-M",
+    "MCU_Microchip_ATmega:ATmega328P-MM"
+  ],
+  "part": "ATmega328P",
+  "sources": [
+    {
+      "title": "ATmega48A/PA/88A/PA/168A/PA/328/P megaAVR Data Sheet",
+      "url": "https://ww1.microchip.com/downloads/aemDocuments/documents/MCU08/ProductDocuments/DataSheets/ATmega48A-PA-88A-PA-168A-PA-328-P-DS-DS40002061B.pdf",
+      "revision": "DS40002061B (Rev. B, 09/2020)"
+    }
+  ],
+  "summary": "An 8-bit AVR that runs from 1.8 V to 5.5 V. The maximum clock depends on VCC: 4 MHz at 1.8 V, 10 MHz at 2.7 V and 20 MHz at 4.5 V. Out of the box it runs from its internal 8 MHz RC divided by 8 (1 MHz), so no crystal is needed until you change the fuses. AVCC must always be connected to VCC, even if the ADC is unused, and stay within ±0.3 V of it; when the ADC is used, the datasheet recommends feeding AVCC through an LC filter (10 µH and 100 nF). RESET has an internal 30–60 kΩ pull-up and tolerates up to 13 V, which is used for high-voltage programming. Programming over SPI uses PB3 (MOSI), PB4 (MISO), PB5 (SCK) and RESET.",
+  "supportParts": [
+    {
+      "role": "AVCC low-pass filter inductor, from the digital VCC supply to AVCC",
+      "kind": "inductor",
+      "value": "10 µH",
+      "pins": ["AVCC"],
+      "otherEnd": "VCC",
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "ATmega328P datasheet DS40002061B, §1.1.7, p. 14; §24.6.2 and Fig. 24-9, pp. 253–254"
+    },
+    {
+      "role": "AVCC low-pass filter capacitor",
+      "kind": "capacitor",
+      "value": "100 nF",
+      "pins": ["AVCC"],
+      "otherEnd": "GND",
+      "placement": "At the AVCC pin, to the analog ground, as in Fig. 24-9",
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "ATmega328P datasheet DS40002061B, §24.6.2 and Fig. 24-9, pp. 253–254"
+    },
+    {
+      "role": "AREF decoupling capacitor, for a quieter ADC reference when AVCC or the internal 1.1 V reference is selected",
+      "kind": "capacitor",
+      "value": "value not given in the datasheet",
+      "pins": ["AREF"],
+      "otherEnd": "GND",
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "ATmega328P datasheet DS40002061B, §24.2, p. 246; §24.5.2, p. 252; Table 24-3, p. 257"
+    },
+    {
+      "role": "Crystal or ceramic resonator between XTAL1 and XTAL2, only when the fuses select a crystal oscillator (the default clock is the internal RC)",
+      "kind": "crystal",
+      "value": "Up to 16 MHz with the low-power oscillator, 0.4–20 MHz with the full-swing oscillator (2.7–5.5 V only); the clock must stay within the speed grade for VCC",
+      "pins": ["XTAL1/PB6", "XTAL2/PB7"],
+      "otherEnd": null,
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "ATmega328P datasheet DS40002061B, §9.2.1, p. 37; §9.3 and Table 9-3, pp. 38–39; §9.4 and Table 9-5, pp. 39–40"
+    },
+    {
+      "role": "Crystal load capacitor C1 on XTAL1 (equal to C2)",
+      "kind": "capacitor",
+      "value": "12–22 pF for crystals above 0.9 MHz; for ceramic resonators use the resonator maker's value",
+      "pins": ["XTAL1/PB6"],
+      "otherEnd": "GND",
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "ATmega328P datasheet DS40002061B, §9.3, Fig. 9-2 and Table 9-3, pp. 38–39; Table 9-5, p. 40"
+    },
+    {
+      "role": "Crystal load capacitor C2 on XTAL2 (equal to C1)",
+      "kind": "capacitor",
+      "value": "12–22 pF for crystals above 0.9 MHz; for ceramic resonators use the resonator maker's value",
+      "pins": ["XTAL2/PB7"],
+      "otherEnd": "GND",
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "ATmega328P datasheet DS40002061B, §9.3, Fig. 9-2 and Table 9-3, pp. 38–39; Table 9-5, p. 40"
+    }
+  ],
+  "layout": [
+    {
+      "rule": "Keep analog signal paths as short as possible, run analog tracks over an analog ground plane, and keep them well away from fast-switching digital tracks.",
+      "kind": "routing",
+      "pins": ["AVCC", "AREF", "PC0", "PC1", "PC2", "PC3"],
+      "cite": "ATmega328P datasheet DS40002061B, §24.6.2, p. 253"
+    },
+    {
+      "rule": "Connect AVCC to the digital VCC through the LC network of Fig. 24-9 (10 µH series, 100 nF to ground) when the ADC is used.",
+      "kind": "placement",
+      "pins": ["AVCC", "VCC"],
+      "cite": "ATmega328P datasheet DS40002061B, §1.1.7, p. 14; §24.6.2 and Fig. 24-9, pp. 253–254"
+    },
+    {
+      "rule": "On the VQFN packages (-M, -MM), solder the bottom pad to ground.",
+      "kind": "grounding",
+      "pins": ["GND"],
+      "cite": "ATmega328P datasheet DS40002061B, §1 pin configurations, p. 12"
+    },
+    {
+      "rule": "Fit equal load capacitors C1 and C2 from XTAL1 and XTAL2 to GND, as in the crystal oscillator connection figure.",
+      "kind": "placement",
+      "pins": ["XTAL1/PB6", "XTAL2/PB7", "GND"],
+      "cite": "ATmega328P datasheet DS40002061B, §9.3 and Fig. 9-2, p. 38"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "AVCC",
+      "note": "Supply for the ADC and for PC3:0 (and ADC7:6). Connect it to VCC even if the ADC is not used. It must stay within VCC ± 0.3 V, and between 1.8 V and 5.5 V. When the ADC is used, feed it from VCC through a low-pass filter.",
+      "cite": "ATmega328P datasheet DS40002061B, §1.1.7, p. 14; §24.2, p. 246; Table 29-15 and note 1, p. 319"
+    },
+    {
+      "pin": "AREF",
+      "note": "ADC reference pin, connected directly to the ADC. Only a capacitive load should be connected, because VREF is a high-impedance source. An external reference must be 1.0 V to AVCC. With an external voltage on AREF, never select AVCC or the internal 1.1 V reference, or they will be shorted to it.",
+      "cite": "ATmega328P datasheet DS40002061B, §24.5.2, p. 252; Table 29-15, p. 319"
+    },
+    {
+      "pin": "~{RESET}/PC6",
+      "note": "Active-low reset with an internal 30–60 kΩ pull-up. A low pulse longer than 2.5 µs causes a reset. The pin is rated −0.5 V to +13 V, and high-voltage (parallel) programming applies 11.5–12.5 V to it. If the RSTDISBL fuse is programmed, the pin becomes the I/O PC6 and external reset is lost. Its input thresholds are 0.1·VCC (low) and 0.9·VCC (high), unlike the other pins.",
+      "cite": "ATmega328P datasheet DS40002061B, §1.1.5, p. 13; §11.4, p. 58; Abs. max. ratings, p. 308; Table 29-11, p. 314; Table 29-16, p. 320; Table 30-1, pp. 322–323"
+    },
+    {
+      "pin": "~{RESET}/PC6",
+      "note": "For debugWIRE, any pull-up on RESET must be at least 10 kΩ (it is not required), RESET must not be tied directly to VCC, and capacitors or other reset sources on the pin must be disconnected.",
+      "cite": "ATmega328P datasheet DS40002061B, §25.3, pp. 262–263"
+    },
+    {
+      "pin": "VCC",
+      "note": "1.8–5.5 V, 6.0 V absolute maximum. The maximum clock rises linearly with VCC: 4 MHz at 1.8 V, 10 MHz at 2.7 V and 20 MHz at 4.5 V. The VCC and GND pins together carry at most 200 mA DC.",
+      "cite": "ATmega328P datasheet DS40002061B, Abs. max. ratings, p. 308; §29.3 and Fig. 29-1, p. 312; Table 29-10, p. 313"
+    },
+    {
+      "pin": "XTAL1/PB6",
+      "note": "Default clock is the internal 8 MHz RC oscillator divided by 8 (CKSEL = 0010, CKDIV8 programmed), giving 1 MHz, so XTAL1 and XTAL2 are free as PB6 and PB7 until the fuses select a crystal or external clock.",
+      "cite": "ATmega328P datasheet DS40002061B, §1.1.3, p. 13; §9.2.1, p. 37"
+    },
+    {
+      "pin": "PB3",
+      "note": "MOSI for SPI (ISP) programming. PB4 is MISO and PB5 is SCK; programming holds RESET low.",
+      "cite": "ATmega328P datasheet DS40002061B, §28.8 and Table 28-17, pp. 303–304"
+    },
+    {
+      "pin": "PB0",
+      "note": "Every I/O pin is rated 40 mA DC absolute maximum. Totals must also be respected: sink at most 100 mA in each of the groups C0–C5/ADC7/ADC6, B0–B5/D5–D7/XTAL1/XTAL2, and D0–D4/RESET; source at most 150 mA in each of the groups C0–C5/D0–D4/ADC7/RESET and B0–B5/D5–D7/ADC6/XTAL1/XTAL2.",
+      "cite": "ATmega328P datasheet DS40002061B, Abs. max. ratings, p. 308; Table 30-1 notes 3 and 4, p. 323"
+    }
+  ],
+  "mistakes": [
+    "Leaving AVCC unconnected because the ADC isn't used. It also powers PC3:0 and must always be connected to VCC (DS40002061B, §1.1.7, p. 14).",
+    "Running faster than VCC allows: 16 or 20 MHz needs 4.5 V or more, because the limit is 10 MHz at 2.7 V and 4 MHz at 1.8 V (DS40002061B, §29.3, p. 312).",
+    "Applying an external reference to AREF and then selecting AVCC or the internal 1.1 V reference in software, which shorts them together (DS40002061B, §24.5.2, p. 252).",
+    "Tying unused pins straight to VCC or GND, which can draw excessive current if the pin is set as an output. Use the internal pull-up or an external pull resistor instead (DS40002061B, §14.2.6, pp. 88–89).",
+    "Programming the RSTDISBL fuse: RESET becomes plain I/O PC6 and the part relies only on power-on and brown-out reset, while SPI programming works only with RESET held low (DS40002061B, §1.1.5, p. 13; §14.3.2 RESET/PCINT14, p. 95; §28.8, p. 303)."
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "layout": [
+    {
+      "cite": "NE5532 datasheet SLOS075K, §7.2, p. 9; §7.3.1, pp. 9–10; Fig. 7-6, p. 10",
+      "kind": "placement",
+      "pins": [
+        "V+",
+        "V-"
+      ],
+      "rule": "Put a low-ESR 0.1 µF ceramic bypass capacitor from each supply pin to ground, as close to the chip as possible. A single-supply design needs only the one from V+ to ground."
+    },
+    {
+      "cite": "NE5532 datasheet SLOS075K, §7.3.1, p. 10",
+      "kind": "placement",
+      "pins": [
+        "-"
+      ],
+      "rule": "Place the external components close to the chip, with RF and RG next to the inverting input, to keep parasitic capacitance low."
+    },
+    {
+      "cite": "NE5532 datasheet SLOS075K, §7.3.1, p. 10",
+      "kind": "routing",
+      "pins": [
+        "-",
+        "+"
+      ],
+      "rule": "Keep input traces short and away from supply and output traces. Where they must cross a noisy trace, cross at right angles rather than running in parallel."
+    },
+    {
+      "cite": "NE5532 datasheet SLOS075K, §7.3.1, p. 10",
+      "kind": "grounding",
+      "pins": [],
+      "rule": "Use a ground plane and keep analog and digital grounds physically separate, minding where the ground currents flow."
+    },
+    {
+      "cite": "NE5532 datasheet SLOS075K, §7.3.1, p. 10",
+      "kind": "routing",
+      "pins": [
+        "-",
+        "+"
+      ],
+      "rule": "Consider a driven, low-impedance guard ring around high-impedance input traces to reduce leakage from nearby traces."
+    }
+  ],
+  "mistakes": [
+    "Exceeding ±18 V per rail. Absolute maximum is +18 V on VCC+ and −18 V on VCC−, and the recommended range is ±5 V to ±15 V (§5.1 and §5.3, p. 3).",
+    "Treating it as a rail-to-rail amplifier. At ±15 V the common-mode input range is only ±12 V minimum (§5.5, p. 4).",
+    "Applying more than about 0.6 V between the inputs without series resistance. Excessive input current flows, so limit it to 10 mA (§5.1 and note 4, p. 3).",
+    "Driving an input beyond the supply. The input voltage's magnitude must never exceed the supply voltage's (§5.1 note 3, p. 3).",
+    "Ignoring the supply current and output-short dissipation. The pair draws up to 16 mA with no load, and an output short is allowed only while the package stays within its dissipation rating (85–97 °C/W) (§5.1 note 5, p. 3; §5.4, p. 3; §5.5, p. 4)."
+  ],
+  "part": "NE5532 Dual Low-Noise Op Amp",
+  "pinNotes": [
+    {
+      "cite": "NE5532 datasheet SLOS075K, §5.1 and §5.3, p. 3; §5.5, p. 4",
+      "note": "Positive supply (VCC+). The recommended range is +5 V to +15 V and absolute maximum is +18 V. Total supply current for both amplifiers is 6 mA typical and 16 mA maximum at ±15 V with no load.",
+      "pin": "V+"
+    },
+    {
+      "cite": "NE5532 datasheet SLOS075K, §5.1 and §5.3, p. 3; §6.4, p. 6",
+      "note": "Negative supply (VCC−). The recommended range is −5 V to −15 V and absolute maximum is −18 V. The part may also be run from a single supply with this pin at ground.",
+      "pin": "V-"
+    },
+    {
+      "cite": "NE5532 datasheet SLOS075K, §5.1 notes 3–4, p. 3; §5.5, p. 4",
+      "note": "Non-inverting inputs. The common-mode range is ±12 V minimum at ±15 V supplies. Input protection diodes conduct above about 0.6 V differential, so add series resistance if the inputs can be pulled apart. Input current is limited to ±10 mA.",
+      "pin": "+"
+    },
+    {
+      "cite": "NE5532 datasheet SLOS075K, §5.1 notes 3–4, p. 3",
+      "note": "Inverting inputs. Same limits as the non-inverting inputs. The input voltage's magnitude must never exceed the supply's.",
+      "pin": "-"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "SLOS075K – November 1979 – revised December 2025",
+      "title": "NE5532x, SA5532x Dual Low-Noise Operational Amplifiers",
+      "url": "https://www.ti.com/lit/ds/symlink/ne5532.pdf"
+    }
+  ],
+  "summary": "A dual low-noise (5 nV/√Hz at 1 kHz) op amp, compensated for unity gain and meant for split supplies of ±5 V to ±15 V (±18 V absolute maximum). Its inputs are not rail-to-rail (±12 V common-mode range at ±15 V), and their protection diodes conduct above about 0.6 V differential, so add series resistance where the inputs can be pulled apart. Bypass each supply pin with 0.1 µF ceramic at the chip, and budget up to 16 mA of supply current.",
+  "supportParts": [
+    {
+      "cite": "NE5532 datasheet SLOS075K, §7.2, p. 9; §7.3.1, p. 10",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "V+"
+      ],
+      "placement": "As close to the V+ pin as possible",
+      "required": true,
+      "role": "V+ supply bypass capacitor",
+      "value": "0.1 µF low-ESR ceramic"
+    },
+    {
+      "cite": "NE5532 datasheet SLOS075K, §7.2, p. 9; §7.3.1, p. 10; Fig. 7-6, p. 10",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "V-"
+      ],
+      "placement": "As close to the V− pin as possible",
+      "required": false,
+      "role": "V− supply bypass capacitor for split-supply operation (V− tied to ground needs none)",
+      "value": "0.1 µF low-ESR ceramic"
+    }
+  ],
+  "symbols": [
+    "Amplifier_Operational:NE5532"
+  ]
+}

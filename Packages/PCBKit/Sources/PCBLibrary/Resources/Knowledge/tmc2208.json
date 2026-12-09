@@ -1,0 +1,435 @@
+{
+  "layout": [
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 9; §19.1, p. 74",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Connect the exposed die pad to the GND plane with as many thermal vias as possible; it is the GND for the power stage and analog circuitry."
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §19.2, p. 74",
+      "kind": "grounding",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Connect all GND pins directly under the device to a common ground area with the die pad, and treat the plane under the pad as the star point."
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §19.1–19.2, p. 74; §3.5, pp. 17–18",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Connect the top layer to a large GND plane to spread heat; use a solid ground plane and take special care with thermal layout at 1A RMS or more."
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §19.3, p. 74; §3.1, p. 15",
+      "kind": "placement",
+      "pins": [
+        "5VOUT"
+      ],
+      "rule": "Place the 5VOUT ceramic as close as possible to 5VOUT and return its ground directly to the die pad or nearest GND pin, without sharing that connection or adding extra vias; keep traces short and thick."
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 9; §19.3, p. 74",
+      "kind": "placement",
+      "pins": [
+        "VS"
+      ],
+      "rule": "Place VS filter capacitors near the VS pins with the shortest possible loop to the GND pad."
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §3.1, p. 15",
+      "kind": "placement",
+      "pins": [
+        "BRA",
+        "BRB",
+        "CPO",
+        "CPI",
+        "VCP",
+        "VCC_IO"
+      ],
+      "rule": "Place all filter capacitors and the sense resistors as close as possible to their IC pins."
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §19.2, p. 74; §8, p. 51",
+      "kind": "grounding",
+      "pins": [
+        "BRA",
+        "BRB"
+      ],
+      "rule": "Give each sense resistor its own via(s) to the GND plane; never share a ground trace or via between the two sense resistors, and let no other current flow in their connections."
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §8, p. 51",
+      "kind": "routing",
+      "pins": [
+        "BRA",
+        "BRB"
+      ],
+      "rule": "Lay out the sense resistors symmetrically with short, straight traces of identical length, using a low-inductance, low-resistance layout."
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §10, pp. 55–56",
+      "kind": "grounding",
+      "pins": [
+        "BRA",
+        "BRB"
+      ],
+      "rule": "In internal-Rsense mode, tie BRA and BRB to GND near the package by the shortest, lowest-resistance path."
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 8; §16, p. 67",
+      "kind": "routing",
+      "pins": [
+        "CLK"
+      ],
+      "rule": "Tie CLK to GND with a short connection near the IC when using the internal clock."
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §19.3, p. 74",
+      "kind": "keepout",
+      "pins": [
+        "OA1",
+        "OA2",
+        "OB1",
+        "OB2"
+      ],
+      "rule": "Keep motor output traces away from high-impedance signal traces over long distances; their high dV/dt couples capacitively."
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §11.1, p. 57",
+      "kind": "routing",
+      "pins": [
+        "STEP",
+        "DIR"
+      ],
+      "rule": "Filter or send STEP/DIR differentially when the source is far away or on cables."
+    }
+  ],
+  "mistakes": [
+    "Omitting the sense resistors (internal RDSon mode) without first setting otp_internalRsense/GCONF.1; start with ENN high and set the bit before enabling the driver.",
+    "Sharing a ground trace or via between the two sense resistors, or letting other current flow through their ground, which couples and corrupts the current-sense signals.",
+    "Leaving CLK unconnected instead of tying it to GND near the IC for the internal clock.",
+    "Driving VREF more than 10% above VCC_IO and 5VOUT, which enables a test mode, or running full scale below about 0.5V, which hurts precision.",
+    "Underestimating heat at 1A RMS or more: the QFN needs a thermally optimized pad-via and ground-plane layout, and overtemperature shutdown cannot always prevent destruction."
+  ],
+  "part": "TMC2208 Stepper Driver",
+  "pinNotes": [
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 8; Fig. 3.2, p. 16",
+      "note": "Active-low enable. High switches all outputs off (floating) and also clears DIAG. Drive or tie low to run. Start with it high in internal-Rsense mode until the mode bit is set.",
+      "pin": "~{EN}"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 8; §16, p. 67; §18.2, p. 70",
+      "note": "Tie to GND for the internal 12MHz clock, or drive an external 8–18MHz clock with clean CMOS levels (operating range 4–18MHz). The first rising edge selects the external clock, and the chip falls back to internal if it stops.",
+      "pin": "CLK"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 8; §3.4, p. 17; §18.2, p. 72",
+      "note": "Internal pull-down (132–200k). Strap with MS2 to GND or VCC_IO: MS2,MS1 = 00 for 1/8, 01 for 1/2, 10 for 1/4, 11 for 1/16.",
+      "pin": "MS1"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 8; §3.4, p. 17",
+      "note": "Internal pull-down. See MS1 for the resolution table.",
+      "pin": "MS2"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 8; §3.4, p. 17; §4.1.1, p. 20; §4.3, p. 21",
+      "note": "GND enables automatic standstill current reduction; VCC_IO disables it. As the single-wire UART (VCC_IO-level Schmitt I/O), the line must idle high; set GCONF.pdn_disable=1 in UART mode.",
+      "pin": "~{PD}/UART"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §9, p. 52; §9.1, pp. 53–54; §17, p. 68; §18.2, p. 72",
+      "note": "Open floats to 5VOUT/2, giving 100% current. 0.5–2.4V scales the current linearly; avoid going below about 0.5V. Absolute max 6V, and never more than 10% above VCC_IO and 5VOUT or a test mode is entered. In internal-Rsense mode it becomes a current input (~1kΩ to GND) fed by RREF from 5VOUT.",
+      "pin": "VREF"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §3.1, p. 15; §15, p. 67; §17, p. 68; §18.1, p. 68",
+      "note": "I/O supply 3.0–5.25V (abs max 5.5V). Can be fed from 5VOUT or an external 3.3V regulator. Logic inputs must not exceed VCC_IO+0.5V. Cycling VCC_IO is the easiest full reset, with all inputs held low.",
+      "pin": "VCC_IO"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §3.3, p. 17; §17, p. 68; §18.1, p. 68",
+      "note": "Internal regulator output: at most 25mA total load and 0.5W dissipation (VS−5V)×I. External 5V supply range 4.6–5.25V. In 5V-only bridged operation VS is 4.7–5.4V and must not exceed 5.5V.",
+      "pin": "5VOUT"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 9; §17, p. 68; §18.1, p. 68",
+      "note": "Motor supply 5.5–36V with the internal regulator (6V minimum for OTP programming). Absolute max 40V, 39V with inductive load; leave margin for ringing. Tie both VS pins (22, 28) together.",
+      "pin": "VS"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 9; §11.1, p. 57",
+      "note": "Has an internal pull-down. Low counts up, high counts down. Setup and hold to STEP are at least 20ns each.",
+      "pin": "DIR"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 9",
+      "note": "Connect the coil A sense resistor to GND here. Tie directly to GND in internal-Rsense mode.",
+      "pin": "BRA"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 9",
+      "note": "Connect the coil B sense resistor to GND here. Tie directly to GND in internal-Rsense mode.",
+      "pin": "BRB"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, pp. 8–9",
+      "note": "Pins 3 and 18 go to the GND plane near the pin. The exposed pad is GND for the power stage and analog circuitry.",
+      "pin": "GND"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 8",
+      "note": "Pins 7, 20 and 25: leave open or connect to GND for compatibility with future versions.",
+      "pin": "NC"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 8",
+      "note": "Push-pull output that goes high on a driver error; cleared by ENN high.",
+      "pin": "DIAG"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "Rev. 1.02 / 2017-MAY-16",
+      "title": "TMC2208/2 & TMC2224/0/5 family Datasheet (TMC220X, TMC222X DATASHEET)",
+      "url": "https://datasheet.lcsc.com/datasheet/pdf/b652cec12354e13c77292515e6f66edf.pdf"
+    }
+  ],
+  "summary": "The TMC2208 needs its charge pump (22nF 50V CPO–CPI, 100nF VCP–VS), a 2.2–4.7µF ceramic on 5VOUT returned straight to the die pad, and VS filtering (100nF ceramics plus about 100µF low-ESR bulk) with the shortest possible loop to the GND pad. Tie CLK to GND, strap MS1/MS2 and PDN_UART to GND or VCC_IO, and use either two low-inductance sense resistors with their own GND vias on BRA/BRB, or tie BRA/BRB to GND and use RREF (only after the internal-Rsense OTP bit is set). The exposed pad carries all power current and heat, so give it as many vias as possible into a solid GND plane, especially at 1A RMS or more.",
+  "supportParts": [
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 8; Fig. 3.1, p. 15",
+      "kind": "capacitor",
+      "otherEnd": "CPO",
+      "pins": [
+        "CPI"
+      ],
+      "placement": "Close to the CPI/CPO pins",
+      "required": true,
+      "role": "Charge pump flying capacitor",
+      "value": "22nF 50V"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 8; Fig. 3.1, p. 15",
+      "kind": "capacitor",
+      "otherEnd": "VS",
+      "pins": [
+        "VCP"
+      ],
+      "placement": "Close to the VCP pin",
+      "required": true,
+      "role": "Charge pump storage capacitor",
+      "value": "100nF 16V"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 8; §19.3, p. 74; Fig. 3.1, p. 15; Fig. 3.3, p. 16",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "5VOUT"
+      ],
+      "placement": "As close as possible to 5VOUT, GND return directly to the die pad or nearest GND pin, not shared",
+      "required": true,
+      "role": "Internal 5V regulator output filter (5VOUT decoupling)",
+      "value": "2.2µF to 4.7µF ceramic, 6.3V (10µF 6.3V in 5V-only operation)"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, Fig. 3.1, p. 15",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VCC_IO"
+      ],
+      "placement": "At the VCC_IO pin",
+      "required": true,
+      "role": "VCC_IO decoupling",
+      "value": "100nF"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 9; Fig. 3.1, p. 15; §19.3, p. 74",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VS"
+      ],
+      "placement": "Near the VS pins with the shortest possible loop to the GND pad",
+      "required": true,
+      "role": "VS motor supply ceramic decoupling",
+      "value": "100nF ceramic (two shown in the application circuit)"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §3.1, p. 15; §19.3, p. 74",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VS"
+      ],
+      "placement": "Near the driver; must handle the chopper ripple current",
+      "required": false,
+      "role": "VS bulk capacitor",
+      "value": "100µF low-ESR electrolytic (minimum recommended; §19.3 says 47µF or larger)"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 9; Fig. 3.1, p. 15; §8, p. 51; §10, p. 56",
+      "kind": "resistor",
+      "otherEnd": "GND",
+      "pins": [
+        "BRA"
+      ],
+      "placement": "Close to the BRA pin with its own via(s) to the GND plane",
+      "required": false,
+      "role": "Coil A sense resistor (RSA), external-sense mode (default)",
+      "value": "Pick from the §8 table, e.g. 220mΩ for a 1A motor (0.96A RMS) or 180mΩ for 1.2A; low-inductance SMD such as 1206 0.5W; 1% for best precision"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §2.2, p. 9; Fig. 3.1, p. 15; §8, p. 51",
+      "kind": "resistor",
+      "otherEnd": "GND",
+      "pins": [
+        "BRB"
+      ],
+      "placement": "Close to the BRB pin with its own via(s) to the GND plane; layout symmetric with RSA",
+      "required": false,
+      "role": "Coil B sense resistor (RSB), external-sense mode (default)",
+      "value": "Same value as RSA (§8 table); low-inductance SMD such as 1206 0.5W; 1% for best precision"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §3.2, p. 15; §9, p. 52; §10, p. 55",
+      "kind": "resistor",
+      "otherEnd": "5VOUT",
+      "pins": [
+        "VREF"
+      ],
+      "required": false,
+      "role": "Reference resistor RREF for internal (RDSon) sense mode, used instead of RSA/RSB",
+      "value": "6k8–33k per §10 table, e.g. 10k for 0.96A RMS; small 0603 part"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §9.1, Fig. 9.1, p. 54",
+      "kind": "resistor",
+      "otherEnd": "5VOUT",
+      "pins": [
+        "VREF"
+      ],
+      "required": false,
+      "role": "VREF current-scaling divider from 5VOUT or a precision reference",
+      "value": "R1/R2 with R1+R2 ≥ 10k, giving 1–2.4V on VREF"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §9.1, Fig. 9.1, p. 54",
+      "kind": "resistor",
+      "pins": [
+        "VREF"
+      ],
+      "required": false,
+      "role": "PWM-to-analog low-pass on VREF (series R)",
+      "value": "22k (PWM above 20kHz)"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §9.1, Fig. 9.1, p. 54",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VREF"
+      ],
+      "required": false,
+      "role": "PWM-to-analog low-pass on VREF (shunt C)",
+      "value": "1µF"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §4.3, Fig. 4.1, p. 21",
+      "kind": "resistor",
+      "pins": [
+        "~{PD}/UART"
+      ],
+      "required": false,
+      "role": "UART TXD series resistor for bidirectional single-wire access",
+      "value": "1k (between MCU TXD and the PDN_UART/RXD line)"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §4.4, Fig. 4.2, p. 22",
+      "kind": "resistor",
+      "otherEnd": "VCC_IO",
+      "pins": [
+        "~{PD}/UART"
+      ],
+      "required": false,
+      "role": "PDN_UART pull-up in the multi-driver analog-switch addressing scheme",
+      "value": "22k"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §3.3, Fig. 3.3, pp. 16–17",
+      "kind": "resistor",
+      "otherEnd": "supply",
+      "pins": [
+        "5VOUT"
+      ],
+      "required": false,
+      "role": "5V-only operation: resistor bridging the internal regulator (RC filter with the 10µF on 5VOUT)",
+      "value": "10Ω"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §3.6, Fig. 3.4, p. 18",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "OA1",
+        "OA2",
+        "OB1",
+        "OB2"
+      ],
+      "required": false,
+      "role": "ESD/EMI dV/dt capacitors on motor outputs",
+      "value": "470pF 100V (100pF–1nF allowed)"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §3.6, Fig. 3.4, p. 18",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "BRA",
+        "BRB"
+      ],
+      "required": false,
+      "role": "Capacitor at the sense-resistor node in the ESD enhancement scheme",
+      "value": "100nF 16V"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §3.6, Fig. 3.4, p. 18",
+      "kind": "ferriteBead",
+      "pins": [
+        "OA1",
+        "OA2",
+        "OB1",
+        "OB2"
+      ],
+      "placement": "Between driver outputs and motor connector",
+      "required": false,
+      "role": "Series output filter inductors/ferrites (they carry full coil current)",
+      "value": "50Ω @ 100MHz"
+    },
+    {
+      "cite": "TMC220X, TMC222X datasheet Rev. 1.02, §3.6, Fig. 3.4, p. 18",
+      "kind": "other",
+      "pins": [
+        "OA1",
+        "OA2",
+        "OB1",
+        "OB2"
+      ],
+      "placement": "At the motor connector side",
+      "required": false,
+      "role": "Varistors across each coil (and optionally each output to GND) against live-plug overvoltage and ESD",
+      "value": "Varistor rated to the supply voltage"
+    }
+  ],
+  "symbols": [
+    "Driver_Motor:TMC2208-LA"
+  ]
+}

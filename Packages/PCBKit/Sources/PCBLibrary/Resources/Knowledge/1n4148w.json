@@ -1,0 +1,52 @@
+{
+  "symbols": [
+    "Diode:1N4148W"
+  ],
+  "part": "1N4148W Switching Diode (SOD-123)",
+  "sources": [
+    {
+      "title": "Diodes Incorporated BAV16W/1N4148W Surface-Mount Fast Switching Diode",
+      "url": "https://www.diodes.com/assets/Datasheets/ds30086.pdf",
+      "revision": "DS30086 Rev. 32 - 2, October 2026"
+    }
+  ],
+  "summary": "The 1N4148W is the SOD-123 surface-mount version of the 1N4148 fast switching diode. Its limits are 100 V reverse, 300 mA continuous forward current and 4 ns maximum reverse recovery. The 400 mW dissipation rating assumes 2 in × 2 in pads on 3 oz double-sided FR-4, so a normal footprint allows much less. The cathode band marks the cathode.",
+  "supportParts": [],
+  "layout": [
+    {
+      "rule": "Use the datasheet's suggested SOD-123 pads: two 0.90 mm × 0.95 mm pads spanning 4.05 mm overall. Put the cathode pad at the cathode band.",
+      "kind": "placement",
+      "pins": [
+        "K",
+        "A"
+      ],
+      "cite": "BAV16W/1N4148W datasheet DS30086 Rev. 32 - 2, Mechanical Data, p. 1; Suggested Pad Layout, p. 4"
+    },
+    {
+      "rule": "The 400 mW and 315 °C/W ratings were measured with 2 in × 2 in anode and cathode pads on double-sided 3 oz FR-4. Derate for smaller copper and follow the power derating curve, which falls to zero at 150 °C ambient.",
+      "kind": "thermal",
+      "pins": [
+        "K",
+        "A"
+      ],
+      "cite": "BAV16W/1N4148W datasheet DS30086 Rev. 32 - 2, Thermal Characteristics and Note 5, p. 2; Fig. 1, p. 3"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "K",
+      "note": "Cathode, marked by the band. Reverse voltage is 100 V maximum (VRRM, VRWM and DC blocking), or 71 V RMS. Reverse current is at most 25 nA at 20 V and 1 µA at 75 V, and up to 50 µA at 75 V and 150 °C.",
+      "cite": "BAV16W/1N4148W datasheet DS30086 Rev. 32 - 2, Mechanical Data, p. 1; Maximum Ratings and Electrical Characteristics, p. 2"
+    },
+    {
+      "pin": "A",
+      "note": "Anode. Continuous forward current is 300 mA maximum. Surge limits are 2 A for 1 µs and 1 A for 1 s. Forward voltage is at most 0.715 V at 1 mA, 0.855 V at 10 mA, 1.0 V at 50 mA and 1.25 V at 150 mA.",
+      "cite": "BAV16W/1N4148W datasheet DS30086 Rev. 32 - 2, Maximum Ratings and Electrical Characteristics, p. 2"
+    }
+  ],
+  "mistakes": [
+    "Counting on 400 mW from a minimal footprint. That figure needs 2 in × 2 in pads on 3 oz copper (BAV16W/1N4148W datasheet DS30086 Rev. 32 - 2, Note 5, p. 2).",
+    "Using it as a supply rectifier or for currents above 300 mA continuous (BAV16W/1N4148W datasheet DS30086 Rev. 32 - 2, Maximum Ratings, p. 2).",
+    "Placing it backwards: the band is the cathode (BAV16W/1N4148W datasheet DS30086 Rev. 32 - 2, Mechanical Data, p. 1)."
+  ]
+}

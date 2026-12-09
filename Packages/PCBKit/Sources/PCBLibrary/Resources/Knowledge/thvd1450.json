@@ -1,0 +1,213 @@
+{
+  "layout" : [
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §12.1 item 4, p. 29; §11, p. 28",
+      "kind" : "placement",
+      "pins" : [
+        "VCC",
+        "GND"
+      ],
+      "rule" : "Place the 100–220 nF decoupling capacitor as close as possible to the VCC pin."
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §12.1 item 5, p. 29",
+      "kind" : "grounding",
+      "pins" : [
+        "VCC",
+        "GND"
+      ],
+      "rule" : "Use at least two vias for each VCC and GND connection of the decoupling capacitor and the protection devices."
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §12.1 item 2, p. 29",
+      "kind" : "grounding",
+      "pins" : [
+        "VCC",
+        "GND"
+      ],
+      "rule" : "Use VCC and ground planes for low-inductance supply and return paths."
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §12.1 item 1, p. 29",
+      "kind" : "placement",
+      "pins" : [
+        "A",
+        "B"
+      ],
+      "rule" : "Place the TVS and other bus protection close to the bus connector."
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §12.1 item 3, p. 29",
+      "kind" : "routing",
+      "pins" : [
+        "A",
+        "B"
+      ],
+      "rule" : "Place protection components in line with the A/B signal path so transient current never has to branch off the path to reach them."
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §10.2.1.2, Equation 1, p. 23",
+      "kind" : "routing",
+      "pins" : [
+        "A",
+        "B"
+      ],
+      "rule" : "Keep the A/B stub from the transceiver to the bus trunk as short as possible: at most 0.1 × driver rise time × signal velocity × c."
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §6 Pin Functions, p. 5; DRB0008F note 3, p. 48",
+      "kind" : "thermal",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "For the DRB (VSON) package, solder the exposed thermal pad to the board and connect it to GND (the SOIC D package has no pad)."
+    }
+  ],
+  "mistakes" : [
+    "Leaving ~RE open or high while expecting to receive: RO goes high-impedance and the MCU RX pin floats. Drive ~RE low and add a pull-up on RO.",
+    "Terminating nodes other than the two cable ends, or using a low RT: the total differential load must not drop below 54 Ω.",
+    "Long stubs from the transceiver to the trunk: at 1–6 ns rise times, the allowed stub length is only centimetres.",
+    "Using a TVS whose clamping voltage exceeds the bus-pin rating without 10 Ω pulse-proof series resistors in A and B: residual current can latch up the transceiver.",
+    "Driving DI, DE or ~RE above 5.7 V (absolute maximum), e.g. from logic powered above the transceiver's input rating."
+  ],
+  "part" : "THVD1450 RS485 Transceiver",
+  "pinNotes" : [
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §6, p. 5; §9.4.1 Table 1, p. 19; §7.1, p. 8; §7.4, p. 9",
+      "note" : "Active-high driver enable with an internal 2 MΩ pull-down. If left open, the driver is disabled and A/B are high-impedance. Logic input: VIH ≥ 2 V, VIL ≤ 0.8 V, absolute maximum 5.7 V.",
+      "pin" : "DE"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §6, p. 5; §9.4.1 Table 2, p. 19; §9.1, p. 18",
+      "note" : "Active-low receiver enable with an internal 2 MΩ pull-up. If high or left open, RO is high-impedance. Drive it low (or tie it to DE's complement) to receive. With DE low and ~RE high, standby current is below 1 µA.",
+      "pin" : "~{RE}"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §9.4.1 Table 1, p. 19; §7.1, p. 8",
+      "note" : "Has an internal pull-up to VCC: if left open with DE high, the chip actively drives A high and B low. Absolute maximum 5.7 V.",
+      "pin" : "DI"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §9.4.1 Table 2, p. 19; §9.3, p. 19; §7.4, p. 9; §7.1, p. 8",
+      "note" : "High-impedance whenever ~RE is high or open. Recommended output current ±8 mA (absolute maximum ±24 mA). Goes failsafe-high on an open, shorted or idle bus, so no external failsafe bias resistors are needed.",
+      "pin" : "RO"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §9.4.1, p. 19; §7.4, p. 9; §7.1, p. 8",
+      "note" : "Non-inverting bus pin: DI high makes A high. Operating range ±15 V, absolute maximum ±18 V relative to GND.",
+      "pin" : "A"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §6, p. 5; §7.4, p. 9; §7.1, p. 8",
+      "note" : "Inverting bus pin, complementary to A. Operating range ±15 V, absolute maximum ±18 V relative to GND.",
+      "pin" : "B"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §7.4, p. 9; §7.1, p. 8; §9.1, p. 18",
+      "note" : "3 V to 5.5 V supply (absolute maximum 7 V). Use 4.5–5.5 V if the PROFIBUS-level 2.1 V minimum differential output is needed.",
+      "pin" : "VCC"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §6, p. 5",
+      "note" : "Device ground. On the DRB package, also connect the thermal pad to GND.",
+      "pin" : "GND"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "SLLSEY3E – May 2018 – Revised May 2019",
+      "title" : "THVD14xx 3.3-V to 5-V RS-485 Transceivers with ±18-kV IEC ESD Protection (THVD1410, THVD1450, THVD1451, THVD1452)",
+      "url" : "https://www.ti.com/lit/ds/symlink/thvd1450.pdf"
+    }
+  ],
+  "summary" : "The THVD1450 is a 3–5.5 V half-duplex RS-485 transceiver rated to 50 Mbps. Put a 100 nF ceramic capacitor right at VCC. Tie or drive DE and ~RE deliberately: by default the driver is off and RO is high-impedance. On the bus, terminate both cable ends with the cable's characteristic impedance (total load at least 54 Ω) and keep the A/B stub very short. For surge protection, place a TVS at the connector with pulse-proof series resistors in A and B, and keep it in line with the signal path.",
+  "supportParts" : [
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §11, p. 28; §12.1 items 4–5, p. 29; Figure 37, p. 27",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VCC"
+      ],
+      "placement" : "As close as possible to the VCC pin, connected with at least two vias each for VCC and GND",
+      "required" : true,
+      "role" : "VCC decoupling",
+      "value" : "100 nF ceramic (layout guidelines allow 100–220 nF)"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §12.1 item 6, p. 29; Figure 37, p. 27",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "DE",
+        "~{RE}"
+      ],
+      "placement" : "On the enable line between MCU and transceiver",
+      "required" : false,
+      "role" : "Pull-down on the direction/enable line driving DE (and ~RE when tied together) to limit noise currents during transients",
+      "value" : "1 kΩ to 10 kΩ (10 kΩ in Figure 37)"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, Figure 37, p. 27; §12.1 item 6, p. 29",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "RO"
+      ],
+      "placement" : "On the RxD line between RO and the MCU",
+      "required" : false,
+      "role" : "Pull-up on the receiver output (MCU RxD), so the line stays defined while RO is high-impedance",
+      "value" : "10 kΩ"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §10.2, p. 22; §7.4 RL, p. 9",
+      "kind" : "resistor",
+      "otherEnd" : "B",
+      "pins" : [
+        "A"
+      ],
+      "placement" : "Across A and B, only on nodes at the physical ends of the bus",
+      "required" : false,
+      "role" : "Bus termination resistor RT at each end of the cable (only at the two end nodes)",
+      "value" : "Equal to the cable characteristic impedance Z0; total differential load must not go below 54 Ω"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, §10.2.2, Figure 37 and Table 7, p. 27; §12.1 items 1 and 3, p. 29",
+      "kind" : "diode",
+      "otherEnd" : "GND",
+      "pins" : [
+        "A",
+        "B"
+      ],
+      "placement" : "Close to the bus connector, in line with the signal path",
+      "required" : false,
+      "role" : "Surge-protection TVS on A/B (1 kV IEC 61000-4-5)",
+      "value" : "Bidirectional 400 W transient suppressor, Bourns CDSOT23-SM712"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, Figure 37 and Table 7, p. 27; §12.1 item 7, p. 29",
+      "kind" : "resistor",
+      "pins" : [
+        "A"
+      ],
+      "placement" : "In series in A, between the TVS and the chip",
+      "required" : false,
+      "role" : "Series current-limiting resistor R1 in the A line, between the TVS and the transceiver",
+      "value" : "10 Ω pulse-proof thick film, Vishay CRCW0603010RJNEAHP"
+    },
+    {
+      "cite" : "THVD1450 datasheet SLLSEY3E, Figure 37 and Table 7, p. 27; §12.1 item 7, p. 29",
+      "kind" : "resistor",
+      "pins" : [
+        "B"
+      ],
+      "placement" : "In series in B, between the TVS and the chip",
+      "required" : false,
+      "role" : "Series current-limiting resistor R2 in the B line, between the TVS and the transceiver",
+      "value" : "10 Ω pulse-proof thick film, Vishay CRCW0603010RJNEAHP"
+    }
+  ],
+  "symbols" : [
+    "Interface_UART:THVD1450D"
+  ]
+}

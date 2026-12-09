@@ -1,0 +1,140 @@
+{
+  "layout": [
+    {
+      "cite": "LM2596 datasheet SNVS124G, §9.4.1, p. 31; Fig. 9-10, p. 23",
+      "kind": "routing",
+      "pins": [
+        "VIN",
+        "OUT",
+        "GND"
+      ],
+      "rule": "Make the high-current paths (VIN through CIN to GND, OUT through the catch diode to GND, and the inductor to COUT) wide and as short as possible. Use a ground plane or single-point grounding."
+    },
+    {
+      "cite": "LM2596 datasheet SNVS124G, §9.4.1, p. 31; §9.1.4, p. 18; §9.2.1.2.5, p. 26",
+      "kind": "placement",
+      "pins": [
+        "VIN",
+        "OUT",
+        "GND"
+      ],
+      "rule": "Place CIN, the catch diode, the inductor and COUT as close to the regulator as possible, with short leads and short traces."
+    },
+    {
+      "cite": "LM2596 datasheet SNVS124G, Table 6-1, p. 4; §9.4.3, p. 33",
+      "kind": "keepout",
+      "pins": [
+        "OUT"
+      ],
+      "rule": "Keep the copper on the OUT (switch) pin to a minimum to limit coupling into sensitive circuitry. This is the one node that must not get large copper areas."
+    },
+    {
+      "cite": "LM2596 datasheet SNVS124G, Fig. 9-10, p. 23; §9.1.7, p. 23; §9.4.1, p. 31",
+      "kind": "routing",
+      "pins": [
+        "FB"
+      ],
+      "rule": "Route the feedback wire from the regulated output to FB away from the inductor's magnetic flux, especially with an open-core inductor. Also keep that flux away from the IC ground trace and the COUT traces."
+    },
+    {
+      "cite": "LM2596 datasheet SNVS124G, §9.4.3, p. 33",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "rule": "TO-263: solder the tab to at least 0.4 in² of copper, ideally 2 in² or more of 2 oz copper (little gain beyond about 6 in²). TO-220: plan on a heatsink under most conditions. Use wide traces and generous copper everywhere except the switch pin."
+    }
+  ],
+  "mistakes": [
+    "Using a slow rectifier such as the 1N4001 or 1N5400 series as the catch diode. It must be a fast diode, ideally a Schottky (SNVS124G, §9.1.4, p. 18; §9.2.2.2.5, p. 30).",
+    "Choosing an output capacitor with ESR that is too low (for example a large ceramic) or larger than 820 µF. That can make the loop oscillate. Use low-ESR electrolytic (82–820 µF) or solid tantalum (10–470 µF) (SNVS124G, §9.1.3, p. 17; §9.2.1.2.3, p. 24).",
+    "Using a high-dielectric-constant ceramic as the only input capacitor, which can cause severe ringing at VIN (SNVS124G, §9.2.1.2.5, p. 26).",
+    "Picking an input capacitor by capacitance alone: its RMS current rating must be at least half the DC load current, and its voltage rating about 1.5 times the maximum input (2 times for tantalum) (SNVS124G, §9.1.1, p. 16; §9.2.1.2.5, p. 26).",
+    "Leaving FB unconnected on a fixed-output version. FB must go to the regulated output after the inductor to close the loop (SNVS124G, Table 6-1, p. 4; Fig. 9-10, p. 23)."
+  ],
+  "part": "LM2596 3 A Buck Regulator (fixed 3.3/5/12 V)",
+  "pinNotes": [
+    {
+      "cite": "LM2596 datasheet SNVS124G, §7.1 and §7.3, p. 5; §7.5–7.7, p. 6",
+      "note": "Operating range is 4.5–40 V and absolute maximum is 45 V. The output is specified from 4.75 V in for the 3.3 V version, 7 V for the 5 V version and 15 V for the 12 V version. A low-ESR input capacitor must be present at this pin.",
+      "pin": "VIN"
+    },
+    {
+      "cite": "LM2596 datasheet SNVS124G, Table 6-1, p. 4; §7.1, p. 5; §7.9, p. 7",
+      "note": "Internal switch output. It swings between about VIN − VSAT (1.16 V typical at 3 A) and about −0.5 V. Absolute maximum is −1 V to ground in steady state. Peak current limit is 3.6–6.9 A (4.5 A typical) at 25 °C. Connect it to the inductor and the catch-diode cathode.",
+      "pin": "OUT"
+    },
+    {
+      "cite": "LM2596 datasheet SNVS124G, Table 6-1, p. 4; Fig. 9-10, p. 23",
+      "note": "Senses the output voltage. On the fixed versions, connect it straight to the regulated output after the inductor, at COUT.",
+      "pin": "FB"
+    },
+    {
+      "cite": "LM2596 datasheet SNVS124G, Table 6-1, p. 4; §7.9, p. 7",
+      "note": "Below about 1.3 V the regulator is on (0.6 V guaranteed over temperature). Above about 1.3 V it shuts down (2 V guaranteed), drawing about 80 µA. Maximum is 25 V. Tie it to GND or leave it open for always-on.",
+      "pin": "~{ON}/OFF"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "SNVS124G (November 1999, revised March 2023)",
+      "title": "LM2596 SIMPLE SWITCHER Power Converter 150-kHz 3-A Step-Down Voltage Regulator",
+      "url": "https://www.ti.com/lit/ds/symlink/lm2596.pdf"
+    }
+  ],
+  "summary": "A 150 kHz, 3 A non-synchronous buck regulator, 4.5–40 V in. It needs four parts: a low-ESR input capacitor rated for half the load current RMS, a fast catch diode from OUT to GND (a Schottky such as the 1N5825, never a 1N4001), an inductor chosen from the selection guide (33 µH for 5 V at 3 A from 12 V), and a low-ESR electrolytic or tantalum output capacitor of 82–820 µF. On the fixed versions FB goes straight to the regulated output. Keep the switching loop short, keep switch-node copper small, and heatsink the package.",
+  "supportParts": [
+    {
+      "cite": "LM2596 datasheet SNVS124G, Table 6-1, p. 4; §9.1.1, p. 16; §9.2.1.2.5, pp. 26–27; Fig. 9-10, p. 23",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VIN"
+      ],
+      "placement": "Close to the regulator with short leads",
+      "required": true,
+      "role": "Input bypass capacitor (CIN)",
+      "value": "Low-ESR aluminum electrolytic or tantalum, RMS current rating at least ½ the DC load current, voltage rating about 1.5 × VIN(max) (2 × for tantalum); 470 µF 50 V in Fig. 9-10, 680 µF 35 V in the 12 V-in example"
+    },
+    {
+      "cite": "LM2596 datasheet SNVS124G, §9.1.4, p. 18; §9.2.1.2.4, p. 26; Fig. 9-10, p. 23",
+      "kind": "diode",
+      "otherEnd": "GND",
+      "pins": [
+        "OUT"
+      ],
+      "placement": "Close to the regulator with short leads and short traces",
+      "required": true,
+      "role": "Catch diode D1 (cathode to OUT, anode to GND)",
+      "value": "Schottky (or ultra-fast, ≤50 ns trr); current rating ≥ 1.3 × max load (≥ the switch current limit to survive a shorted output), VR ≥ 1.25 × VIN(max); e.g. 1N5825 5 A 40 V"
+    },
+    {
+      "cite": "LM2596 datasheet SNVS124G, §9.1.5, pp. 18–19; §9.2.1.2.2, p. 24; Table 9-3, p. 25; Fig. 9-10, p. 23",
+      "kind": "inductor",
+      "pins": [
+        "OUT"
+      ],
+      "required": true,
+      "role": "Output inductor L1, from OUT to the regulated output",
+      "value": "From the inductor selection guide and Table 9-3: e.g. 33 µH (L40) for 5 V at 3 A from up to 15 V; rated above the peak current to avoid saturation; closed-core (toroid or E-core) where flux could disturb other circuits"
+    },
+    {
+      "cite": "LM2596 datasheet SNVS124G, §9.1.3, p. 17; §9.2.1.2.3, pp. 24–25; Fig. 9-10, p. 23",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [],
+      "placement": "Close to the regulator with short leads and short traces",
+      "required": true,
+      "role": "Output capacitor (COUT) on the regulated output, required for filtering and loop stability",
+      "value": "Low-ESR electrolytic 82–820 µF or solid tantalum 10–470 µF, no larger than 820 µF, voltage rating ≥ 1.5 × VOUT; e.g. 330 µF 35 V for 5 V 3 A (Table 9-3), 220 µF 25 V in Fig. 9-10"
+    }
+  ],
+  "symbols": [
+    "Regulator_Switching:LM2596S-3.3",
+    "Regulator_Switching:LM2596S-5",
+    "Regulator_Switching:LM2596S-12",
+    "Regulator_Switching:LM2596T-3.3",
+    "Regulator_Switching:LM2596T-5",
+    "Regulator_Switching:LM2596T-12"
+  ]
+}

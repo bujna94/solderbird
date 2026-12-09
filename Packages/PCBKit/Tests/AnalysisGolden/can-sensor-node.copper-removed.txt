@@ -1,0 +1,105 @@
+revision 0 unrouted 62
+problems 1
+  0 todo 62 connections aren't routed yet. parts [] at -
+problemParts []
+drc 30
+  unrouted CAN_L has 2 unrouted connections. at (3000000,16000000) parts [J1#0 U4#6 J2#8] pins [J1#0.4 U4#6.6 J2#8.2] tracks [] vias [] holes [] nets [CAN_L#36] layer - measured - required - missing 2
+  unrouted CAN_H has 1 unrouted connection. at (5500000,16000000) parts [J1#0 U4#6] pins [J1#0.3 U4#6.7] tracks [] vias [] holes [] nets [CAN_H#35] layer - measured - required - missing 1
+  unrouted +12V_IN has 1 unrouted connection. at (10500000,16000000) parts [J1#0 F1#14] pins [J1#0.1 F1#14.1] tracks [] vias [] holes [] nets [+12V_IN#1] layer - measured - required - missing 1
+  unrouted VIN has 3 unrouted connections. at (17362500,3800000) parts [U1#1 C2#19 D2#15 D4#17 R1#7] pins [U1#1.3 C2#19.1 D2#15.1 D4#17.1 R1#7.1] tracks [] vias [] holes [] nets [VIN#3] layer - measured - required - missing 3
+  unrouted BUCK_EN has 1 unrouted connection. at (17362500,4750000) parts [U1#1 R1#7] pins [U1#1.2 R1#7.2] tracks [] vias [] holes [] nets [BUCK_EN#4] layer - measured - required - missing 1
+  unrouted +12V_F has 1 unrouted connection. at (18900000,11000000) parts [F1#14 D3#16] pins [F1#14.2 D3#16.1] tracks [] vias [] holes [] nets [+12V_F#2] layer - measured - required - missing 1
+  unrouted SW has 1 unrouted connection. at (19637500,4750000) parts [U1#1 L1#2] pins [U1#1.5 L1#2.2] tracks [] vias [] holes [] nets [SW#6] layer - measured - required - missing 1
+  unrouted +3V3 has 11 unrouted connections. at (23562500,15000000) parts [U2#3 C12#29 C11#28 C10#27 C6#23 C9#26 U3#4 U5#9 C19#36 R7#48 U4#6] pins [U2#3.10 U2#3.1 C12#29.1 C11#28.1 U2#3.43 C10#27.1 C6#23.1 U2#3.42 U2#3.33 C9#26.1 U3#4.8 U5#9.6 U5#9.2 C19#36.1 R7#48.2 U4#6.3] tracks [] vias [] holes [] nets [+3V3#8] layer - measured - required - missing 11
+  unrouted CAN_RX has 1 unrouted connection. at (23562500,17800000) parts [U2#3 U4#6] pins [U2#3.3 U4#6.4] tracks [] vias [] holes [] nets [CAN_RX#34] layer - measured - required - missing 1
+  unrouted CAN_TX has 1 unrouted connection. at (23562500,18200000) parts [U2#3 U4#6] pins [U2#3.2 U4#6.1] tracks [] vias [] holes [] nets [CAN_TX#33] layer - measured - required - missing 1
+  unrouted QSPI_SS has 2 unrouted connections. at (24400000,19437500) parts [U2#3 U3#4 R8#49] pins [U2#3.56 U3#4.1 R8#49.2] tracks [] vias [] holes [] nets [QSPI_SS#19] layer - measured - required - missing 2
+  unrouted QSPI_SD1 has 1 unrouted connection. at (24800000,19437500) parts [U2#3 U3#4] pins [U2#3.55 U3#4.2] tracks [] vias [] holes [] nets [QSPI_SD1#22] layer - measured - required - missing 1
+  unrouted QSPI_SD0 has 1 unrouted connection. at (25600000,19437500) parts [U2#3 U3#4] pins [U2#3.53 U3#4.5] tracks [] vias [] holes [] nets [QSPI_SD0#21] layer - measured - required - missing 1
+  unrouted QSPI_SCLK has 1 unrouted connection. at (26000000,19437500) parts [U2#3 U3#4] pins [U2#3.52 U3#4.6] tracks [] vias [] holes [] nets [QSPI_SCLK#25] layer - measured - required - missing 1
+  unrouted XIN has 1 unrouted connection. at (26400000,12562500) parts [U2#3 Y1#5] pins [U2#3.20 Y1#5.1] tracks [] vias [] holes [] nets [XIN#16] layer - measured - required - missing 1
+  unrouted QSPI_SD3 has 1 unrouted connection. at (26400000,19437500) parts [U2#3 U3#4] pins [U2#3.51 U3#4.7] tracks [] vias [] holes [] nets [QSPI_SD3#24] layer - measured - required - missing 1
+  unrouted XOUT has 1 unrouted connection. at (26800000,12562500) parts [U2#3 R2#42] pins [U2#3.21 R2#42.2] tracks [] vias [] holes [] nets [XOUT#17] layer - measured - required - missing 1
+  unrouted +1V1 has 5 unrouted connections. at (27600000,12562500) parts [U2#3 C16#33 C17#34 C15#32] pins [U2#3.23 C16#33.1 U2#3.50 U2#3.45 C17#34.1 C15#32.1] tracks [] vias [] holes [] nets [+1V1#9] layer - measured - required - missing 5
+  unrouted USB_D+_MCU has 1 unrouted connection. at (28000000,19437500) parts [U2#3 R3#43] pins [U2#3.47 R3#43.2] tracks [] vias [] holes [] nets [USB_D+_MCU#12] layer - measured - required - missing 1
+  unrouted XTAL_OUT has 1 unrouted connection. at (28100000,8850000) parts [Y1#5 R2#42] pins [Y1#5.3 R2#42.1] tracks [] vias [] holes [] nets [XTAL_OUT#18] layer - measured - required - missing 1
+  unrouted SWDIO has 1 unrouted connection. at (28400000,12562500) parts [U2#3 J4#13] pins [U2#3.25 J4#13.3] tracks [] vias [] holes [] nets [SWDIO#28] layer - measured - required - missing 1
+  unrouted USB_D-_MCU has 1 unrouted connection. at (28400000,19437500) parts [U2#3 R4#44] pins [U2#3.46 R4#44.2] tracks [] vias [] holes [] nets [USB_D-_MCU#13] layer - measured - required - missing 1
+  unrouted RUN has 1 unrouted connection. at (28800000,12562500) parts [U2#3 R9#50] pins [U2#3.26 R9#50.1] tracks [] vias [] holes [] nets [RUN#26] layer - measured - required - missing 1
+  unrouted STATUS_LED has 1 unrouted connection. at (30437500,16600000) parts [U2#3 R12#53] pins [U2#3.37 R12#53.2] tracks [] vias [] holes [] nets [STATUS_LED#31] layer - measured - required - missing 1
+  unrouted SDA has 1 unrouted connection. at (30437500,17800000) parts [U2#3 U5#9] pins [U2#3.40 U5#9.3] tracks [] vias [] holes [] nets [SDA#29] layer - measured - required - missing 1
+  unrouted SCL has 1 unrouted connection. at (30437500,18200000) parts [U2#3 R11#52] pins [U2#3.41 R11#52.1] tracks [] vias [] holes [] nets [SCL#30] layer - measured - required - missing 1
+  unrouted GND has 13 unrouted connections. at (32705000,28405000) parts [C13#30 C14#31 U5#9 C21#38 C15#32 C25#47 R6#46 C12#29 C11#28 C16#33 C8#25 U2#3 C18#35 Y1#5 C17#34 C6#23 C10#27 D3#16 C1#18 U1#1 SW1#12] pins [C13#30.2 C14#31.2 U5#9.7 C21#38.2 C15#32.2 C25#47.2 R6#46.1 C12#29.2 C11#28.2 C16#33.2 C8#25.2 U2#3.19 C18#35.2 Y1#5.4 C17#34.2 C6#23.2 C10#27.2 D3#16.2 C1#18.2 U1#1.4 SW1#12.2] tracks [] vias [] holes [] nets [GND#0] layer - measured - required - missing 13
+  unrouted VBUS has 2 unrouted connections. at (46090000,13600000) parts [J3#11 D4#17 U6#55] pins [J3#11.A4 J3#11.A9 D4#17.2 U6#55.5] tracks [] vias [] holes [] nets [VBUS#5] layer - measured - required - missing 2
+  unrouted USB_D+ has 2 unrouted connections. at (46090000,15750000) parts [J3#11 R3#43] pins [J3#11.A6 J3#11.B6 R3#43.1] tracks [] vias [] holes [] nets [USB_D+#10] layer - measured - required - missing 2
+  unrouted USB_D- has 1 unrouted connection. at (46090000,16250000) parts [J3#11 R4#44] pins [J3#11.A7 R4#44.1] tracks [] vias [] holes [] nets [USB_D-#11] layer - measured - required - missing 1
+ratsnest 62
+  GND#0 C13#30.2 C14#31.2 (32705000,28405000) (32705000,26905000)
+  GND#0 U5#9.7 C21#38.2 (45425000,26225000) (45255000,24725000)
+  GND#0 C14#31.2 C15#32.2 (32705000,26905000) (32530000,25187500)
+  GND#0 C25#47.2 R6#46.1 (43790000,19650000) (43080000,17750000)
+  GND#0 C12#29.2 C11#28.2 (25330000,21187500) (27680000,21187500)
+  GND#0 C16#33.2 C8#25.2 (30080000,10812500) (27680000,10812500)
+  GND#0 C8#25.2 U2#3.19 (27680000,10812500) (26000000,12562500)
+  GND#0 C18#35.2 Y1#5.4 (23700000,10250000) (25900000,8850000)
+  GND#0 C17#34.2 C6#23.2 (23030000,21187500) (21792500,18850000)
+  GND#0 C11#28.2 C10#27.2 (27680000,21187500) (30917500,21100000)
+  GND#0 C25#47.2 D3#16.2 (43790000,19650000) (38500000,21000000)
+  GND#0 C1#18.2 U1#1.4 (25837500,2800000) (19637500,3800000)
+  GND#0 SW1#12.2 SW1#12.2 (41600000,1400000) (41600000,7700000)
+  +12V_IN#1 J1#0.1 F1#14.1 (10500000,16000000) (16100000,11000000)
+  +12V_F#2 F1#14.2 D3#16.1 (18900000,11000000) (34500000,21000000)
+  VIN#3 U1#1.3 C2#19.1 (17362500,3800000) (16587500,1800000)
+  VIN#3 D2#15.1 D4#17.1 (34500000,16000000) (37090000,26600000)
+  VIN#3 U1#1.3 R1#7.1 (17362500,3800000) (6587500,11750000)
+  BUCK_EN#4 U1#1.2 R1#7.2 (17362500,4750000) (8412500,11750000)
+  VBUS#5 J3#11.A4 J3#11.A9 (46090000,13600000) (46090000,18400000)
+  VBUS#5 D4#17.2 U6#55.5 (41090000,26600000) (19907500,28000000)
+  SW#6 U1#1.5 L1#2.2 (19637500,4750000) (12575000,4750000)
+  +3V3#8 U2#3.10 U2#3.1 (23562500,15000000) (23562500,18600000)
+  +3V3#8 U2#3.1 C12#29.1 (23562500,18600000) (24370000,21187500)
+  +3V3#8 C12#29.1 C11#28.1 (24370000,21187500) (26720000,21187500)
+  +3V3#8 U2#3.43 C10#27.1 (29600000,19437500) (29957500,21100000)
+  +3V3#8 U2#3.1 C6#23.1 (23562500,18600000) (20832500,18850000)
+  +3V3#8 U2#3.42 U2#3.33 (30437500,18600000) (30437500,15000000)
+  +3V3#8 U2#3.33 C9#26.1 (30437500,15000000) (32207500,13250000)
+  +3V3#8 C10#27.1 U3#4.8 (29957500,21100000) (29475000,26905000)
+  +3V3#8 U5#9.6 U5#9.2 (46075000,26225000) (45425000,28275000)
+  +3V3#8 C19#36.1 R7#48.2 (29495000,28655000) (24535000,28655000)
+  +3V3#8 C6#23.1 U4#6.3 (20832500,18850000) (8025000,24365000)
+  +1V1#9 U2#3.23 C16#33.1 (27600000,12562500) (29120000,10812500)
+  +1V1#9 U2#3.23 U2#3.50 (27600000,12562500) (26800000,19437500)
+  +1V1#9 U2#3.50 U2#3.45 (26800000,19437500) (28800000,19437500)
+  +1V1#9 U2#3.50 C17#34.1 (26800000,19437500) (22070000,21187500)
+  +1V1#9 U2#3.45 C15#32.1 (28800000,19437500) (31570000,25187500)
+  USB_D+#10 J3#11.A6 J3#11.B6 (46090000,15750000) (46090000,16750000)
+  USB_D+#10 J3#11.B6 R3#43.1 (46090000,16750000) (21240000,22687500)
+  USB_D-#11 J3#11.A7 R4#44.1 (46090000,16250000) (21390000,24187500)
+  USB_D+_MCU#12 U2#3.47 R3#43.2 (28000000,19437500) (22260000,22687500)
+  USB_D-_MCU#13 U2#3.46 R4#44.2 (28400000,19437500) (22410000,24187500)
+  XIN#16 U2#3.20 Y1#5.1 (26400000,12562500) (25900000,7150000)
+  XOUT#17 U2#3.21 R2#42.2 (26800000,12562500) (24060000,8312500)
+  XTAL_OUT#18 Y1#5.3 R2#42.1 (28100000,8850000) (23040000,8312500)
+  QSPI_SS#19 U2#3.56 U3#4.1 (24400000,19437500) (24525000,26905000)
+  QSPI_SS#19 U2#3.56 R8#49.2 (24400000,19437500) (45910000,9700000)
+  QSPI_SD0#21 U2#3.53 U3#4.5 (25600000,19437500) (29475000,23095000)
+  QSPI_SD1#22 U2#3.55 U3#4.2 (24800000,19437500) (24525000,25635000)
+  QSPI_SD3#24 U2#3.51 U3#4.7 (26400000,19437500) (29475000,25635000)
+  QSPI_SCLK#25 U2#3.52 U3#4.6 (26000000,19437500) (29475000,24365000)
+  RUN#26 U2#3.26 R9#50.1 (28800000,12562500) (31540000,10812500)
+  SWDIO#28 U2#3.25 J4#13.3 (28400000,12562500) (33000000,6900000)
+  SDA#29 U2#3.40 U5#9.3 (30437500,17800000) (46075000,28275000)
+  SCL#30 U2#3.41 R11#52.1 (30437500,18200000) (43215000,29775000)
+  STATUS_LED#31 U2#3.37 R12#53.2 (30437500,16600000) (35447500,13350000)
+  CAN_TX#33 U2#3.2 U4#6.1 (23562500,18200000) (8025000,26905000)
+  CAN_RX#34 U2#3.3 U4#6.4 (23562500,17800000) (8025000,23095000)
+  CAN_H#35 J1#0.3 U4#6.7 (5500000,16000000) (12975000,25635000)
+  CAN_L#36 J1#0.4 U4#6.6 (3000000,16000000) (12975000,24365000)
+  CAN_L#36 U4#6.6 J2#8.2 (12975000,24365000) (16830000,16000000)
+deadCopper tracks [8 14 15 24 31 39 47 63 104 120 136 137 138 139 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 168 169 170 171 172 173 175 176 179 180 181 182 183 184 185 186 187 188 189 190 191 201 210 211 212 213 214 215 216 221 222 223 228 229 230 231 239 240 303 304 310 311 312 317 318 319 328 329 330 331 333 334 335 349 350 351 352 353 354 355 360 361 362 365 366 367 368 369 371 372 373 374 375 376 377 378 392 393 394 395 399 400 401 414 415 416 417 425 426 427 428 429 430 431 437 438 439 440 441 444 445 446 447 448 449 450 451 452 453 454 455 456 457 458 459 460 461 464 465 466 467 468 469 470 471 472 473 476 477 478 479 480 481 482 483 484 485 488 489 490 491 492 493 494 495 496 497 498 499 500 501 502 503 507 508 509 510 511 514 515 516 517 518 519 520 521 522 526 527 528 529 530 531 532 533 534 535 544 545 546 550 551 552 553 567 572 573 574 575 576 584 585 586 587 588 589 590 591 592 593 594 603 604 605 606 607 616 617 618 619 620 621 622 623 624 625 626 628 629 630 631 640 641 642 643 644 645 646 647 648 649 650 651 656 657 658 659 660 661 662 663 664 669 670 671 672 673 674 675 676 678 679 680 681 682 689 690 691 692 693 694 695 696 697 698 701 702 703]
+deadCopper vias [25 26 27 31 33 40 45 48 49 50 52 53 54 60 61 62 63 64 65 66]
+deadCopper nets [+12V_F#2 +1V1#9 +3V3#8 BUCK_EN#4 CAN_H#35 CAN_L#36 CAN_RX#34 CAN_TX#33 GND#0 QSPI_SCLK#25 QSPI_SD0#21 QSPI_SD1#22 QSPI_SD3#24 QSPI_SS#19 RUN#26 SCL#30 SDA#29 STATUS_LED#31 SW#6 SWDIO#28 USB_D+#10 USB_D+_MCU#12 USB_D-#11 USB_D-_MCU#13 VBUS#5 VIN#3 XIN#16 XOUT#17 XTAL_OUT#18]
+placement 0
+broken nets [+12V_F#2 +12V_IN#1 +1V1#9 +3V3#8 BUCK_EN#4 CAN_H#35 CAN_L#36 CAN_RX#34 CAN_TX#33 GND#0 QSPI_SCLK#25 QSPI_SD0#21 QSPI_SD1#22 QSPI_SD3#24 QSPI_SS#19 RUN#26 SCL#30 SDA#29 STATUS_LED#31 SW#6 SWDIO#28 USB_D+#10 USB_D+_MCU#12 USB_D-#11 USB_D-_MCU#13 VBUS#5 VIN#3 XIN#16 XOUT#17 XTAL_OUT#18] connections 62 parts [J1#0 L1#2 U1#1 U2#3 U3#4 Y1#5]
+fills 1
+  zone 0 polygons 4 points 5931 digest fb46233f7cc6228b

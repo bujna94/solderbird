@@ -1,0 +1,109 @@
+{
+  "layout" : [
+    {
+      "cite" : "USBLC6-2 datasheet Rev 5, §2.3 Important note, p. 6",
+      "kind" : "placement",
+      "pins" : [
+
+      ],
+      "rule" : "Place the device as close as possible to the source of the disturbance, which is usually the connector."
+    },
+    {
+      "cite" : "USBLC6-2 datasheet Rev 5, §2.3, p. 5",
+      "kind" : "routing",
+      "pins" : [
+        "I/O1",
+        "I/O2"
+      ],
+      "rule" : "Keep the tracks from each data line to its I/O pins as short as possible."
+    },
+    {
+      "cite" : "USBLC6-2 datasheet Rev 5, §2.3, p. 5",
+      "kind" : "routing",
+      "pins" : [
+        "VBUS"
+      ],
+      "rule" : "Keep the track from the supply (VCC) to the VBUS pin as short as possible."
+    },
+    {
+      "cite" : "USBLC6-2 datasheet Rev 5, §2.2–2.3, pp. 4–5",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Connect GND straight to the ground plane with the shortest possible track. Inductance in the ground connection adds directly to the clamping voltage."
+    },
+    {
+      "cite" : "USBLC6-2 datasheet Rev 5, §2.3 Figure 7 (optimized layout), p. 5; §2.6 Figure 18, p. 9",
+      "kind" : "routing",
+      "pins" : [
+        "I/O1",
+        "I/O2"
+      ],
+      "rule" : "Route each data line straight through the device: connector side into pin 1 (D+) or pin 3 (D-), and out of pin 6 or pin 4 toward the transceiver. Don't use a stub branching off the line."
+    },
+    {
+      "cite" : "USBLC6-2 datasheet Rev 5, §2.6 Figure 18, p. 9",
+      "kind" : "placement",
+      "pins" : [
+        "VBUS"
+      ],
+      "rule" : "Place the 100 nF CBUS capacitor right at the VBUS pin."
+    }
+  ],
+  "mistakes" : [
+    "Long tracks: 10 mm × 0.5 mm tracks (about 6 nH each) on the I/O and GND paths add about 144 V each, raising the clamping voltage from about 31 V to about 319 V (USBLC6-2 datasheet Rev 5, §2.2, p. 4).",
+    "Placing the protector far from the connector instead of right at it (USBLC6-2 datasheet Rev 5, §2.3, p. 6).",
+    "Leaving the data lines on stubs instead of routing them straight through the I/O pin pairs, as in the 'unsuitable layout' example (USBLC6-2 datasheet Rev 5, Figure 7, p. 5).",
+    "Leaving the GND pin with a long or thin path to the ground plane (USBLC6-2 datasheet Rev 5, §2.3, p. 5).",
+    "Leaving out the 100 nF CBUS capacitor from VBUS to GND (USBLC6-2 datasheet Rev 5, Figure 18, p. 9)."
+  ],
+  "part" : "USBLC6-2SC6 USB ESD",
+  "pinNotes" : [
+    {
+      "cite" : "USBLC6-2 datasheet Rev 5, Figure 1, p. 1; §2.6 Figures 16 and 18, p. 9",
+      "note" : "Pins 1 and 6 are the same protected line (D+ in the USB example). Connect pin 1 toward the connector (D+in) and pin 6 toward the transceiver (D+out).",
+      "pin" : "I/O1"
+    },
+    {
+      "cite" : "USBLC6-2 datasheet Rev 5, Figure 1, p. 1; §2.6 Figures 16 and 18, p. 9",
+      "note" : "Pins 3 and 4 are the same protected line (D- in the USB example). Connect pin 3 toward the connector (D-in) and pin 4 toward the transceiver (D-out).",
+      "pin" : "I/O2"
+    },
+    {
+      "cite" : "USBLC6-2 datasheet Rev 5, Table 2, p. 2; §2.2, p. 4",
+      "note" : "Connect to the protected supply rail (5 V VBUS or VCC). Leakage is specified at 5.25 V and breakdown from VBUS to GND is 6 V minimum, so don't connect it to a rail above that.",
+      "pin" : "VBUS"
+    },
+    {
+      "cite" : "USBLC6-2 datasheet Rev 5, §2.3, p. 5",
+      "note" : "Connect to the PCB ground plane with a short, low-inductance connection.",
+      "pin" : "GND"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "Rev 5, October 2011",
+      "title" : "USBLC6-2 Very low capacitance ESD protection (Doc ID 11265)",
+      "url" : "https://datasheet.lcsc.com/datasheet/pdf/0d3a2ab954b34651a0695e7ccf534db0.pdf?productCode=C7519"
+    }
+  ],
+  "summary" : "The USBLC6-2SC6 is a rail-to-rail ESD clamp for two data lines (for example USB D+/D-) plus VBUS. How well it protects depends almost entirely on layout. Put it right at the connector. Keep the tracks from the data lines, VBUS and the ground plane to its pins as short as possible, because a 10 mm track can add about 144 V of inductive overshoot. Fit a 100 nF capacitor from VBUS to GND at the part.",
+  "supportParts" : [
+    {
+      "cite" : "USBLC6-2 datasheet Rev 5, §2.6 Figure 18, p. 9; §2.5 Figure 15, p. 8",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VBUS"
+      ],
+      "placement" : "At the VBUS pin, between VBUS and GND",
+      "required" : true,
+      "role" : "VBUS decoupling capacitor (CBUS)",
+      "value" : "100 nF"
+    }
+  ],
+  "symbols" : [
+    "Power_Protection:USBLC6-2SC6"
+  ]
+}

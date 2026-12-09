@@ -1,0 +1,241 @@
+{
+  "layout" : [
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.2 (1), p. 14",
+      "kind" : "placement",
+      "pins" : [
+
+      ],
+      "rule" : "Put the module at the board edge with the antenna area sticking out past the edge, or cut a clearance slot in the board under the antenna."
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.2 (2), p. 14",
+      "kind" : "keepout",
+      "pins" : [
+
+      ],
+      "rule" : "Keep metal parts out of the area around the antenna, and keep the antenna away from high-frequency components."
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.4 (4), p. 15",
+      "kind" : "placement",
+      "pins" : [
+
+      ],
+      "rule" : "Place IO ESD devices on the trace close to the connector or header they protect."
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.1 note (3), p. 13",
+      "kind" : "routing",
+      "pins" : [
+        "CS0",
+        "MISO",
+        "GPIO9",
+        "GPIO10",
+        "MOSI",
+        "SCLK"
+      ],
+      "rule" : "Leave pins CS0, MISO, GPIO9, GPIO10, MOSI and SCLK unconnected. They are the module's flash pins and can't be used."
+    }
+  ],
+  "mistakes" : [
+    "Leaving GPIO0 without a pull-up or GPIO15 without a pull-down. The boot straps then pick the wrong boot mode (GPIO2 and TXD must also be high at reset).",
+    "Leaving EN or RST floating instead of pulling them up to VCC.",
+    "Using the flash pins 9–14 (CS0, MISO, GPIO9, GPIO10, MOSI, SCLK) as GPIO.",
+    "Using a supply that can't deliver more than 500 mA peak, or a DC-DC with ripple above 30 mV. An LDO is the recommended choice.",
+    "Placing the module away from the board edge, or putting copper, metal or high-frequency parts near the PCB antenna."
+  ],
+  "part" : "ESP-12E Wi-Fi Module (ESP8266)",
+  "pinNotes" : [
+    {
+      "cite" : "ESP-12E 规格书 V1.0, pin table p. 11; boot-mode table p. 12; §六.1 (1), p. 13",
+      "note" : "Boot strap. Low at reset gives download mode; floating or high gives run mode. Pull it up to VCC.",
+      "pin" : "GPIO0"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, boot-mode table p. 12; §六.1 (1), p. 13",
+      "note" : "Boot strap. Must be low at reset in both modes; pull it down to GND.",
+      "pin" : "GPIO15"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, boot-mode table, p. 12",
+      "note" : "Boot strap. Must be high at reset in both download and run modes.",
+      "pin" : "GPIO2"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, boot-mode table, p. 12",
+      "note" : "Must be high at reset in both boot modes (UART0 TXD).",
+      "pin" : "GPIO1/TXD"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, pin table p. 11; §六.1 (2), p. 13",
+      "note" : "Chip enable, active high. Must be pulled up to VCC.",
+      "pin" : "EN"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, boot-mode table p. 12; §六.1 (2), p. 13",
+      "note" : "Reset. Must be high to run; pull it up to VCC.",
+      "pin" : "~{RST}"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, pin table, p. 11",
+      "note" : "Connect it to RST to wake the chip from deep sleep.",
+      "pin" : "GPIO16"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, pin table, p. 11",
+      "note" : "Input range is only 0–1 V (10-bit, reads 0–1024). Divide down any higher voltage.",
+      "pin" : "ADC"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, Table 1 p. 7; electrical characteristics p. 8; §六.3 (1), p. 14",
+      "note" : "3.0–3.6 V (3.3 V typical). The supply must deliver more than 500 mA peak.",
+      "pin" : "VCC"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, electrical characteristics p. 8; §六.4 (3), p. 15",
+      "note" : "IOs are 3.3 V logic: VIH maximum is 3.6 V and each IO is limited to 12 mA. Use level shifting toward hosts at other voltages. This applies to all GPIOs.",
+      "pin" : "GPIO4"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.1 note (3), p. 13",
+      "note" : "Flash pin (pins 9–14: CS0, MISO, GPIO9, GPIO10, MOSI, SCLK). Can't be used; leave unconnected.",
+      "pin" : "CS0"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "V1.0 (2019.10.29)",
+      "title" : "ESP-12E 规格书 (Ai-Thinker ESP-12E datasheet)",
+      "url" : "https://datasheet.lcsc.com/datasheet/pdf/4e1020867786c9fb840428cfb247ac21.pdf?productCode=C89297"
+    }
+  ],
+  "summary" : "Power the ESP-12E from a clean 3.3 V supply (3.0–3.6 V) that can deliver peak currents above 500 mA. Use an LDO, or a DC-DC with ripple under 30 mV. EN and RST must be pulled up to VCC, GPIO0 pulled up and GPIO15 pulled down so it boots into run mode, and the flash pins (CS0, MISO, GPIO9, GPIO10, MOSI, SCLK) must be left unconnected. Place the module at the board edge with the PCB antenna hanging past the edge or over a cut-out, and keep metal and high-frequency parts away from it.",
+  "supportParts" : [
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.1 note (2), p. 13",
+      "kind" : "resistor",
+      "otherEnd" : "VCC",
+      "pins" : [
+        "EN"
+      ],
+      "required" : true,
+      "role" : "EN pull-up to keep the chip enabled",
+      "value" : "not specified in text"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.1 note (2), p. 13",
+      "kind" : "resistor",
+      "otherEnd" : "VCC",
+      "pins" : [
+        "~{RST}"
+      ],
+      "required" : true,
+      "role" : "RST pull-up so the chip is not held in reset",
+      "value" : "not specified in text"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.1 note (1), p. 13; boot-mode table, p. 12",
+      "kind" : "resistor",
+      "otherEnd" : "VCC",
+      "pins" : [
+        "GPIO0"
+      ],
+      "required" : true,
+      "role" : "GPIO0 pull-up so the chip boots into run mode (pull it low for download mode)",
+      "value" : "not specified in text"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.1 note (1), p. 13; boot-mode table, p. 12",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "GPIO15"
+      ],
+      "required" : true,
+      "role" : "GPIO15 pull-down needed by the boot strapping",
+      "value" : "not specified in text"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.4 (1), p. 14",
+      "kind" : "resistor",
+      "pins" : [
+        "GPIO16",
+        "GPIO14",
+        "GPIO12",
+        "GPIO13",
+        "GPIO15",
+        "GPIO2",
+        "GPIO0",
+        "GPIO4",
+        "GPIO5",
+        "GPIO3/RXD",
+        "GPIO1/TXD"
+      ],
+      "placement" : "in series with the IO line",
+      "required" : false,
+      "role" : "Series resistor on each used GPIO to damp overshoot and help EMI and ESD",
+      "value" : "10–100 Ω"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.3 (3), p. 14",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VCC"
+      ],
+      "placement" : "on the DC-DC 3.3 V output",
+      "required" : false,
+      "role" : "Footprint reserved for a dynamic-response capacitor on the 3.3 V rail when it comes from a DC-DC, to cut ripple under large load steps",
+      "value" : "not specified"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.3 (4), p. 14",
+      "kind" : "diode",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VCC"
+      ],
+      "placement" : "at the 3.3 V power interface",
+      "required" : false,
+      "role" : "ESD protection on the 3.3 V power input",
+      "value" : "ESD device, value not specified"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.4 (4), p. 15",
+      "kind" : "diode",
+      "otherEnd" : "GND",
+      "pins" : [
+        "GPIO16",
+        "GPIO14",
+        "GPIO12",
+        "GPIO13",
+        "GPIO15",
+        "GPIO2",
+        "GPIO0",
+        "GPIO4",
+        "GPIO5",
+        "GPIO3/RXD",
+        "GPIO1/TXD"
+      ],
+      "placement" : "on the IO trace near the connector",
+      "required" : false,
+      "role" : "ESD protection on IOs routed to connectors or pin headers",
+      "value" : "ESD device, value not specified"
+    },
+    {
+      "cite" : "ESP-12E 规格书 V1.0, §六.4 (3), p. 15",
+      "kind" : "other",
+      "pins" : [
+        "GPIO3/RXD",
+        "GPIO1/TXD"
+      ],
+      "required" : false,
+      "role" : "Level-shifting circuit when the host MCU's IO voltage is not 3.3 V",
+      "value" : "level-shift circuit (shown in figure, values not in text)"
+    }
+  ],
+  "symbols" : [
+    "RF_Module:ESP-12E"
+  ]
+}

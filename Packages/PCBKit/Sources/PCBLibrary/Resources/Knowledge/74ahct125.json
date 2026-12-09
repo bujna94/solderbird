@@ -1,0 +1,171 @@
+{
+  "layout" : [
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §8.3, p. 11; Figure 8-3, p. 12",
+      "kind" : "placement",
+      "pins" : [
+        "VCC"
+      ],
+      "rule" : "Place the 0.1 µF bypass capacitor as close to the VCC pin as possible."
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §8.4.2 Figure 8-3, p. 12",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Pour a ground flood fill around the device for signal isolation, lower noise and heat spreading."
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §8.4.2 Figure 8-3, p. 12",
+      "kind" : "routing",
+      "pins" : [
+        "1A",
+        "2A",
+        "3A",
+        "4A",
+        "1Y",
+        "2Y",
+        "3Y",
+        "4Y"
+      ],
+      "rule" : "Avoid 90° corners on signal traces."
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §8.4.1 and Figure 8-3, p. 12",
+      "kind" : "routing",
+      "pins" : [
+        "4~{OE}",
+        "4A",
+        "4Y"
+      ],
+      "rule" : "Route the A and ~OE inputs of an unused gate to VCC (or GND) and leave its Y output unconnected."
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, BQA0014A notes 3 and 5, pp. 24–25",
+      "kind" : "thermal",
+      "pins" : [
+
+      ],
+      "rule" : "For the BQA (WQFN) package, solder the exposed thermal pad to a board pad. Any vias under paste should be filled, plugged or tented."
+    }
+  ],
+  "mistakes" : [
+    "Leaving an unused A or ~OE input floating: the gate's state becomes undefined. Tie it to VCC or GND (SN74AHCT125 datasheet SCLS264R, §5.2 note 1, p. 5; §8.4.1, p. 12).",
+    "Powering the chip from 3.3 V: VCC must be 4.5–5.5 V, so for 3.3 V-to-5 V shifting use 5 V on VCC and drive the inputs at 3.3 V (SN74AHCT125 datasheet SCLS264R, §5.2, p. 5).",
+    "Tying an output directly to VCC or GND, or connecting push-pull outputs that may sit in opposite states, can draw excessive current and damage the part (SN74AHCT125 datasheet SCLS264R, §8.2.1.3, p. 11).",
+    "Driving inputs with slow edges (slower than 20 ns/V) can cause oscillation, extra power draw and reduced reliability (SN74AHCT125 datasheet SCLS264R, §5.2, p. 5; §8.2.1.2, p. 11).",
+    "Leaving ~OE undriven at power-up lets the outputs glitch. Pull ~OE up to VCC if the outputs must stay high-Z during power-up and power-down (SN74AHCT125 datasheet SCLS264R, §3, p. 1)."
+  ],
+  "part" : "74AHCT125 Quad Level Shifter",
+  "pinNotes" : [
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §5.1 and §5.2, p. 5",
+      "note" : "The supply must be 4.5–5.5 V (absolute max 7 V). The output-high level comes from VCC, so 5 V gives 5 V outputs. Total current through VCC or GND must stay within ±50 mA.",
+      "pin" : "VCC"
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §3, p. 1; §7.4, p. 9; §8.4.1, p. 12",
+      "note" : "Active low. LOW passes 1A to 1Y; HIGH puts 1Y in high-Z. Never leave it floating. A pull-up to VCC keeps 1Y high-Z during power-up and power-down. The same applies to 2~{OE}, 3~{OE} and 4~{OE}.",
+      "pin" : "1~{OE}"
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §3, p. 1; §7.4, p. 9",
+      "note" : "Active-low enable for gate 2. HIGH puts 2Y in high-Z. Must not float; use a pull-up to VCC for high-Z at power-up.",
+      "pin" : "2~{OE}"
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §3, p. 1; §7.4, p. 9",
+      "note" : "Active-low enable for gate 3. HIGH puts 3Y in high-Z. Must not float; use a pull-up to VCC for high-Z at power-up.",
+      "pin" : "3~{OE}"
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §3, p. 1; §7.4, p. 9",
+      "note" : "Active-low enable for gate 4. HIGH puts 4Y in high-Z. Must not float; use a pull-up to VCC for high-Z at power-up.",
+      "pin" : "4~{OE}"
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §5.2, p. 5; §8.2.1.2, p. 11",
+      "note" : "TTL-level input: VIH 2 V min, VIL 0.8 V max, allowed range 0–5.5 V. 3.3 V logic can drive it with VCC at 5 V. Edges must be no slower than 20 ns/V. An unused input must be tied to VCC or GND. The same applies to 2A, 3A and 4A.",
+      "pin" : "1A"
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §5.1–5.2, p. 5; §8.2.1.1, p. 10; §8.2.1.3, p. 11",
+      "note" : "3-state push-pull output, rated ±8 mA (absolute max ±25 mA). Load capacitance should be 50 pF or less. Leave it open if unused; never connect it directly to VCC or GND. Two gates may be paralleled only if their inputs are the same. The same applies to 2Y, 3Y and 4Y.",
+      "pin" : "1Y"
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §5.1, p. 5; §8.2.1.1, p. 10",
+      "note" : "Ground return for all outputs. Total current through GND must stay within ±50 mA.",
+      "pin" : "GND"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "SCLS264R – December 1995 – Revised February 2024",
+      "title" : "SNx4AHCT125 Quadruple Bus Buffer Gates With 3-State Outputs (SN54AHCT125, SN74AHCT125)",
+      "url" : "https://www.ti.com/lit/ds/symlink/sn74ahct125.pdf"
+    }
+  ],
+  "summary" : "The 74AHCT125 runs from a 4.5–5.5 V VCC, accepts TTL-level inputs (VIH 2 V, inputs up to 5.5 V), and drives its Y outputs up to VCC. That makes it a 3.3 V-to-5 V up-shifter when VCC is 5 V. Put a 0.1 µF bypass capacitor right at VCC. Tie every unused A and ~OE input to VCC or GND, and leave unused Y outputs open. If the outputs must stay high-impedance through power-up, pull each ~OE to VCC with a resistor.",
+  "supportParts" : [
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §8.3, p. 11; §8.4.2 Figure 8-3, p. 12",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VCC"
+      ],
+      "placement" : "As close to the VCC pin as possible",
+      "required" : false,
+      "role" : "VCC bypass capacitor",
+      "value" : "0.1 µF"
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §8.3, p. 11",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VCC"
+      ],
+      "placement" : "Beside the 0.1 µF at the VCC pin",
+      "required" : false,
+      "role" : "Optional second bypass capacitor in parallel with the 0.1 µF, for rejecting other noise frequencies",
+      "value" : "1 µF"
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §3 Description, p. 1",
+      "kind" : "resistor",
+      "otherEnd" : "VCC",
+      "pins" : [
+        "1~{OE}",
+        "2~{OE}",
+        "3~{OE}",
+        "4~{OE}"
+      ],
+      "required" : false,
+      "role" : "Output-enable pull-up that keeps outputs high-impedance during power-up and power-down. The driver's sink current sets the minimum value.",
+      "value" : "Not specified; minimum set by the current-sinking capability of the ~OE driver"
+    },
+    {
+      "cite" : "SN74AHCT125 datasheet SCLS264R, §8.2.1.2, p. 11",
+      "kind" : "resistor",
+      "pins" : [
+        "1A",
+        "2A",
+        "3A",
+        "4A",
+        "1~{OE}",
+        "2~{OE}",
+        "3~{OE}",
+        "4~{OE}"
+      ],
+      "required" : false,
+      "role" : "Pull-up or pull-down that sets a default level on an input that is only driven some of the time",
+      "value" : "10 kΩ (commonly used)"
+    }
+  ],
+  "symbols" : [
+    "74xx:74AHCT125"
+  ]
+}

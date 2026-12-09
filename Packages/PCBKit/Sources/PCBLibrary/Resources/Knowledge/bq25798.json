@@ -1,0 +1,587 @@
+{
+  "layout" : [
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.4.1, p. 139",
+      "kind" : "other",
+      "pins" : [
+
+      ],
+      "rule" : "Follow the layout guidelines in their priority order; the datasheet calls this order essential."
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.4.1 item 1, p. 139; §8.4.2, p. 140",
+      "kind" : "placement",
+      "pins" : [
+        "PMID",
+        "SYS",
+        "GND"
+      ],
+      "rule" : "Place the 0.1µF PMID and SYS capacitors on the same layer as the IC, as close as possible, with short traces to PMID/GND and SYS/GND."
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.4.1 item 1, p. 139",
+      "kind" : "placement",
+      "pins" : [
+        "PMID",
+        "SYS",
+        "GND"
+      ],
+      "rule" : "Put at least one 10µF bulk capacitor in parallel with each 0.1µF PMID and SYS capacitor. Connect the rest with wide traces or several vias."
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.4.1 and Figure 8-20, p. 139",
+      "kind" : "routing",
+      "pins" : [
+        "PMID",
+        "SYS",
+        "SW1",
+        "SW2",
+        "GND"
+      ],
+      "rule" : "Keep the buck-boost high-frequency current loops (PMID–Q1/Q2–GND and SYS–Q3/Q4–GND through the capacitors) as small as possible."
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.4.1 item 2, p. 139; §8.4.2, p. 140",
+      "kind" : "routing",
+      "pins" : [
+        "SW1",
+        "SW2"
+      ],
+      "rule" : "Take SW1 and SW2 through multiple vias under the IC to an inner or bottom layer and route to the inductor there."
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.4.1 item 2, p. 139",
+      "kind" : "routing",
+      "pins" : [
+        "SW1",
+        "SW2"
+      ],
+      "rule" : "Keep the switch-node copper as small as possible but wide enough for the inductor current. Minimise its parasitic capacitance to other traces and planes."
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.4.1 item 3, p. 139; §8.4.2 note, p. 140",
+      "kind" : "grounding",
+      "pins" : [
+        "REGN",
+        "GND"
+      ],
+      "rule" : "Place the REGN capacitor close to REGN with a short trace. Ground it with at least 2 vias to the internal ground plane, which has several vias back to the GND pin."
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.4.1 item 4, p. 139",
+      "kind" : "grounding",
+      "pins" : [
+        "VBUS",
+        "GND"
+      ],
+      "rule" : "Place the 0.1µF VBUS capacitor close to the VBUS pin and ground it with at least 2 vias to the internal ground plane."
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.4.1 item 5, p. 139",
+      "kind" : "placement",
+      "pins" : [
+        "BAT",
+        "GND"
+      ],
+      "rule" : "Place the BAT capacitors close to the BAT and GND pins."
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.4.1 item 6, p. 139",
+      "kind" : "thermal",
+      "pins" : [
+        "VBUS",
+        "PMID",
+        "SYS",
+        "BAT",
+        "SW1",
+        "SW2",
+        "GND"
+      ],
+      "rule" : "Use enough vias, of adequate size, for the current in each power path."
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.4.1 item 7, p. 139",
+      "kind" : "keepout",
+      "pins" : [
+        "BATP",
+        "TS",
+        "SW1",
+        "SW2"
+      ],
+      "rule" : "Route the BATP and TS traces away from the SW1 and SW2 switching nodes."
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.4.1 item 2, p. 139; §8.4.2, p. 140",
+      "kind" : "placement",
+      "pins" : [
+        "BTST1",
+        "BTST2",
+        "SW1",
+        "SW2"
+      ],
+      "rule" : "The bootstrap capacitors may connect through vias on both sides and can sit on the bottom layer."
+    }
+  ],
+  "mistakes" : [
+    "Choosing the wrong inductor for the PROG-selected frequency. 1.5MHz works only with 1µH and 750kHz only with 2.2µH, and saturation current must be at least 2A (BQ25798 datasheet SLUSDV2C, §8.2.2.2, p. 133).",
+    "Leaving configuration pins undefined. CE must not float, and without input FETs VAC1/VAC2 must be tied to VBUS and ACDRV1/ACDRV2 to GND (BQ25798 datasheet SLUSDV2C, Table 5-1, pp. 4–5; §7.3.5.2, p. 30).",
+    "Pulling INT up to REGN or powering other circuits from REGN. REGN may be off on battery only, and it must keep the gate drivers supplied (BQ25798 datasheet SLUSDV2C, §7.3.4.1, p. 26).",
+    "Placing the 0.1µF PMID/SYS capacitors away from the IC or on another layer, instead of routing SW1/SW2 through vias and keeping the capacitors tight (BQ25798 datasheet SLUSDV2C, §8.4.1, p. 139; §8.4.2, p. 140).",
+    "Planning to use backup mode without ACFET1-RBFET1 and at least 70µF effective PMID capacitance. The chip blocks backup mode if the FETs are not detected (BQ25798 datasheet SLUSDV2C, §6.3, p. 8; §7.3.7.2, p. 37; §8.1, p. 129)."
+  ],
+  "part" : "BQ25798 1–4 Cell Charger",
+  "pinNotes" : [
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 4; §6.1, p. 7; §6.3, p. 7",
+      "note" : "Pins 2 and 3 are both VBUS; tie them together. Operating range is 3.6–24V; absolute max is 30V with the converter not switching.",
+      "pin" : "VBUS"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §6.1, p. 7; §6.3, p. 7",
+      "note" : "Pins 22 and 23 are both BAT; tie them together and to the battery positive. Absolute max is 20V; max battery voltage is 18.8V.",
+      "pin" : "BAT"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §7.3.5.2, p. 30",
+      "note" : "Tie to VBUS if ACFET1/RBFET1 are not fitted; otherwise connect to the drain of ACFET1 (input source 1). Absolute max is 30V.",
+      "pin" : "VAC1"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 4; §7.3.5.2, p. 30",
+      "note" : "Tie to VBUS if ACFET2/RBFET2 are not fitted; otherwise connect to the drain of ACFET2.",
+      "pin" : "VAC2"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §7.3.5.2, p. 30",
+      "note" : "Tie to GND if no ACFET1/RBFET1 are fitted. The chip checks this at POR to detect whether the FETs are present.",
+      "pin" : "ACDRV1"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §7.3.5.2, p. 30",
+      "note" : "Tie to GND if no ACFET2/RBFET2 are fitted.",
+      "pin" : "ACDRV2"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §6.1, p. 7",
+      "note" : "Active low charge enable. It must be driven HIGH or LOW and never left floating. LOW plus EN_CHG=1 enables charging. Absolute max is 6V.",
+      "pin" : "~{CE}"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §7.3.2, p. 25",
+      "note" : "Read at power-on to set the default cell count (VREG, VSYSMIN) and switching frequency. Use a 1%/2% resistor to GND from Table 7-1.",
+      "pin" : "PROG"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §7.3.4.3, p. 27; §6.5, p. 12",
+      "note" : "Needs a defined voltage: a divider from REGN or another rail, or a tie to REGN for the maximum input current limit. Below 0.75V the converter stops switching (HIZ); above 1V it resumes. The 1–4V range sets ILIM.",
+      "pin" : "ILIM_HIZ"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §6.5, p. 16; §7.3.12.3, p. 51",
+      "note" : "Has an internal pull-up (about 200kΩ, typical 3.2V spec, 3.6–3.8V output with VBUS/VBAT above 5V). Pull low to exit ship mode (tSM_EXIT) or to reset system power (tRST, typical 10s).",
+      "pin" : "~{QON}"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §7.3.4.1, p. 26; §6.5, p. 15",
+      "note" : "Internal 4.8–5V LDO for the gate drivers and the TS bias. Use it only for the charger's own pull-ups (ILIM_HIZ, TS, STAT); don't power other circuits from it. Current limit is 30mA. It may be off when running from the battery alone.",
+      "pin" : "REGN"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §7.3.4.1, p. 26; §6.1, p. 7",
+      "note" : "Open-drain output that gives a 256µs active-low pulse. Pull up to an external 1.8V or 3.3V rail, not REGN. Max sink current is 6mA.",
+      "pin" : "~{INT}"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §7.3.4.1, p. 26; §7.3.11.1, p. 48; §6.1, p. 7",
+      "note" : "Open-drain output that can drive an LED. It may be pulled up to REGN. Max sink current is 6mA; absolute max is 6V.",
+      "pin" : "STAT"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §7.3.14, p. 53; §6.5, pp. 15–16",
+      "note" : "Open drain; I2C address 0x6B; up to 400kHz. Pull up to the logic rail; VIH is 1.3V min, so a 1.8V rail works. Absolute max is 6V.",
+      "pin" : "SDA"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §6.1, p. 7",
+      "note" : "Gate drive for the external ship FET. Without a ship FET, connect a 1nF 50V 0402 capacitor to GND. Absolute max is 26V, and no more than 6V above BAT.",
+      "pin" : "SDRV"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §6.1, p. 7",
+      "note" : "Battery voltage sense. Connect to the pack positive through a 100Ω series resistor. Absolute max is 20V.",
+      "pin" : "BATP"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §7.3.6, p. 33; §7.3.9.5.1, p. 46",
+      "note" : "Needs the REGN–RT1–TS–RT2–GND network with an NTC. A missing thermistor raises a TS fault that disables charging, unless TS_IGNORE is set. Absolute max is 6V.",
+      "pin" : "TS"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 4; §7.3.4.5, p. 27; §6.1, p. 7",
+      "note" : "BC1.2/HVDCP detection runs only for the VAC1 input. Connect to the USB data lines of that port. Absolute max is 6V.",
+      "pin" : "D+"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §6.1, p. 7",
+      "note" : "Absolute max is 30V (−2V for 50ns); BTST1–SW1 is limited to 6V.",
+      "pin" : "SW1"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §6.1, p. 7",
+      "note" : "Absolute max is 23V (−2V for 50ns); BTST2–SW2 is limited to 6V.",
+      "pin" : "SW2"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "SLUSDV2C – May 2020 – Revised June 2026",
+      "title" : "BQ25798 I2C Controlled, 1 to 4-Cell, 5A Buck-Boost Battery Charger with Dual-Input Selector, MPPT for Solar Panels and Fast Backup Mode",
+      "url" : "https://www.ti.com/lit/ds/symlink/bq25798.pdf"
+    }
+  ],
+  "summary" : "The BQ25798 is a 4-switch buck-boost charger, so the board has to get the power stage right. Put small 0.1µF caps for PMID and SYS right at the IC on the same layer. Take SW1/SW2 down through vias to an inductor matched to the switching frequency: 1µH at 1.5MHz, 2.2µH at 750kHz. Fit enough ceramic capacitance on VBUS, PMID, SYS and BAT to stay above the minimum effective values after derating. Every configuration pin must be tied to a defined level: PROG gets a 1%/2% resistor that sets cell count and frequency at power-up, CE must not float, ILIM_HIZ needs a divider or a tie to REGN, and without input FETs VAC1/VAC2 go to VBUS and ACDRV1/ACDRV2 go to GND. Without a ship FET, SDRV needs a 1nF capacitor to GND.",
+  "supportParts" : [
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 4; §8.4.1 item 4, p. 139; Figure 8-1, p. 130",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VBUS"
+      ],
+      "placement" : "As close as possible to the VBUS pin; ground through at least 2 vias to the internal ground plane",
+      "required" : true,
+      "role" : "VBUS high-frequency decoupling",
+      "value" : "0.1µF ceramic, small size (0402 or 0201)"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 4; §6.3, p. 8; §8.2.2.3, p. 134; §8.4.1 item 4, p. 139",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VBUS"
+      ],
+      "placement" : "May sit further from the IC than the 0.1µF; ground through at least 2 vias",
+      "required" : true,
+      "role" : "VBUS bulk capacitance (min 2µF effective)",
+      "value" : "2 × 10µF ceramic, X7R/X5R, 25V or higher for inputs up to 20V"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 6; §8.4.1 item 1, p. 139; §8.4.2, p. 140",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "PMID"
+      ],
+      "placement" : "Same layer as the IC, directly next to PMID and GND, short traces",
+      "required" : true,
+      "role" : "PMID high-frequency decoupling",
+      "value" : "0.1µF ceramic, small size (0402 or 0201)"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 6; §6.3, p. 8; §8.2.2.3, p. 134; §8.4.1 item 1, p. 139",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "PMID"
+      ],
+      "placement" : "At least one 10µF in parallel with the 0.1µF near PMID/GND; the rest low-impedance (wide traces or several vias)",
+      "required" : true,
+      "role" : "PMID bulk input capacitance (min 4µF effective)",
+      "value" : "3 × 10µF ceramic, low ESR X7R/X5R, 25V or higher for inputs up to 20V"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 6; §6.3, p. 8; §7.3.7.2, p. 38; §8.2.2.3, p. 134",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "PMID"
+      ],
+      "placement" : "On PMID; only when backup mode is used",
+      "required" : false,
+      "role" : "PMID hold-up for backup mode (min 70µF effective with backup)",
+      "value" : "2 × 33µF POSCAP; up to 200µF more low-ESR capacitance may be needed depending on the PMID load"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 6; §8.4.1 item 1, p. 139; §8.4.2, p. 140",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "SYS"
+      ],
+      "placement" : "Same layer as the IC, directly next to SYS and GND, short traces",
+      "required" : true,
+      "role" : "SYS high-frequency decoupling",
+      "value" : "0.1µF ceramic, small size (0402 or 0201)"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 6; §6.3, p. 8; §8.2.2.4, pp. 134–135; §8.4.1 item 1, p. 139",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "SYS"
+      ],
+      "placement" : "At least one 10µF in parallel with the 0.1µF near SYS/GND; the rest low-impedance back to SYS and GND",
+      "required" : true,
+      "role" : "SYS output capacitance (min 6µF effective)",
+      "value" : "5 × 10µF ceramic, low ESR X7R/X5R, 16V or higher for 2s"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §6.3, p. 8; §8.4.1 item 5, p. 139",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "BAT"
+      ],
+      "placement" : "Close to the BAT and GND pins",
+      "required" : true,
+      "role" : "BAT capacitance (min 3µF effective)",
+      "value" : "2 × 10µF ceramic"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 4; §8.4.1 item 2, p. 139; §8.4.2, p. 140",
+      "kind" : "capacitor",
+      "otherEnd" : "SW1",
+      "pins" : [
+        "BTST1"
+      ],
+      "placement" : "May connect through vias (bottom layer in the TI example)",
+      "required" : true,
+      "role" : "Bootstrap capacitor for high-side FET Q1",
+      "value" : "47nF ceramic, 10V or higher"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §8.4.1 item 2, p. 139; §8.4.2, p. 140",
+      "kind" : "capacitor",
+      "otherEnd" : "SW2",
+      "pins" : [
+        "BTST2"
+      ],
+      "placement" : "May connect through vias (bottom layer in the TI example)",
+      "required" : true,
+      "role" : "Bootstrap capacitor for high-side FET Q4",
+      "value" : "47nF ceramic, 10V or higher"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 4; §8.4.1 item 3, p. 139",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "REGN"
+      ],
+      "placement" : "Close to REGN with a short trace; ground through at least 2 vias to the internal ground plane",
+      "required" : true,
+      "role" : "REGN LDO output capacitor",
+      "value" : "4.7µF ceramic, 10V"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §8.2.2.2, pp. 133–134; §6.7, p. 18; §8.4.1 item 2, p. 139",
+      "kind" : "inductor",
+      "otherEnd" : "SW2",
+      "pins" : [
+        "SW1"
+      ],
+      "placement" : "Connect SW1/SW2 through several vias under the IC to an inner or bottom layer; keep that copper small but wide enough for the current",
+      "required" : true,
+      "role" : "Buck-boost power inductor",
+      "value" : "1µH for 1.5MHz or 2.2µH for 750kHz. Saturation current at least the max input/charge/discharge/OTG current plus half the ripple, and never below 2A. Examples: SPM6530T-1R0M120 (1µH), WE-LHMI 74437346022 (2.2µH)"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §7.3.2 Table 7-1, p. 25; Figure 8-1, p. 130",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "PROG"
+      ],
+      "required" : true,
+      "role" : "PROG strap: sets default cell count and switching frequency at POR",
+      "value" : "±1% or ±2%: 3.0k (1s/1.5MHz), 4.7k (1s/750k), 6.04k (2s/1.5MHz), 8.2k (2s/750k), 10.5k (3s/1.5MHz), 13.7k (3s/750k), 17.4k (4s/1.5MHz), 27.0k (4s/750k)"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §7.3.4.3, p. 27; Figure 8-1, p. 130",
+      "kind" : "resistor",
+      "otherEnd" : "REGN",
+      "pins" : [
+        "ILIM_HIZ"
+      ],
+      "required" : false,
+      "role" : "ILIM_HIZ divider, upper resistor (VILIM = 1V + 0.8Ω × ILIM)",
+      "value" : "127kΩ (typical application)"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; Figure 8-1, p. 130",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "ILIM_HIZ"
+      ],
+      "required" : false,
+      "role" : "ILIM_HIZ divider, lower resistor",
+      "value" : "100kΩ (typical application)"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §7.3.9.5.1 Figure 7-12, p. 46; Figure 8-1, p. 130",
+      "kind" : "resistor",
+      "otherEnd" : "REGN",
+      "pins" : [
+        "TS"
+      ],
+      "required" : true,
+      "role" : "TS bias resistor RT1 (sets 0°C/60°C window with 103AT)",
+      "value" : "5.24kΩ"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §7.3.9.5.1, p. 46; Figure 8-1, p. 130",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "TS"
+      ],
+      "required" : true,
+      "role" : "TS bias resistor RT2",
+      "value" : "30.31kΩ"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; Figure 7-12, p. 46",
+      "kind" : "other",
+      "otherEnd" : "GND",
+      "pins" : [
+        "TS"
+      ],
+      "placement" : "On the battery pack",
+      "required" : true,
+      "role" : "Battery NTC thermistor",
+      "value" : "103AT-2, 10kΩ NTC"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; Figure 7-15, p. 50",
+      "kind" : "resistor",
+      "pins" : [
+        "BATP"
+      ],
+      "placement" : "In series between BATP and the battery positive terminal",
+      "required" : true,
+      "role" : "BATP sense series resistor",
+      "value" : "100Ω"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 4; §7.3.4.1, p. 26; Figure 8-1, p. 130",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "STAT"
+      ],
+      "required" : true,
+      "role" : "STAT open-drain pull-up",
+      "value" : "10kΩ (2.2kΩ to REGN with LED in the typical application)"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §7.3.4.1, p. 26",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "~{INT}"
+      ],
+      "required" : true,
+      "role" : "INT open-drain pull-up",
+      "value" : "10kΩ to an external 1.8V or 3.3V logic rail (not REGN)"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §7.3.14, p. 53",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "SCL"
+      ],
+      "required" : true,
+      "role" : "I2C SCL pull-up",
+      "value" : "10kΩ to logic rail"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; §7.3.14, p. 53",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "SDA"
+      ],
+      "required" : true,
+      "role" : "I2C SDA pull-up",
+      "value" : "10kΩ to logic rail"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Table 5-1, p. 5; Figure 8-1, p. 130",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "SDRV"
+      ],
+      "placement" : "Only when the external ship FET is not used",
+      "required" : false,
+      "role" : "SDRV termination when no ship FET is fitted",
+      "value" : "1nF, 50V, 0402 ceramic"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §7.3.12, pp. 49–50; Figure 7-15, p. 50; §7.3.13.1.7, p. 52",
+      "kind" : "other",
+      "pins" : [
+        "SDRV"
+      ],
+      "placement" : "In series with the battery; needed for ship/shutdown mode and IBAT_OCP",
+      "required" : false,
+      "role" : "External ship FET (N-channel) between battery and BAT",
+      "value" : "N-channel MOSFET, gate driven by SDRV"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §7.3.5, pp. 29–31; §8.1, p. 129",
+      "kind" : "other",
+      "otherEnd" : "VBUS",
+      "pins" : [
+        "ACDRV1",
+        "VAC1"
+      ],
+      "placement" : "Between input source 1 and VBUS; required for backup mode",
+      "required" : false,
+      "role" : "Input mux ACFET1-RBFET1 back-to-back N-FETs (port 1)",
+      "value" : "Back-to-back N-channel MOSFETs, common source, gates on ACDRV1"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, §7.3.5.4, pp. 31–32",
+      "kind" : "other",
+      "otherEnd" : "VBUS",
+      "pins" : [
+        "ACDRV2",
+        "VAC2"
+      ],
+      "placement" : "Between input source 2 and VBUS",
+      "required" : false,
+      "role" : "Input mux ACFET2-RBFET2 back-to-back N-FETs (port 2)",
+      "value" : "Back-to-back N-channel MOSFETs, common source, gates on ACDRV2"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Figure 8-1 Note 1, p. 130",
+      "kind" : "other",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VBUS"
+      ],
+      "placement" : "At the adapter input",
+      "required" : false,
+      "role" : "Input RC snubber for hot-plugging adapters above 15V",
+      "value" : "2Ω in series with 2.2µF"
+    },
+    {
+      "cite" : "BQ25798 datasheet SLUSDV2C, Figure 8-2 Note 2, p. 131",
+      "kind" : "other",
+      "otherEnd" : "GND",
+      "pins" : [
+        "BAT"
+      ],
+      "placement" : "At the battery connection",
+      "required" : false,
+      "role" : "BAT RC snubber for hot-plugging 4S packs with long leads",
+      "value" : "100Ω in series with 47nF"
+    }
+  ],
+  "symbols" : [
+    "Battery_Management:BQ25798"
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "layout": [
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Layout item 4, p. 15",
+      "kind": "placement",
+      "pins": [
+        "IN",
+        "GND"
+      ],
+      "rule": "Place the VIN input capacitor as close to the IN and GND pins as possible."
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Layout item 5, p. 15",
+      "kind": "placement",
+      "pins": [
+        "FB"
+      ],
+      "rule": "Place the feedback connection and any feedback components as close to FB as possible."
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Figure 25 Recommended Layout, p. 15",
+      "kind": "placement",
+      "pins": [
+        "BST",
+        "SW"
+      ],
+      "rule": "Put the bootstrap capacitor right at BST and SW, and the inductor right at SW, as in the reference layout."
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Layout item 1, p. 15",
+      "kind": "thermal",
+      "pins": [],
+      "rule": "Use 2oz copper on both top and bottom layers, because the part dissipates heat at 2A."
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Layout item 3, p. 15",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Make the bottom layer under the IC a ground plane, as large as possible, for heat spreading."
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Layout item 2, p. 15",
+      "kind": "grounding",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Drop several vias at the ground ends of the input and output capacitors to the bottom ground layer."
+    }
+  ],
+  "mistakes": [
+    "Leaving out the BST–SW capacitor: the high-side switch can't be driven without it (AP63203 datasheet DS41326 Rev. 3 - 2, §13, p. 14).",
+    "Choosing an inductor whose saturation rating is too low: efficiency drops and both the inductor and the internal MOSFETs heat up. Rate it at least 35% above the max load current (§10, p. 13).",
+    "Using a tantalum input capacitor without surge protection, which can fail. Use low-ESR ceramic or electrolytic capacitors with an RMS rating above half the load current (§11, p. 13).",
+    "Adding an adjustable-style FB divider: the AP63203 is a fixed 3.3V part and its FB pin goes directly to VOUT (Figure 21, p. 9; §9, p. 12).",
+    "Too little copper for heat: θJA is 89°C/W, so keep the junction temperature below +125°C by using large ground copper (§8 Eq. 4–5, p. 12; Layout p. 15)."
+  ],
+  "part": "AP63203 Buck Converter",
+  "pinNotes": [
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Figure 21, p. 9; §9, p. 12; Absolute Maximum Ratings, p. 4",
+      "note": "The output is fixed at 3.3V. Connect FB straight to the 3.3V output with no resistor divider. Absolute maximum on FB is 6V.",
+      "pin": "FB"
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Pin Descriptions p. 2; §3 Enable, pp. 10–11; Electrical Characteristics p. 5",
+      "note": "An internal 1.5µA pull-up enables the part, so EN can be left open for automatic startup. It can also be tied directly to VIN (rated to 35V) or driven by logic. Threshold is 1.18V rising and 1.10V falling. Pull EN low to shut down (about 1µA).",
+      "pin": "EN"
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Pin Descriptions p. 2; Absolute Maximum Ratings p. 4; Electrical Characteristics p. 5",
+      "note": "Operating range is 3.8V to 32V. Absolute maximum is 35V DC (40V for 400ms). Internal UVLO turns on at 3.5V typical. Bypass IN to GND with a large enough capacitor.",
+      "pin": "IN"
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Pin Descriptions p. 2; Absolute Maximum Ratings p. 4",
+      "note": "Needs a capacitor to SW to drive the high-side switch. BST may go at most 6V above SW.",
+      "pin": "BST"
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Pin Descriptions p. 2; Absolute Maximum Ratings p. 4",
+      "note": "This is the switching node. Connect it only to the inductor and the BST capacitor. Allowed range is −1.0V to VIN + 0.3V.",
+      "pin": "SW"
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Pin Descriptions p. 2; Layout item 3, p. 15",
+      "note": "This is the power ground. Tie it to the large ground plane that also carries heat away.",
+      "pin": "GND"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "DS41326 Rev. 3 - 2, November 2024",
+      "title": "AP63200/AP63201/AP63203/AP63205 3.8V to 32V Input, 2A Low IQ Synchronous Buck with Enhanced EMI Reduction",
+      "url": "https://www.diodes.com/assets/Datasheets/AP63200-AP63201-AP63203-AP63205.pdf"
+    }
+  ],
+  "summary": "The AP63203 is a fixed 3.3V, 2A, 1.1MHz synchronous buck for a 3.8V to 32V input. It has internal compensation and no feedback divider: FB goes straight to the 3.3V output. It needs a 10µF input capacitor tight across VIN and GND, a 100nF bootstrap capacitor from BST to SW, a 3.9µH inductor rated at least 35% above the load current, and 2×22µF of output capacitance. Heat goes out through copper, so use a large ground area on the bottom layer with vias at the capacitor grounds; θJA is 89°C/W.",
+  "supportParts": [
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Table 2 and §11 Input Capacitor, p. 13; Layout item 4, p. 15",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "IN"
+      ],
+      "placement": "As close to the VIN and GND pins as possible",
+      "required": true,
+      "role": "Input bypass capacitor (VIN)",
+      "value": "10µF ceramic, low ESR; RMS current rating above half the maximum load current (>1A); voltage rating above max VIN"
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Pin Descriptions p. 2; §13 Bootstrap Capacitor, p. 14; Figure 25, p. 15",
+      "kind": "capacitor",
+      "otherEnd": "SW",
+      "pins": [
+        "BST"
+      ],
+      "placement": "Next to the BST and SW pins",
+      "required": true,
+      "role": "Bootstrap capacitor",
+      "value": "100nF ceramic"
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Table 2 and §10 Inductor, p. 13",
+      "kind": "inductor",
+      "pins": [
+        "SW"
+      ],
+      "placement": "From SW to VOUT, close to the SW pin",
+      "required": true,
+      "role": "Output inductor",
+      "value": "3.9µH (2.2µH to 10µH range); DC/saturation rating at least 35% above max load current (≥2.7A for 2A); DCR <100mΩ"
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, Table 2, p. 13; §12 Output Capacitor, p. 14",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [],
+      "placement": "At the inductor's output end, ground returned near the IC GND",
+      "required": true,
+      "role": "Output capacitor",
+      "value": "2 × 22µF ceramic, low ESR (22µF to 68µF total is sufficient for most applications)"
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, §3 Enable, Figure 22 and Eq. 1, p. 10",
+      "kind": "resistor",
+      "otherEnd": "IN",
+      "pins": [
+        "EN"
+      ],
+      "required": false,
+      "role": "EN UVLO divider, top resistor (R5), VIN to EN",
+      "value": "R5 = (0.932·VON − VOFF)/4.1µA"
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, §3 Enable, Figure 22 and Eq. 2, p. 10",
+      "kind": "resistor",
+      "otherEnd": "GND",
+      "pins": [
+        "EN"
+      ],
+      "required": false,
+      "role": "EN UVLO divider, bottom resistor (R6), EN to GND",
+      "value": "R6 = 1.1·R5/(VOFF − 1.1V + 5.5µA·R5)"
+    },
+    {
+      "cite": "AP63203 datasheet DS41326 Rev. 3 - 2, §3 Enable, Eq. 3, p. 11",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "EN"
+      ],
+      "required": false,
+      "role": "EN startup-delay capacitor for sequencing",
+      "value": "Small ceramic, Cd[nF] = 1.27 × delay[ms]"
+    }
+  ],
+  "symbols": [
+    "Regulator_Switching:AP63203WU"
+  ]
+}

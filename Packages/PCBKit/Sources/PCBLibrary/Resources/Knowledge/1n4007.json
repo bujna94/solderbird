@@ -1,0 +1,59 @@
+{
+  "symbols": [
+    "Diode:1N4001",
+    "Diode:1N4002",
+    "Diode:1N4003",
+    "Diode:1N4004",
+    "Diode:1N4005",
+    "Diode:1N4006",
+    "Diode:1N4007"
+  ],
+  "part": "1N4001–1N4007 Rectifier",
+  "sources": [
+    {
+      "title": "Vishay 1N4001, 1N4002, 1N4003, 1N4004, 1N4005, 1N4006, 1N4007 General Purpose Plastic Rectifier",
+      "url": "https://www.vishay.com/docs/88503/1n4001.pdf",
+      "revision": "Revision 29-Apr-2020 (Document Number 88503)"
+    }
+  ],
+  "summary": "The 1N4001–1N4007 are 1 A general-purpose rectifiers in DO-41, for supply rectification, reverse-polarity protection and freewheeling. All types have the same current and forward-voltage ratings and differ only in reverse voltage: 50, 100, 200, 400, 600, 800 and 1000 V repetitive peak for the 1N4001 to 1N4007. The 1 A average rating assumes 9.5 mm (0.375 in) leads at 75 °C ambient. The colour band marks the cathode.",
+  "supportParts": [],
+  "layout": [
+    {
+      "rule": "Use the DO-41 outline. The colour band is the cathode end, so match the cathode pad to it.",
+      "kind": "placement",
+      "pins": [
+        "K",
+        "A"
+      ],
+      "cite": "Vishay 1N4001–1N4007 datasheet (29-Apr-2020), Mechanical Data, p. 1"
+    },
+    {
+      "rule": "The 1 A average rating and the 50 °C/W junction-to-ambient figure assume PCB mounting with 9.5 mm (0.375 in) lead length. Derate above 75 °C ambient using the forward-current derating curve, which also shows a curve for 5 mm × 5 mm copper pads.",
+      "kind": "thermal",
+      "pins": [
+        "K",
+        "A"
+      ],
+      "cite": "Vishay 1N4001–1N4007 datasheet (29-Apr-2020), Maximum Ratings, p. 1; Thermal Characteristics and Fig. 1, p. 2"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "K",
+      "note": "Cathode (colour band). Repetitive peak reverse voltage (VRRM) and DC blocking voltage are 50 V for 1N4001, 100 V for 1N4002, 200 V for 1N4003, 400 V for 1N4004, 600 V for 1N4005, 800 V for 1N4006 and 1000 V for 1N4007. The RMS limits are 35, 70, 140, 280, 420, 560 and 700 V respectively. Reverse current at rated DC voltage is at most 5 µA at 25 °C and 50 µA at 125 °C.",
+      "cite": "Vishay 1N4001–1N4007 datasheet (29-Apr-2020), Maximum Ratings, p. 1; Electrical Characteristics, p. 2"
+    },
+    {
+      "pin": "A",
+      "note": "Anode. Average forward current is 1.0 A maximum (9.5 mm leads, TA = 75 °C). Surge is 30 A for an 8.3 ms half sine and 45 A for a 1 ms square pulse. Forward voltage is at most 1.1 V at 1.0 A. Junction temperature is limited to 150 °C.",
+      "cite": "Vishay 1N4001–1N4007 datasheet (29-Apr-2020), Maximum Ratings, p. 1; Electrical Characteristics, p. 2"
+    }
+  ],
+  "mistakes": [
+    "Choosing a type whose reverse rating is below the circuit's peak reverse voltage. On rectified mains, peak voltage is about 1.41 × RMS, so check VRRM, not just the RMS figure (Vishay 1N4001–1N4007 datasheet (29-Apr-2020), Maximum Ratings, p. 1).",
+    "Running more than 1 A average, or 1 A at high ambient temperature, without derating (Vishay 1N4001–1N4007 datasheet (29-Apr-2020), Maximum Ratings, p. 1; Fig. 1, p. 2).",
+    "Forgetting the forward drop of up to 1.1 V at 1 A when the diode is used for reverse-polarity protection in a low-voltage supply (Vishay 1N4001–1N4007 datasheet (29-Apr-2020), Electrical Characteristics, p. 2).",
+    "Fitting it backwards: the colour band marks the cathode (Vishay 1N4001–1N4007 datasheet (29-Apr-2020), Mechanical Data, p. 1)."
+  ]
+}

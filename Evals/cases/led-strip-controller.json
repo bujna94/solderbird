@@ -1,0 +1,50 @@
+{
+  "name": "led-strip-controller",
+  "description": "A 60×40 mm controller for addressable LED strips: 12 V from a barrel jack, an ESP32-C3 module, a buck converter for 3.3 V, two outputs for WS2812B strips on screw terminals with the data line level-shifted to 5 V, a 5 V supply for the level shifter, one button and a status LED. 4 M3 holes in the corners.",
+  "plan": {
+    "boardWidthMM": [
+      55,
+      72
+    ],
+    "boardHeightMM": [
+      35,
+      50
+    ],
+    "copperLayers": [
+      2
+    ],
+    "requiredParts": [
+      "esp32-c3-wroom-02",
+      "barrel-jack"
+    ],
+    "requiredAnyOf": [
+      [
+        "ap63203",
+        "tps563200",
+        "lmr33640"
+      ],
+      [
+        "terminal-2-5.08",
+        "terminal-3-5.08",
+        "terminal-4-5.08",
+        "jst-xh-3"
+      ]
+    ],
+    "maxDecisions": 3,
+    "maxMissingParts": 0
+  },
+  "start": {
+    "requiredNets": [
+      "GND"
+    ],
+    "requiredNetAnyOf": [
+      [
+        "+3V3",
+        "3V3",
+        "+3.3V"
+      ]
+    ],
+    "minAddedParts": 6,
+    "maxPlaceholders": 0
+  }
+}

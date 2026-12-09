@@ -1,0 +1,146 @@
+{
+  "layout": [
+    {
+      "cite": "BME280 datasheet rev 1.24, §7.11, p. 48",
+      "kind": "keepout",
+      "pins": [],
+      "rule": "Keep at least 0.1 mm of clearance above the metal lid. Nothing may press on or sit right against the package top."
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §7.11, p. 48; §1.2 Table 2 footnote 4, p. 9",
+      "kind": "placement",
+      "pins": [],
+      "rule": "Give the vent hole a path to ambient air so it can measure ambient pressure. Allow enough air exchange for humidity response; the 1 s response figure assumes about 1 m/s of airflow."
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §7.11, p. 48",
+      "kind": "placement",
+      "pins": [],
+      "rule": "Place the sensor where strong light cannot reach it and liquids cannot touch it."
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §1.4 Table 4 footnote 7, p. 12; §1 General Description, p. 3",
+      "kind": "thermal",
+      "pins": [],
+      "rule": "Place the sensor away from heat sources on the board. The temperature reading follows PCB temperature and self-heating, and it is used to compensate pressure and humidity."
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §7.6, p. 43; §7.8, p. 45",
+      "kind": "other",
+      "pins": [],
+      "rule": "Use the recommended land pattern. With a solder-mask-defined process, the mask openings set the land size. With a non-solder-mask-defined process, the copper pads set it. Solder height after reflow must be at least 50 µm."
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §7.1 Table 35, p. 38",
+      "kind": "grounding",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Connect both GND pins (1 and 7) to ground."
+    }
+  ],
+  "mistakes": [
+    "Holding any interface pin (SDI, SDO, SCK or CSB) high while VDDIO is off can permanently damage the chip through its ESD diodes. A common cause is pull-ups or a host powered from a rail that stays on when the sensor's VDDIO is switched off. Source: BME280 datasheet rev 1.24, §3.2, p. 14.",
+    "Driving CSB from a GPIO that is low or floating during power-on reset in an I²C design locks the chip into SPI mode, and it will not answer on I²C. Tie CSB directly to VDDIO. Source: BME280 datasheet rev 1.24, §6.1, p. 32; §7.2, p. 39.",
+    "Leaving SDO unconnected in I²C mode makes the address undefined. Tie it to GND (0x76) or VDDIO (0x77). Source: BME280 datasheet rev 1.24, §6.2, p. 33.",
+    "Running interface lines at a higher voltage than VDDIO breaks the absolute maximum rating of VDDIO + 0.3 V, for example a 3.3 V host with VDDIO at 1.8 V. Source: BME280 datasheet rev 1.24, §2 Table 5, p. 13.",
+    "Sealing the sensor without venting, letting parts touch the lid (minimum clearance 0.1 mm), or vapor-phase soldering breaks the measurement or the part. After reflow, the humidity sensor needs reconditioning before it meets calibration. Source: BME280 datasheet rev 1.24, §7.11, p. 48; §7.9, p. 46."
+  ],
+  "part": "BME280",
+  "pinNotes": [
+    {
+      "cite": "BME280 datasheet rev 1.24, §6.1, p. 32; §6.3, p. 34; §6.4.1 Table 32, p. 35; §7.2 notes, p. 39",
+      "note": "CSB selects the interface. For I²C, connect it directly to VDDIO. If CSB is ever pulled low, I²C stays disabled until the next power-on reset. If a GPIO drives CSB in an I²C design, the GPIO must already be at the VDDIO level during power-on reset, or the chip locks into SPI mode. CSB has an internal pull-up to VDDIO of 70–190 kΩ (typ. 120 kΩ). In SPI mode it is the active-low chip select.",
+      "pin": "CSB"
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §6.2, pp. 32–33; §7.1 Table 35, p. 38",
+      "note": "In I²C mode SDO sets the address LSB: tie it to GND for 0x76 or to VDDIO for 0x77. It must never float, or the address is undefined. In 4-wire SPI it is the data output. In 3-wire SPI it is do-not-connect (hi-Z).",
+      "pin": "SDO"
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §6.2, pp. 32–33; §6.3, p. 34",
+      "note": "In I²C mode SDI is SDA, open-drain to GND, and needs an external pull-up to VDDIO. In 4-wire SPI it is the data input. In 3-wire SPI it carries data both ways. It has ESD diodes to VDDIO and GND, so it is not a pure open-drain pin.",
+      "pin": "SDI"
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §6.2, p. 32; §6.4.1 Table 32, p. 35; Table 34, p. 37; p. 2",
+      "note": "SCK is the serial clock (SCL in I²C mode). It is a high-Z input with no drive capability because the chip does not stretch the clock. It has ESD diodes to VDDIO and GND. Limits: SPI up to 10 MHz, I²C up to 3.4 MHz, bus capacitance up to 400 pF.",
+      "pin": "SCK"
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §1.1 Table 1, p. 8; §2 Table 5, p. 13; §3.2, p. 14",
+      "note": "Main supply: 1.71–3.6 V with no more than 50 mVpp ripple. Absolute maximum is 4.25 V. Power-up slope and sequencing are unrestricted. Cycling VDD resets the chip.",
+      "pin": "VDD"
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §1.1 Table 1, p. 8; §2 Table 5, p. 13; §3.2, p. 14; §6.4.1 Table 32, p. 35",
+      "note": "Interface supply: 1.2–3.6 V, absolute maximum 4.25 V. Interface pins must stay between −0.3 V and VDDIO + 0.3 V. Input low is at most 20 % of VDDIO and input high at least 80 % of VDDIO, so host logic levels must match VDDIO. Cycling VDDIO does not reset the chip.",
+      "pin": "VDDIO"
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §7.1 Table 35, p. 38",
+      "note": "Both GND pins (1 and 7) connect to ground.",
+      "pin": "GND"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "1.24 (February 2024)",
+      "title": "BME280 – Data sheet (Combined humidity and pressure sensor), BST-BME280-DS001-24",
+      "url": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bme280-ds002.pdf"
+    }
+  ],
+  "summary": "The BME280 needs a 100 nF capacitor on each supply, VDD and VDDIO. All interface pins are referenced to VDDIO, and none may be held high while VDDIO is off. For I²C, wire CSB straight to VDDIO, pull SDI (SDA) and SCK (SCL) up to VDDIO, and tie SDO to GND (address 0x76) or VDDIO (0x77). Never leave SDO floating. Mechanically, the sensor needs at least 0.1 mm of clearance above its lid, an air path to the vent hole, protection from liquids and strong light, and solder at least 50 µm high after reflow.",
+  "supportParts": [
+    {
+      "cite": "BME280 datasheet rev 1.24, §7.2–7.4 (Figs. 17–19 notes), pp. 39–41",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VDD"
+      ],
+      "placement": "at the VDD pin",
+      "required": true,
+      "role": "VDD (analog/core supply) decoupling, C1",
+      "value": "100 nF"
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §7.2–7.4 (Figs. 17–19 notes), pp. 39–41",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VDDIO"
+      ],
+      "placement": "at the VDDIO pin",
+      "required": true,
+      "role": "VDDIO (interface supply) decoupling, C2",
+      "value": "100 nF"
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §6.2, p. 33; §7.2 (Fig. 17 notes), p. 39",
+      "kind": "resistor",
+      "otherEnd": "VDDIO",
+      "pins": [
+        "SDI"
+      ],
+      "required": false,
+      "role": "I²C SDA pull-up R1 (I²C mode only; SDI is open-drain and must be pulled up externally)",
+      "value": "4.7 kΩ typical; size for interface timing and bus load"
+    },
+    {
+      "cite": "BME280 datasheet rev 1.24, §7.2 (Fig. 17 notes), p. 39",
+      "kind": "resistor",
+      "otherEnd": "VDDIO",
+      "pins": [
+        "SCK"
+      ],
+      "required": false,
+      "role": "I²C SCL pull-up R2 (I²C mode only)",
+      "value": "4.7 kΩ typical; size for interface timing and bus load"
+    }
+  ],
+  "symbols": [
+    "Sensor:BME280"
+  ]
+}

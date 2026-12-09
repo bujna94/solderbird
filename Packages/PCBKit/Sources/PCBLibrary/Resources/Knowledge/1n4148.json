@@ -1,0 +1,53 @@
+{
+  "symbols": [
+    "Diode:1N4148"
+  ],
+  "part": "1N4148 Switching Diode",
+  "sources": [
+    {
+      "title": "Vishay 1N4148 Small Signal Fast Switching Diodes",
+      "url": "https://www.vishay.com/docs/81857/1n4148.pdf",
+      "revision": "Rev. 1.6, 07-Nov-2024 (Document Number 81857)"
+    }
+  ],
+  "summary": "The 1N4148 is a fast small-signal silicon diode in a DO-35 glass package, for switching, clamping and signal steering. Keep it within 75 V continuous reverse voltage, 300 mA continuous forward current and 150 mA average rectified current. It is not a power rectifier: its 440–500 mW rating assumes 4 mm leads at a held lead temperature. The black band marks the cathode.",
+  "supportParts": [],
+  "layout": [
+    {
+      "rule": "Use the DO-35 outline for the footprint and orient the cathode pad to the black cathode band.",
+      "kind": "placement",
+      "pins": [
+        "K",
+        "A"
+      ],
+      "cite": "Vishay 1N4148 datasheet Rev. 1.6, Mechanical Data, p. 1; Package Dimensions, p. 3"
+    },
+    {
+      "rule": "The power rating and 350 K/W thermal resistance assume 4 mm leads from the body to a lead held at a fixed temperature. Longer leads or warm surroundings lower the allowed dissipation.",
+      "kind": "thermal",
+      "pins": [
+        "K",
+        "A"
+      ],
+      "cite": "Vishay 1N4148 datasheet Rev. 1.6, Absolute Maximum Ratings and Thermal Characteristics, p. 1"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "K",
+      "note": "Cathode, marked by the black band. Reverse voltage is limited to 75 V continuous and 100 V repetitive peak (VRRM). Reverse leakage is at most 25 nA at 20 V and 25 °C, rising to 50 µA at 20 V and 150 °C.",
+      "cite": "Vishay 1N4148 datasheet Rev. 1.6, Mechanical Data and Absolute Maximum Ratings, p. 1; Electrical Characteristics, p. 2"
+    },
+    {
+      "pin": "A",
+      "note": "Anode. Forward current limits are 300 mA continuous, 150 mA average (VR = 0), 500 mA repetitive peak and 2 A surge for 1 µs. Forward voltage is at most 1 V at 10 mA.",
+      "cite": "Vishay 1N4148 datasheet Rev. 1.6, Absolute Maximum Ratings, p. 1; Electrical Characteristics, p. 2"
+    }
+  ],
+  "mistakes": [
+    "Using it as a power or mains rectifier: average forward current is only 150 mA and reverse voltage is 75 V continuous (Vishay 1N4148 datasheet Rev. 1.6, Absolute Maximum Ratings, p. 1).",
+    "Reading the 300 mA continuous rating as allowed rectified current. The average-current limit is 150 mA (Vishay 1N4148 datasheet Rev. 1.6, Absolute Maximum Ratings, p. 1).",
+    "Fitting it backwards: the black band is the cathode (Vishay 1N4148 datasheet Rev. 1.6, Mechanical Data, p. 1).",
+    "Expecting low leakage when hot: reverse current goes from 25 nA at 25 °C to 50 µA at 150 °C (both at 20 V), which matters in high-impedance sense or sample-hold circuits (Vishay 1N4148 datasheet Rev. 1.6, Electrical Characteristics, p. 2)."
+  ]
+}

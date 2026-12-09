@@ -1,0 +1,82 @@
+revision 0 unrouted 11
+problems 25
+  9 error C6 pad 1 (BUCK_VCC) touches Track (GND) on the top layer, shorting different nets. parts [C6#23] at (19725000,33785000)
+  10 error C6 pad 2 (GND) touches Track (BUCK_FB) on the top layer, shorting different nets. parts [C6#23] at (20870000,34627500)
+  11 error C6 pad 2 (GND) touches R1 pad 1 (+5V) on the top layer, shorting different nets. parts [C6#23 R1#25] at (21372500,33912500)
+  12 error C6 pad 2 (GND) touches Track (+5V) on the top layer, shorting different nets. parts [C6#23] at (21472500,33775000)
+  13 error SW1 pad 2 (GND) touches Track (ESP_EN) on the top layer, shorting different nets. (×2) parts [SW1#13] at (39300000,67300000)
+  15 error U3 pad 2 (+3V3) touches Track (Q1_BASE) on the top layer, shorting different nets. (×2) parts [U3#3] at (55210000,39270000)
+  17 error R3 pad 2 (ESP_EN) touches Track (+3V3) on the top layer, shorting different nets. parts [R3#33] at (55515000,46010000)
+  18 error R9 pad 1 (RLY1_CTRL) touches Track (Q1_BASE) on the top layer, shorting different nets. parts [R9#43] at (57785000,38647500)
+  19 error R9 pad 2 (Q1_BASE) touches Track (RLY1_CTRL) on the top layer, shorting different nets. (×3) parts [R9#43] at (59000000,39000000)
+  20 error U1 pad 12 (RLY1_CTRL) touches R9 pad 2 (Q1_BASE) on the top layer, shorting different nets. parts [R9#43 U1#0] at (59250000,38805000)
+  21 error U1 pad 11 (no net) touches R9 pad 2 (Q1_BASE) on the top layer, shorting different nets. parts [R9#43 U1#0] at (59250000,39310000)
+  0 warning SW1 extends past the board edge. parts [SW1#13] at -
+  1 warning SW1 and SW2 overlap. parts [SW1#13 SW2#14] at -
+  2 warning U2 and C6 overlap. parts [C6#23 U2#2] at -
+  3 warning C5 and C6 overlap. parts [C5#22 C6#23] at -
+  4 warning C6 and R1 overlap. parts [C6#23 R1#25] at -
+  5 warning U3 and C13 overlap. parts [C13#34 U3#3] at -
+  6 warning R3 and C13 overlap. parts [C13#34 R3#33] at -
+  7 warning U1 and R9 overlap. parts [R9#43 U1#0] at -
+  8 warning U3 and R10 overlap. parts [R10#44 U3#3] at -
+  24 warning C6 pad 1 (BUCK_VCC) is 0.005 mm from Track (GND) on the top layer; they need 0.15 mm. parts [C6#23] at (19725000,33727500)
+  25 warning U3 pad 1 (GND) is 0.072756 mm from Track (USB_D+) on the top layer; they need 0.15 mm. parts [U3#3] at (49135888,43635888)
+  26 warning SW1 pad 1 (ESP_EN) reaches past the board edge; keep copper 0.5 mm inside. parts [SW1#13] at (36490000,75000000)
+  27 warning SW1 pad 2 (GND) reaches past the board edge; keep copper 0.5 mm inside. parts [SW1#13] at (40290000,75000000)
+  28 todo 11 connections aren't routed yet. parts [] at -
+problemParts [C13#34 C5#22 C6#23 R1#25 R10#44 R3#33 R9#43 SW1#13 SW2#14 U1#0 U2#2 U3#3]
+drc 25
+  short C6 pad 1 (BUCK_VCC) touches Track (GND) on the top layer, shorting different nets. at (19725000,33785000) parts [C6#23] pins [C6#23.1] tracks [69] vias [] holes [] nets [BUCK_VCC#6 GND#0] layer 0 measured 0 required 150000 missing -
+  short C6 pad 2 (GND) touches Track (BUCK_FB) on the top layer, shorting different nets. at (20870000,34627500) parts [C6#23] pins [C6#23.2] tracks [299] vias [] holes [] nets [GND#0 BUCK_FB#7] layer 0 measured 0 required 150000 missing -
+  short C6 pad 2 (GND) touches R1 pad 1 (+5V) on the top layer, shorting different nets. at (21372500,33912500) parts [C6#23 R1#25] pins [C6#23.2 R1#25.1] tracks [] vias [] holes [] nets [GND#0 +5V#8] layer 0 measured 0 required 150000 missing -
+  short C6 pad 2 (GND) touches Track (+5V) on the top layer, shorting different nets. at (21472500,33775000) parts [C6#23] pins [C6#23.2] tracks [257] vias [] holes [] nets [GND#0 +5V#8] layer 0 measured 0 required 150000 missing -
+  short SW1 pad 2 (GND) touches Track (ESP_EN) on the top layer, shorting different nets. at (39300000,67300000) parts [SW1#13] pins [SW1#13.2] tracks [363] vias [] holes [] nets [GND#0 ESP_EN#10] layer 0 measured 0 required 150000 missing -
+  short SW1 pad 2 (GND) touches Track (ESP_EN) on the top layer, shorting different nets. at (39560000,67040000) parts [SW1#13] pins [SW1#13.2] tracks [362] vias [] holes [] nets [GND#0 ESP_EN#10] layer 0 measured 0 required 150000 missing -
+  short U3 pad 2 (+3V3) touches Track (Q1_BASE) on the top layer, shorting different nets. at (55210000,39270000) parts [U3#3] pins [U3#3.2] tracks [332] vias [] holes [] nets [+3V3#9 Q1_BASE#23] layer 0 measured 0 required 150000 missing -
+  short U3 pad 2 (+3V3) touches Track (Q1_BASE) on the top layer, shorting different nets. at (55210000,41765000) parts [U3#3] pins [U3#3.2] tracks [333] vias [] holes [] nets [+3V3#9 Q1_BASE#23] layer 0 measured 0 required 150000 missing -
+  short R3 pad 2 (ESP_EN) touches Track (+3V3) on the top layer, shorting different nets. at (55515000,46010000) parts [R3#33] pins [R3#33.2] tracks [228] vias [] holes [] nets [ESP_EN#10 +3V3#9] layer 0 measured 0 required 150000 missing -
+  short R9 pad 1 (RLY1_CTRL) touches Track (Q1_BASE) on the top layer, shorting different nets. at (57785000,38647500) parts [R9#43] pins [R9#43.1] tracks [329] vias [] holes [] nets [RLY1_CTRL#22 Q1_BASE#23] layer 0 measured 0 required 150000 missing -
+  short R9 pad 2 (Q1_BASE) touches Track (RLY1_CTRL) on the top layer, shorting different nets. at (59000000,39000000) parts [R9#43] pins [R9#43.2] tracks [285] vias [] holes [] nets [Q1_BASE#23 RLY1_CTRL#22] layer 0 measured 0 required 150000 missing -
+  short U1 pad 12 (RLY1_CTRL) touches R9 pad 2 (Q1_BASE) on the top layer, shorting different nets. at (59250000,38805000) parts [U1#0 R9#43] pins [U1#0.12 R9#43.2] tracks [] vias [] holes [] nets [RLY1_CTRL#22 Q1_BASE#23] layer 0 measured 0 required 150000 missing -
+  short U1 pad 11 (no net) touches R9 pad 2 (Q1_BASE) on the top layer, shorting different nets. at (59250000,39310000) parts [U1#0 R9#43] pins [U1#0.11 R9#43.2] tracks [] vias [] holes [] nets [Q1_BASE#23] layer 0 measured 0 required 150000 missing -
+  short R9 pad 2 (Q1_BASE) touches Track (RLY1_CTRL) on the top layer, shorting different nets. at (59395000,39000000) parts [R9#43] pins [R9#43.2] tracks [284] vias [] holes [] nets [Q1_BASE#23 RLY1_CTRL#22] layer 0 measured 0 required 150000 missing -
+  short R9 pad 2 (Q1_BASE) touches Track (RLY1_CTRL) on the top layer, shorting different nets. at (59442500,39000000) parts [R9#43] pins [R9#43.2] tracks [283] vias [] holes [] nets [Q1_BASE#23 RLY1_CTRL#22] layer 0 measured 0 required 150000 missing -
+  clearance C6 pad 1 (BUCK_VCC) is 0.005 mm from Track (GND) on the top layer; they need 0.15 mm. at (19725000,33727500) parts [C6#23] pins [C6#23.1] tracks [68] vias [] holes [] nets [BUCK_VCC#6 GND#0] layer 0 measured 5000 required 150000 missing -
+  clearance U3 pad 1 (GND) is 0.072756 mm from Track (USB_D+) on the top layer; they need 0.15 mm. at (49135888,43635888) parts [U3#3] pins [U3#3.1] tracks [404] vias [] holes [] nets [GND#0 USB_D+#15] layer 0 measured 72756 required 150000 missing -
+  unrouted GND has 4 unrouted connections. at (23025000,31135000) parts [C2#19 C6#23 C15#49 U3#3 SW2#14 SW1#13] pins [C2#19.2 C6#23.2 C15#49.2 U3#3.1 SW2#14.2 SW1#13.2] tracks [] vias [] holes [] nets [GND#0] layer - measured - required - missing 4
+  unrouted +5V has 1 unrouted connection. at (48220000,38370000) parts [U3#3 C9#29] pins [U3#3.3 C9#29.1] tracks [] vias [] holes [] nets [+5V#8] layer - measured - required - missing 1
+  unrouted +3V3 has 1 unrouted connection. at (54065000,45840000) parts [R3#33 U3#3] pins [R3#33.1 U3#3.2] tracks [] vias [] holes [] nets [+3V3#9] layer - measured - required - missing 1
+  unrouted Q1_BASE has 1 unrouted connection. at (56225000,42590000) parts [R10#44 R9#43] pins [R10#44.1 R9#43.2] tracks [] vias [] holes [] nets [Q1_BASE#23] layer - measured - required - missing 1
+  unrouted ESP_EN has 3 unrouted connections. at (56225000,44670000) parts [C13#34 R3#33 SW1#13] pins [C13#34.1 R3#33.2 SW1#13.1] tracks [] vias [] holes [] nets [ESP_EN#10] layer - measured - required - missing 3
+  unrouted RLY1_CTRL has 1 unrouted connection. at (60000000,38490000) parts [U1#0 R9#43] pins [U1#0.12 R9#43.1] tracks [] vias [] holes [] nets [RLY1_CTRL#22] layer - measured - required - missing 1
+  copperToEdge SW1 pad 1 (ESP_EN) reaches past the board edge; keep copper 0.5 mm inside. at (36490000,75000000) parts [SW1#13] pins [SW1#13.1] tracks [] vias [] holes [] nets [ESP_EN#10] layer 0 measured 0 required 500000 missing -
+  copperToEdge SW1 pad 2 (GND) reaches past the board edge; keep copper 0.5 mm inside. at (40290000,75000000) parts [SW1#13] pins [SW1#13.2] tracks [] vias [] holes [] nets [GND#0] layer 0 measured 0 required 500000 missing -
+ratsnest 11
+  GND#0 C2#19.2 C6#23.2 (23025000,31135000) (21095000,34205000)
+  GND#0 C15#49.2 U3#3.1 (44375000,41500000) (48220000,42970000)
+  GND#0 SW2#14.2 SW1#13.2 (33900000,67300000) (39790000,67890000)
+  GND#0 SW2#14.2 SW1#13.2 (33900000,73600000) (39790000,74190000)
+  +5V#8 U3#3.3 C9#29.1 (48220000,38370000) (42400000,39200000)
+  +3V3#9 R3#33.1 U3#3.2 (54065000,45840000) (54520000,40670000)
+  ESP_EN#10 C13#34.1 R3#33.2 (56225000,44670000) (55715000,45840000)
+  ESP_EN#10 R3#33.2 SW1#13.1 (55715000,45840000) (35990000,67890000)
+  ESP_EN#10 SW1#13.1 SW1#13.1 (35990000,67890000) (35990000,74190000)
+  RLY1_CTRL#22 U1#0.12 R9#43.1 (60000000,38490000) (57545000,39080000)
+  Q1_BASE#23 R10#44.1 R9#43.2 (56225000,42590000) (59195000,39080000)
+deadCopper tracks [3 4 5 67 68 69 122 123 126 141 142 235 236 237 238 284 285 286 287 288 327 328 329 358 359 360 361 362 363]
+deadCopper vias [46]
+deadCopper nets [+5V#8 BUCK_VCC#6 ESP_EN#10 GND#0 Q1_BASE#23 RLY1_CTRL#22]
+placement 9
+  SW1 extends past the board edge. [SW1#13]
+  SW1 and SW2 overlap. [SW1#13 SW2#14]
+  U2 and C6 overlap. [U2#2 C6#23]
+  C5 and C6 overlap. [C5#22 C6#23]
+  C6 and R1 overlap. [C6#23 R1#25]
+  U3 and C13 overlap. [U3#3 C13#34]
+  R3 and C13 overlap. [R3#33 C13#34]
+  U1 and R9 overlap. [U1#0 R9#43]
+  U3 and R10 overlap. [U3#3 R10#44]
+broken nets [+3V3#9 +5V#8 BUCK_VCC#6 ESP_EN#10 GND#0 Q1_BASE#23 RLY1_CTRL#22] connections 11 parts [J1#1 J2#5 U1#0 U2#2 U3#3 U4#4]
+fills 1
+  zone 0 polygons 1 points 7480 digest fddc4ebfa7f03795

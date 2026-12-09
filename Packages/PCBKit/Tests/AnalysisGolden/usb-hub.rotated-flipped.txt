@@ -1,0 +1,218 @@
+revision 0 unrouted 40
+problems 62
+  9 error J5 pad SH (GND) touches Track (+5V) on the top layer, shorting different nets. (×5) parts [J5#5] at (10221250,40572500)
+  10 error J5 pad SH (GND) touches C26 pad 1 (+5V) on the top layer, shorting different nets. parts [C26#64 J5#5] at (10346250,41072500)
+  11 error J5 pad SH (GND) touches U6 pad 1 (+5V) on the top layer, shorting different nets. parts [J5#5 U6#10] at (10477500,40570000)
+  16 error J5 pad SH (GND) touches U6 pad 5 (+3V3) on the top layer, shorting different nets. parts [J5#5 U6#10] at (11102500,40570000)
+  17 error J5 pad SH (GND) touches Track (+3V3) on the top layer, shorting different nets. (×3) parts [J5#5] at (11358750,40572500)
+  20 error J5 pad 4 (GND) touches Track (+5V) on the top layer, shorting different nets. parts [J5#5] at (13540000,37700000)
+  21 error U4 pad 1 (VBUS_P1) touches Track (OCS_N1) on the top layer, shorting different nets. (×3) parts [U4#8] at (24881250,19425000)
+  22 error U4 pad 5 (+5V) touches Track (VBUS_P1) on the top layer, shorting different nets. parts [U4#8] at (24881250,21325000)
+  25 error U4 pad 2 (GND) touches Track (OCS_N1) on the top layer, shorting different nets. parts [U4#8] at (25781250,18656250)
+  26 error U4 pad 2 (GND) touches Via (OCS_N1) on the top layer, shorting different nets. parts [U4#8] at (25825000,18612500)
+  27 error U4 pad 3 (OCS_N1) touches Track (+3V3) on the top layer, shorting different nets. (×2) parts [U4#8] at (26852500,18638750)
+  29 error U4 pad 3 (OCS_N1) touches Via (+3V3) on the top layer, shorting different nets. parts [U4#8] at (26900000,18662500)
+  30 error U4 pad 4 (PRTPWR1) touches Track (+5V) on the top layer, shorting different nets. (×2) parts [U4#8] at (27100000,21362500)
+  31 error U4 pad 3 (OCS_N1) touches Track (PRTPWR1) on the top layer, shorting different nets. (×2) parts [U4#8] at (27118750,19362500)
+  34 error J1 pad SH (GND) touches Track (CC2) on the top layer, shorting different nets. parts [J1#1] at (38387500,36450000)
+  35 error J1 pad SH (GND) touches Track (VBUS) on inner layer 2, shorting different nets. (×3) parts [J1#1] at (38525000,36125000)
+  36 error J1 pad SH (GND) touches Track (USB_UP_D-) on the top layer, shorting different nets. parts [J1#1] at (39537500,36450000)
+  37 error R18 pad 1 (CC1) touches Via (GND) on the top layer, shorting different nets. parts [R18#57] at (41200000,34422500)
+  38 error R18 pad 1 (CC1) touches Track (GND) on the top layer, shorting different nets. parts [R18#57] at (41245000,34445000)
+  39 error R18 pad 2 (GND) touches Track (CC1) on the top layer, shorting different nets. (×2) parts [R18#57] at (41250000,35600000)
+  41 error J1 pad SH (GND) touches Track (VBUS) on the top layer, shorting different nets. (×4) parts [J1#1] at (42477500,36450000)
+  47 error J1 pad SH (GND) touches Via (VBUS) on every layer, shorting different nets. parts [J1#1] at (43000000,36225000)
+  48 error C8 pad 1 (+3V3) touches Via (GND) on the top layer, shorting different nets. parts [C8#22] at (44800000,22065000)
+  49 error C8 pad 2 (GND) touches Track (+3V3) on the top layer, shorting different nets. (×2) parts [C8#22] at (44800000,23300000)
+  51 error C8 pad 1 (+3V3) touches Track (GND) on the top layer, shorting different nets. (×2) parts [C8#22] at (44930000,22130000)
+  53 error R5 pad 1 (VBUS_DET) touches Track (GND) on the top layer, shorting different nets. (×2) parts [R5#29] at (48285000,28952500)
+  55 error R12 pad 1 (PRTPWR3) touches Track (GND) on the top layer, shorting different nets. (×2) parts [R12#36] at (49315000,16858750)
+  57 error C24 pad 2 (GND) touches Track (+5V) on the bottom layer, shorting different nets. parts [C24#49] at (51772500,23322500)
+  58 error C24 pad 1 (VBUS_P4) touches Track (+5V) on the bottom layer, shorting different nets. parts [C24#49] at (52732500,23322500)
+  0 warning J1 extends past the board edge. parts [J1#1] at -
+  1 warning J5 covers a mounting hole's keepout. parts [J5#5] at -
+  2 warning U6 covers pins of J5 that come through to its side. parts [J5#5 U6#10] at -
+  3 warning U4 and C21 overlap. parts [C21#46 U4#8] at -
+  4 warning J1 and R18 overlap. parts [J1#1 R18#57] at -
+  5 warning J1 and R19 overlap. parts [J1#1 R19#58] at -
+  6 warning C26 covers pins of J5 that come through to its side. parts [C26#64 J5#5] at -
+  7 warning U6 and C26 overlap. parts [C26#64 U6#10] at -
+  8 warning C27 covers pins of J5 that come through to its side. parts [C27#65 J5#5] at -
+  59 warning C26 pad 1 (+5V) is 0.0125 mm from Via (GND) on the top layer; they need 0.15 mm. parts [C26#64] at (10093750,41600000)
+  60 warning C26 pad 1 (+5V) is 0.05 mm from Track (GND) on the top layer; they need 0.15 mm. (×2) parts [C26#64] at (10112500,41612500)
+  62 warning J5 pad SH (GND) is 0.010998 mm from Track (+3V3) on the top layer; they need 0.15 mm. (×2) parts [J5#5] at (12140153,41311637)
+  64 warning J5 pad SH (GND) is 0.025894 mm from Track (+3V3) on the top layer; they need 0.15 mm. parts [J5#5] at (12167539,41277106)
+  65 warning R14 pad 2 (OCS_N1) is 0.111236 mm from Track (+3V3) on the top layer; they need 0.15 mm. parts [R14#50] at (23302659,18155952)
+  66 warning U4 pad 5 (+5V) is 0.1 mm from Track (VBUS_P1) on the top layer; they need 0.15 mm. parts [U4#8] at (24700000,21400000)
+  67 warning U4 pad 5 (+5V) is 0.025 mm from Track (VBUS_P1) on the top layer; they need 0.15 mm. parts [U4#8] at (24737500,21325000)
+  68 warning U4 pad 4 (PRTPWR1) is 0.043882 mm from Track (+5V) on the top layer; they need 0.15 mm. parts [U4#8] at (26630531,22054052)
+  69 warning J1 pad SH (GND) is 0.015 mm from Track (USB_UP_D+) on the top layer; they need 0.15 mm. parts [J1#1] at (39250000,36957500)
+  70 warning R18 pad 1 (CC1) is 0.022001 mm from Track (GND) on the top layer; they need 0.15 mm. parts [R18#57] at (41551585,34802887)
+  71 warning C8 pad 2 (GND) is 0.072277 mm from Track (+3V3) on the top layer; they need 0.15 mm. parts [C8#22] at (44630331,22979503)
+  72 warning C8 pad 2 (GND) is 0.02371 mm from Track (+3V3) on the top layer; they need 0.15 mm. parts [C8#22] at (44632607,23020259)
+  73 warning C8 pad 2 (GND) is 0.069619 mm from Track (+3V3) on the top layer; they need 0.15 mm. parts [C8#22] at (44643891,22966391)
+  74 warning R12 pad 2 (GND) is 0.065 mm from Track (PRTPWR3) on the top layer; they need 0.15 mm. parts [R12#36] at (49147500,17937500)
+  75 warning R12 pad 2 (GND) is 0.012528 mm from Via (PRTPWR3) on the top layer; they need 0.15 mm. parts [R12#36] at (49247134,18331394)
+  76 warning R12 pad 1 (PRTPWR3) is 0.008867 mm from Track (GND) on the top layer; they need 0.15 mm. parts [R12#36] at (49800054,17266268)
+  77 warning R12 pad 1 (PRTPWR3) is 0.111236 mm from Track (GND) on the top layer; they need 0.15 mm. parts [R12#36] at (49809841,17331548)
+  78 warning J1 pad SH (GND) reaches past the board edge; keep copper 0.5 mm inside. (×2) parts [J1#1] at (38525000,45090000)
+  80 warning The holes of J5 pad SH and Via overlap. parts [J5#5] at (10615000,41085000)
+  81 warning The holes of J1 pad SH and Via overlap. parts [J1#1] at (43000000,36225000)
+  82 warning Track (VBUS) is 0.241165 mm from an unplated hole of J1; it needs 0.5 mm. parts [J1#1] at (42462794,37331985)
+  83 warning Track (GND) is 0.414002 mm from an unplated hole of J1; it needs 0.5 mm. parts [J1#1] at (43049596,37289696)
+  84 warning J1 is at the top edge but its openings face into the board, so wires would have to cross it. Turn it so they face the top edge. (connector access) parts [J1#1] at (40000000,40770000)
+  85 todo 40 connections aren't routed yet. parts [] at -
+problemParts [C21#46 C24#49 C26#64 C27#65 C8#22 J1#1 J5#5 R12#36 R18#57 R19#58 R5#29 U4#8 U6#10]
+drc 94
+  short J5 pad SH (GND) touches Track (+5V) on the top layer, shorting different nets. at (10221250,40572500) parts [J5#5] pins [J5#5.SH] tracks [117] vias [] holes [] nets [GND#0 +5V#2] layer 0 measured 0 required 150000 missing -
+  short J5 pad SH (GND) touches C26 pad 1 (+5V) on the top layer, shorting different nets. at (10346250,41072500) parts [J5#5 C26#64] pins [J5#5.SH C26#64.1] tracks [] vias [] holes [] nets [GND#0 +5V#2] layer 0 measured 0 required 150000 missing -
+  short J5 pad SH (GND) touches U6 pad 1 (+5V) on the top layer, shorting different nets. at (10477500,40570000) parts [J5#5 U6#10] pins [J5#5.SH U6#10.1] tracks [] vias [] holes [] nets [GND#0 +5V#2] layer 0 measured 0 required 150000 missing -
+  short J5 pad SH (GND) touches Track (+5V) on the top layer, shorting different nets. at (10477500,40572500) parts [J5#5] pins [J5#5.SH] tracks [146] vias [] holes [] nets [GND#0 +5V#2] layer 0 measured 0 required 150000 missing -
+  short J5 pad SH (GND) touches Track (+5V) on the top layer, shorting different nets. at (10655000,40395000) parts [J5#5] pins [J5#5.SH] tracks [145] vias [] holes [] nets [GND#0 +5V#2] layer 0 measured 0 required 150000 missing -
+  short J5 pad SH (GND) touches Track (+5V) on the top layer, shorting different nets. at (10765000,39885000) parts [J5#5] pins [J5#5.SH] tracks [143] vias [] holes [] nets [GND#0 +5V#2] layer 0 measured 0 required 150000 missing -
+  short J5 pad SH (GND) touches Track (+5V) on the top layer, shorting different nets. at (10765000,40285000) parts [J5#5] pins [J5#5.SH] tracks [144] vias [] holes [] nets [GND#0 +5V#2] layer 0 measured 0 required 150000 missing -
+  short J5 pad SH (GND) touches U6 pad 5 (+3V3) on the top layer, shorting different nets. at (11102500,40570000) parts [J5#5 U6#10] pins [J5#5.SH U6#10.5] tracks [] vias [] holes [] nets [GND#0 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short J5 pad SH (GND) touches Track (+3V3) on the top layer, shorting different nets. at (11358750,40572500) parts [J5#5] pins [J5#5.SH] tracks [175] vias [] holes [] nets [GND#0 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short J5 pad SH (GND) touches Track (+3V3) on the top layer, shorting different nets. at (11415000,40628750) parts [J5#5] pins [J5#5.SH] tracks [176] vias [] holes [] nets [GND#0 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short J5 pad SH (GND) touches Track (+3V3) on the top layer, shorting different nets. at (11415000,40785000) parts [J5#5] pins [J5#5.SH] tracks [177] vias [] holes [] nets [GND#0 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short J5 pad 4 (GND) touches Track (+5V) on the top layer, shorting different nets. at (13540000,37700000) parts [J5#5] pins [J5#5.4] tracks [139] vias [] holes [] nets [GND#0 +5V#2] layer 0 measured 0 required 150000 missing -
+  short U4 pad 1 (VBUS_P1) touches Track (OCS_N1) on the top layer, shorting different nets. at (24881250,19425000) parts [U4#8] pins [U4#8.1] tracks [474] vias [] holes [] nets [VBUS_P1#23 OCS_N1#19] layer 0 measured 0 required 150000 missing -
+  short U4 pad 5 (+5V) touches Track (VBUS_P1) on the top layer, shorting different nets. at (24881250,21325000) parts [U4#8] pins [U4#8.5] tracks [37] vias [] holes [] nets [+5V#2 VBUS_P1#23] layer 0 measured 0 required 150000 missing -
+  short U4 pad 1 (VBUS_P1) touches Track (OCS_N1) on the top layer, shorting different nets. at (24887500,19425000) parts [U4#8] pins [U4#8.1] tracks [487] vias [] holes [] nets [VBUS_P1#23 OCS_N1#19] layer 0 measured 0 required 150000 missing -
+  short U4 pad 1 (VBUS_P1) touches Track (OCS_N1) on the top layer, shorting different nets. at (25200000,19100000) parts [U4#8] pins [U4#8.1] tracks [486] vias [] holes [] nets [VBUS_P1#23 OCS_N1#19] layer 0 measured 0 required 150000 missing -
+  short U4 pad 2 (GND) touches Track (OCS_N1) on the top layer, shorting different nets. at (25781250,18656250) parts [U4#8] pins [U4#8.2] tracks [486] vias [] holes [] nets [GND#0 OCS_N1#19] layer 0 measured 0 required 150000 missing -
+  short U4 pad 2 (GND) touches Via (OCS_N1) on the top layer, shorting different nets. at (25825000,18612500) parts [U4#8] pins [U4#8.2] tracks [] vias [54] holes [] nets [GND#0 OCS_N1#19] layer 0 measured 0 required 150000 missing -
+  short U4 pad 3 (OCS_N1) touches Track (+3V3) on the top layer, shorting different nets. at (26852500,18638750) parts [U4#8] pins [U4#8.3] tracks [285] vias [] holes [] nets [OCS_N1#19 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U4 pad 3 (OCS_N1) touches Track (+3V3) on the top layer, shorting different nets. at (26900000,18662500) parts [U4#8] pins [U4#8.3] tracks [284] vias [] holes [] nets [OCS_N1#19 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U4 pad 3 (OCS_N1) touches Via (+3V3) on the top layer, shorting different nets. at (26900000,18662500) parts [U4#8] pins [U4#8.3] tracks [] vias [28] holes [] nets [OCS_N1#19 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U4 pad 4 (PRTPWR1) touches Track (+5V) on the top layer, shorting different nets. at (27100000,21362500) parts [U4#8] pins [U4#8.4] tracks [121] vias [] holes [] nets [PRTPWR1#15 +5V#2] layer 0 measured 0 required 150000 missing -
+  short U4 pad 3 (OCS_N1) touches Track (PRTPWR1) on the top layer, shorting different nets. at (27118750,19362500) parts [U4#8] pins [U4#8.3] tracks [429] vias [] holes [] nets [OCS_N1#19 PRTPWR1#15] layer 0 measured 0 required 150000 missing -
+  short U4 pad 3 (OCS_N1) touches Track (PRTPWR1) on the top layer, shorting different nets. at (27118750,19362500) parts [U4#8] pins [U4#8.3] tracks [430] vias [] holes [] nets [OCS_N1#19 PRTPWR1#15] layer 0 measured 0 required 150000 missing -
+  short U4 pad 4 (PRTPWR1) touches Track (+5V) on the top layer, shorting different nets. at (27118750,21325000) parts [U4#8] pins [U4#8.4] tracks [120] vias [] holes [] nets [PRTPWR1#15 +5V#2] layer 0 measured 0 required 150000 missing -
+  short J1 pad SH (GND) touches Track (CC2) on the top layer, shorting different nets. at (38387500,36450000) parts [J1#1] pins [J1#1.SH] tracks [298] vias [] holes [] nets [GND#0 CC2#30] layer 0 measured 0 required 150000 missing -
+  short J1 pad SH (GND) touches Track (VBUS) on inner layer 2, shorting different nets. at (38525000,36125000) parts [J1#1] pins [J1#1.SH] tracks [677] vias [] holes [] nets [GND#0 VBUS#1] layer 2 measured 0 required 150000 missing -
+  short J1 pad SH (GND) touches Track (USB_UP_D-) on the top layer, shorting different nets. at (39537500,36450000) parts [J1#1] pins [J1#1.SH] tracks [518] vias [] holes [] nets [GND#0 USB_UP_D-#28] layer 0 measured 0 required 150000 missing -
+  short R18 pad 1 (CC1) touches Via (GND) on the top layer, shorting different nets. at (41200000,34422500) parts [R18#57] pins [R18#57.1] tracks [] vias [96] holes [] nets [CC1#29 GND#0] layer 0 measured 0 required 150000 missing -
+  short R18 pad 1 (CC1) touches Track (GND) on the top layer, shorting different nets. at (41245000,34445000) parts [R18#57] pins [R18#57.1] tracks [755] vias [] holes [] nets [CC1#29 GND#0] layer 0 measured 0 required 150000 missing -
+  short R18 pad 2 (GND) touches Track (CC1) on the top layer, shorting different nets. at (41250000,35600000) parts [R18#57] pins [R18#57.2] tracks [297] vias [] holes [] nets [GND#0 CC1#29] layer 0 measured 0 required 150000 missing -
+  short R18 pad 2 (GND) touches Track (CC1) on the top layer, shorting different nets. at (41250000,35735000) parts [R18#57] pins [R18#57.2] tracks [296] vias [] holes [] nets [GND#0 CC1#29] layer 0 measured 0 required 150000 missing -
+  short J1 pad SH (GND) touches Track (VBUS) on the top layer, shorting different nets. at (42477500,36450000) parts [J1#1] pins [J1#1.SH] tracks [673] vias [] holes [] nets [GND#0 VBUS#1] layer 0 measured 0 required 150000 missing -
+  short J1 pad SH (GND) touches Track (VBUS) on the top layer, shorting different nets. at (42503750,36398750) parts [J1#1] pins [J1#1.SH] tracks [674] vias [] holes [] nets [GND#0 VBUS#1] layer 0 measured 0 required 150000 missing -
+  short J1 pad SH (GND) touches Track (VBUS) on inner layer 2, shorting different nets. at (42555000,36125000) parts [J1#1] pins [J1#1.SH] tracks [677] vias [] holes [] nets [GND#0 VBUS#1] layer 2 measured 0 required 150000 missing -
+  short J1 pad SH (GND) touches Track (VBUS) on the top layer, shorting different nets. at (42800000,36225000) parts [J1#1] pins [J1#1.SH] tracks [675] vias [] holes [] nets [GND#0 VBUS#1] layer 0 measured 0 required 150000 missing -
+  short J1 pad SH (GND) touches Track (VBUS) on inner layer 2, shorting different nets. at (43000000,36225000) parts [J1#1] pins [J1#1.SH] tracks [676] vias [] holes [] nets [GND#0 VBUS#1] layer 2 measured 0 required 150000 missing -
+  short J1 pad SH (GND) touches Track (VBUS) on the top layer, shorting different nets. at (43000000,36225000) parts [J1#1] pins [J1#1.SH] tracks [690] vias [] holes [] nets [GND#0 VBUS#1] layer 0 measured 0 required 150000 missing -
+  short J1 pad SH (GND) touches Via (VBUS) on every layer, shorting different nets. at (43000000,36225000) parts [J1#1] pins [J1#1.SH] tracks [] vias [71] holes [] nets [GND#0 VBUS#1] layer - measured 0 required 150000 missing -
+  short C8 pad 1 (+3V3) touches Via (GND) on the top layer, shorting different nets. at (44800000,22065000) parts [C8#22] pins [C8#22.1] tracks [] vias [112] holes [] nets [+3V3#3 GND#0] layer 0 measured 0 required 150000 missing -
+  short C8 pad 2 (GND) touches Track (+3V3) on the top layer, shorting different nets. at (44800000,23300000) parts [C8#22] pins [C8#22.2] tracks [263] vias [] holes [] nets [GND#0 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short C8 pad 2 (GND) touches Track (+3V3) on the top layer, shorting different nets. at (44870000,23370000) parts [C8#22] pins [C8#22.2] tracks [262] vias [] holes [] nets [GND#0 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short C8 pad 1 (+3V3) touches Track (GND) on the top layer, shorting different nets. at (44930000,22130000) parts [C8#22] pins [C8#22.1] tracks [850] vias [] holes [] nets [+3V3#3 GND#0] layer 0 measured 0 required 150000 missing -
+  short C8 pad 1 (+3V3) touches Track (GND) on the top layer, shorting different nets. at (45262500,22513750) parts [C8#22] pins [C8#22.1] tracks [851] vias [] holes [] nets [+3V3#3 GND#0] layer 0 measured 0 required 150000 missing -
+  short R5 pad 1 (VBUS_DET) touches Track (GND) on the top layer, shorting different nets. at (48285000,28952500) parts [R5#29] pins [R5#29.1] tracks [766] vias [] holes [] nets [VBUS_DET#4 GND#0] layer 0 measured 0 required 150000 missing -
+  short R5 pad 1 (VBUS_DET) touches Track (GND) on the top layer, shorting different nets. at (48285000,29125000) parts [R5#29] pins [R5#29.1] tracks [767] vias [] holes [] nets [VBUS_DET#4 GND#0] layer 0 measured 0 required 150000 missing -
+  short R12 pad 1 (PRTPWR3) touches Track (GND) on the top layer, shorting different nets. at (49315000,16858750) parts [R12#36] pins [R12#36.1] tracks [846] vias [] holes [] nets [PRTPWR3#17 GND#0] layer 0 measured 0 required 150000 missing -
+  short R12 pad 1 (PRTPWR3) touches Track (GND) on the top layer, shorting different nets. at (49517500,16917500) parts [R12#36] pins [R12#36.1] tracks [845] vias [] holes [] nets [PRTPWR3#17 GND#0] layer 0 measured 0 required 150000 missing -
+  short C24 pad 2 (GND) touches Track (+5V) on the bottom layer, shorting different nets. at (51772500,23322500) parts [C24#49] pins [C24#49.2] tracks [167] vias [] holes [] nets [GND#0 +5V#2] layer 3 measured 0 required 150000 missing -
+  short C24 pad 1 (VBUS_P4) touches Track (+5V) on the bottom layer, shorting different nets. at (52732500,23322500) parts [C24#49] pins [C24#49.1] tracks [167] vias [] holes [] nets [VBUS_P4#26 +5V#2] layer 3 measured 0 required 150000 missing -
+  clearance C26 pad 1 (+5V) is 0.0125 mm from Via (GND) on the top layer; they need 0.15 mm. at (10093750,41600000) parts [C26#64] pins [C26#64.1] tracks [] vias [85] holes [] nets [+5V#2 GND#0] layer 0 measured 12500 required 150000 missing -
+  clearance C26 pad 1 (+5V) is 0.05 mm from Track (GND) on the top layer; they need 0.15 mm. at (10112500,41612500) parts [C26#64] pins [C26#64.1] tracks [730] vias [] holes [] nets [+5V#2 GND#0] layer 0 measured 50000 required 150000 missing -
+  clearance C26 pad 1 (+5V) is 0.05 mm from Track (GND) on the top layer; they need 0.15 mm. at (10112500,42025000) parts [C26#64] pins [C26#64.1] tracks [731] vias [] holes [] nets [+5V#2 GND#0] layer 0 measured 50000 required 150000 missing -
+  clearance J5 pad SH (GND) is 0.010998 mm from Track (+3V3) on the top layer; they need 0.15 mm. at (12140153,41311637) parts [J5#5] pins [J5#5.SH] tracks [178] vias [] holes [] nets [GND#0 +3V3#3] layer 0 measured 10998 required 150000 missing -
+  clearance J5 pad SH (GND) is 0.010998 mm from Track (+3V3) on the top layer; they need 0.15 mm. at (12140153,41311637) parts [J5#5] pins [J5#5.SH] tracks [179] vias [] holes [] nets [GND#0 +3V3#3] layer 0 measured 10998 required 150000 missing -
+  clearance J5 pad SH (GND) is 0.025894 mm from Track (+3V3) on the top layer; they need 0.15 mm. at (12167539,41277106) parts [J5#5] pins [J5#5.SH] tracks [195] vias [] holes [] nets [GND#0 +3V3#3] layer 0 measured 25894 required 150000 missing -
+  clearance R14 pad 2 (OCS_N1) is 0.111236 mm from Track (+3V3) on the top layer; they need 0.15 mm. at (23302659,18155952) parts [R14#50] pins [R14#50.2] tracks [189] vias [] holes [] nets [OCS_N1#19 +3V3#3] layer 0 measured 111236 required 150000 missing -
+  clearance U4 pad 5 (+5V) is 0.1 mm from Track (VBUS_P1) on the top layer; they need 0.15 mm. at (24700000,21400000) parts [U4#8] pins [U4#8.5] tracks [35] vias [] holes [] nets [+5V#2 VBUS_P1#23] layer 0 measured 100000 required 150000 missing -
+  clearance U4 pad 5 (+5V) is 0.025 mm from Track (VBUS_P1) on the top layer; they need 0.15 mm. at (24737500,21325000) parts [U4#8] pins [U4#8.5] tracks [36] vias [] holes [] nets [+5V#2 VBUS_P1#23] layer 0 measured 25000 required 150000 missing -
+  clearance U4 pad 4 (PRTPWR1) is 0.043882 mm from Track (+5V) on the top layer; they need 0.15 mm. at (26630531,22054052) parts [U4#8] pins [U4#8.4] tracks [122] vias [] holes [] nets [PRTPWR1#15 +5V#2] layer 0 measured 43882 required 150000 missing -
+  clearance J1 pad SH (GND) is 0.015 mm from Track (USB_UP_D+) on the top layer; they need 0.15 mm. at (39250000,36957500) parts [J1#1] pins [J1#1.SH] tracks [504] vias [] holes [] nets [GND#0 USB_UP_D+#27] layer 0 measured 15000 required 150000 missing -
+  clearance R18 pad 1 (CC1) is 0.022001 mm from Track (GND) on the top layer; they need 0.15 mm. at (41551585,34802887) parts [R18#57] pins [R18#57.1] tracks [756] vias [] holes [] nets [CC1#29 GND#0] layer 0 measured 22001 required 150000 missing -
+  clearance C8 pad 2 (GND) is 0.072277 mm from Track (+3V3) on the top layer; they need 0.15 mm. at (44630331,22979503) parts [C8#22] pins [C8#22.2] tracks [181] vias [] holes [] nets [GND#0 +3V3#3] layer 0 measured 72277 required 150000 missing -
+  clearance C8 pad 2 (GND) is 0.02371 mm from Track (+3V3) on the top layer; they need 0.15 mm. at (44632607,23020259) parts [C8#22] pins [C8#22.2] tracks [264] vias [] holes [] nets [GND#0 +3V3#3] layer 0 measured 23710 required 150000 missing -
+  clearance C8 pad 2 (GND) is 0.069619 mm from Track (+3V3) on the top layer; they need 0.15 mm. at (44643891,22966391) parts [C8#22] pins [C8#22.2] tracks [180] vias [] holes [] nets [GND#0 +3V3#3] layer 0 measured 69619 required 150000 missing -
+  clearance R12 pad 2 (GND) is 0.065 mm from Track (PRTPWR3) on the top layer; they need 0.15 mm. at (49147500,17937500) parts [R12#36] pins [R12#36.2] tracks [362] vias [] holes [] nets [GND#0 PRTPWR3#17] layer 0 measured 65000 required 150000 missing -
+  clearance R12 pad 2 (GND) is 0.012528 mm from Via (PRTPWR3) on the top layer; they need 0.15 mm. at (49247134,18331394) parts [R12#36] pins [R12#36.2] tracks [] vias [42] holes [] nets [GND#0 PRTPWR3#17] layer 0 measured 12528 required 150000 missing -
+  clearance R12 pad 1 (PRTPWR3) is 0.008867 mm from Track (GND) on the top layer; they need 0.15 mm. at (49800054,17266268) parts [R12#36] pins [R12#36.1] tracks [844] vias [] holes [] nets [PRTPWR3#17 GND#0] layer 0 measured 8867 required 150000 missing -
+  clearance R12 pad 1 (PRTPWR3) is 0.111236 mm from Track (GND) on the top layer; they need 0.15 mm. at (49809841,17331548) parts [R12#36] pins [R12#36.1] tracks [843] vias [] holes [] nets [PRTPWR3#17 GND#0] layer 0 measured 111236 required 150000 missing -
+  unrouted +5V has 3 unrouted connections. at (9612500,40575000) parts [U6#10 C26#64 C14#39 C13#38 U4#8] pins [U6#10.1 C26#64.1 C14#39.1 C13#38.1 U4#8.5] tracks [] vias [] holes [] nets [+5V#2] layer - measured - required - missing 3
+  unrouted VBUS_P1 has 2 unrouted connections. at (23132500,22825000) parts [C21#46 U4#8 C17#42 U8#60] pins [C21#46.1 U4#8.1 C17#42.1 U8#60.5] tracks [] vias [] holes [] nets [VBUS_P1#23] layer - measured - required - missing 2
+  unrouted USB_UP_D- has 2 unrouted connections. at (34387500,31140000) parts [U7#56 J1#1] pins [U7#56.4 J1#1.A7 J1#1.B7] tracks [] vias [] holes [] nets [USB_UP_D-#28] layer - measured - required - missing 2
+  unrouted USB_UP_D+ has 2 unrouted connections. at (34387500,33040000) parts [U7#56 J1#1] pins [U7#56.6 J1#1.B6 J1#1.A6] tracks [] vias [] holes [] nets [USB_UP_D+#27] layer - measured - required - missing 2
+  unrouted PRTPWR1 has 1 unrouted connection. at (34990000,18312500) parts [R10#34 U4#8] pins [R10#34.1 U4#8.4] tracks [] vias [] holes [] nets [PRTPWR1#15] layer - measured - required - missing 1
+  unrouted USB_DN1_D+ has 3 unrouted connections. at (37062500,24000000) parts [U1#0 U8#60 J5#5] pins [U1#0.2 U8#60.1 U8#60.6 J5#5.3] tracks [] vias [] holes [] nets [USB_DN1_D+#32] layer - measured - required - missing 3
+  unrouted USB_DN1_D- has 3 unrouted connections. at (37062500,24500000) parts [U1#0 U8#60 J5#5] pins [U1#0.1 U8#60.3 U8#60.4 J5#5.2] tracks [] vias [] holes [] nets [USB_DN1_D-#31] layer - measured - required - missing 3
+  unrouted RBIAS has 1 unrouted connection. at (38500000,25437500) parts [U1#0 R2#16] pins [U1#0.35 R2#16.1] tracks [] vias [] holes [] nets [RBIAS#8] layer - measured - required - missing 1
+  unrouted OCS_N1 has 2 unrouted connections. at (39500000,19562500) parts [U1#0 U4#8 R14#50] pins [U1#0.13 U4#8.3 R14#50.2] tracks [] vias [] holes [] nets [OCS_N1#19] layer - measured - required - missing 2
+  unrouted XTALOUT has 1 unrouted connection. at (40600000,30287500) parts [Y1#12 R1#15] pins [Y1#12.3 R1#15.2] tracks [] vias [] holes [] nets [XTALOUT#7] layer - measured - required - missing 1
+  unrouted +3V3 has 1 unrouted connection. at (42937500,22500000) parts [U1#0 C8#22] pins [U1#0.23 C8#22.1] tracks [] vias [] holes [] nets [+3V3#3] layer - measured - required - missing 1
+  unrouted CC2 has 1 unrouted connection. at (43680000,39020000) parts [J1#1 R19#58] pins [J1#1.B5 R19#58.1] tracks [] vias [] holes [] nets [CC2#30] layer - measured - required - missing 1
+  unrouted CC1 has 1 unrouted connection. at (43680000,42020000) parts [J1#1 R18#57] pins [J1#1.A5 R18#57.1] tracks [] vias [] holes [] nets [CC1#29] layer - measured - required - missing 1
+  unrouted VBUS has 2 unrouted connections. at (43680000,43170000) parts [J1#1 F1#54] pins [J1#1.A4 J1#1.A9 F1#54.1] tracks [] vias [] holes [] nets [VBUS#1] layer - measured - required - missing 2
+  unrouted VBUS_DET has 1 unrouted connection. at (45947500,29500000) parts [R4#28 R5#29] pins [R4#28.2 R5#29.1] tracks [] vias [] holes [] nets [VBUS_DET#4] layer - measured - required - missing 1
+  unrouted RESET_N has 1 unrouted connection. at (47697500,24000000) parts [R3#26 C12#27] pins [R3#26.2 C12#27.1] tracks [] vias [] holes [] nets [RESET_N#5] layer - measured - required - missing 1
+  unrouted PRTPWR3 has 1 unrouted connection. at (49137500,19425000) parts [U3#7 R12#36] pins [U3#7.4 R12#36.1] tracks [] vias [] holes [] nets [PRTPWR3#17] layer - measured - required - missing 1
+  unrouted GND has 11 unrouted connections. at (50197500,23000000) parts [R13#37 C24#49 R8#32 R12#36 J1#1 R18#57 C9#23 C8#22 C11#25 R5#29 J5#5 C26#64 C21#46 U4#8 U9#61 C18#43] pins [R13#37.2 C24#49.2 R8#32.2 R12#36.2 J1#1.SH R18#57.2 C9#23.2 C8#22.2 C11#25.2 R5#29.2 J5#5.SH C26#64.2 C21#46.2 U4#8.2 J1#1.A12 J1#1.A1 U9#61.2 C18#43.2] tracks [] vias [] holes [] nets [GND#0] layer - measured - required - missing 11
+  unrouted VBUS_P4 has 1 unrouted connection. at (52862500,21325000) parts [U5#9 C24#49] pins [U5#9.1 C24#49.1] tracks [] vias [] holes [] nets [VBUS_P4#26] layer - measured - required - missing 1
+  copperToEdge J1 pad SH (GND) reaches past the board edge; keep copper 0.5 mm inside. at (38525000,45090000) parts [J1#1] pins [J1#1.SH] tracks [] vias [] holes [] nets [GND#0] layer - measured 0 required 500000 missing -
+  copperToEdge J1 pad SH (GND) reaches past the board edge; keep copper 0.5 mm inside. at (42555000,45090000) parts [J1#1] pins [J1#1.SH] tracks [] vias [] holes [] nets [GND#0] layer - measured 0 required 500000 missing -
+  holeToHole The holes of J5 pad SH and Via overlap. at (10615000,41085000) parts [J5#5] pins [J5#5.SH] tracks [] vias [85] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of J1 pad SH and Via overlap. at (43000000,36225000) parts [J1#1] pins [J1#1.SH] tracks [] vias [71] holes [] nets [] layer - measured 0 required 150000 missing -
+  keepout Track (VBUS) is 0.241165 mm from an unplated hole of J1; it needs 0.5 mm. at (42462794,37331985) parts [J1#1] pins [] tracks [673] vias [] holes [] nets [VBUS#1] layer 0 measured 241165 required 500000 missing -
+  keepout Track (GND) is 0.414002 mm from an unplated hole of J1; it needs 0.5 mm. at (43049596,37289696) parts [J1#1] pins [] tracks [803] vias [] holes [] nets [GND#0] layer 0 measured 414002 required 500000 missing -
+ratsnest 40
+  GND#0 R13#37.2 C24#49.2 (50197500,23000000) (51632500,23075000)
+  GND#0 R8#32.2 R12#36.2 (47697500,17750000) (49500000,18072500)
+  GND#0 J1#1.SH R18#57.2 (43105000,36450000) (41250000,35600000)
+  GND#0 C9#23.2 C8#22.2 (45480000,25437500) (44937500,23230000)
+  GND#0 C11#25.2 R5#29.2 (47137500,27500000) (47937500,30010000)
+  GND#0 J5#5.SH C26#64.2 (10830000,40570000) (9612500,43350000)
+  GND#0 C21#46.2 U4#8.2 (24092500,22825000) (26000000,19237500)
+  GND#0 J1#1.A12 J1#1.A1 (43680000,37570000) (43680000,43970000)
+  GND#0 J1#1.A1 J1#1.SH (43680000,43970000) (43105000,45090000)
+  GND#0 J1#1.SH J1#1.SH (43105000,45090000) (38925000,45090000)
+  GND#0 U9#61.2 C18#43.2 (10362500,5540000) (9000000,15340000)
+  VBUS#1 J1#1.A4 J1#1.A9 (43680000,43170000) (43680000,38370000)
+  VBUS#1 J1#1.A9 F1#54.1 (43680000,38370000) (47000000,33090000)
+  +5V#2 U6#10.1 C26#64.1 (9612500,40575000) (9612500,41800000)
+  +5V#2 C14#39.1 C13#38.1 (31362500,23325000) (27912500,23325000)
+  +5V#2 C13#38.1 U4#8.5 (27912500,23325000) (25050000,21512500)
+  +3V3#3 U1#0.23 C8#22.1 (42937500,22500000) (44937500,22270000)
+  VBUS_DET#4 R4#28.2 R5#29.1 (45947500,29500000) (47937500,28990000)
+  RESET_N#5 R3#26.2 C12#27.1 (47697500,24000000) (47917500,25500000)
+  XTALOUT#7 Y1#12.3 R1#15.2 (40600000,30287500) (35900000,30097500)
+  RBIAS#8 U1#0.35 R2#16.1 (38500000,25437500) (36510000,28187500)
+  PRTPWR1#15 R10#34.1 U4#8.4 (34990000,18312500) (26950000,21512500)
+  PRTPWR3#17 U3#7.4 R12#36.1 (49137500,19425000) (49500000,17052500)
+  OCS_N1#19 U1#0.13 U4#8.3 (39500000,19562500) (26950000,19237500)
+  OCS_N1#19 U4#8.3 R14#50.2 (26950000,19237500) (23612500,18435000)
+  VBUS_P1#23 C21#46.1 U4#8.1 (23132500,22825000) (25050000,19237500)
+  VBUS_P1#23 C17#42.1 U8#60.5 (20740000,30500000) (19402500,38000000)
+  VBUS_P4#26 U5#9.1 C24#49.1 (52862500,21325000) (52592500,23075000)
+  USB_UP_D+#27 U7#56.6 J1#1.B6 (34387500,33040000) (43680000,40020000)
+  USB_UP_D+#27 J1#1.B6 J1#1.A6 (43680000,40020000) (43680000,41020000)
+  USB_UP_D-#28 U7#56.4 J1#1.A7 (34387500,31140000) (43680000,40520000)
+  USB_UP_D-#28 J1#1.A7 J1#1.B7 (43680000,40520000) (43680000,41520000)
+  CC1#29 J1#1.A5 R18#57.1 (43680000,42020000) (41250000,34580000)
+  CC2#30 J1#1.B5 R19#58.1 (43680000,39020000) (37740000,35090000)
+  USB_DN1_D-#31 U1#0.1 U8#60.3 (37062500,24500000) (21677500,37050000)
+  USB_DN1_D-#31 U8#60.3 U8#60.4 (21677500,37050000) (19402500,37050000)
+  USB_DN1_D-#31 U8#60.4 J5#5.2 (19402500,37050000) (13540000,33000000)
+  USB_DN1_D+#32 U1#0.2 U8#60.1 (37062500,24000000) (21677500,38950000)
+  USB_DN1_D+#32 U8#60.1 U8#60.6 (21677500,38950000) (19402500,38950000)
+  USB_DN1_D+#32 U8#60.6 J5#5.3 (19402500,38950000) (13540000,35000000)
+deadCopper tracks [35 36 37 42 43 44 45 53 54 75 76 117 118 180 181 188 189 296 297 298 299 303 304 305 306 307 324 325 350 361 362 397 398 399 400 426 427 428 429 430 474 475 486 487 498 499 500 501 502 503 504 505 506 507 508 515 516 517 518 519 520 542 543 544 545 546 547 548 549 552 553 554 555 556 576 577 578 579 580 581 582 583 584 585 586 587 588 589 590 591 673 674 675 679 680 681 713 716 717 722 723 728 729 731 736 737 747 755 756 766 767 811 812 813 814 825 826 827 828 850 851]
+deadCopper vias [5 31 32 45 57 62 65]
+deadCopper nets [+3V3#3 +5V#2 CC1#29 CC2#30 GND#0 OCS_N1#19 PRTPWR1#15 PRTPWR3#17 RBIAS#8 RESET_N#5 USB_DN1_D+#32 USB_DN1_D-#31 USB_UP_D+#27 USB_UP_D-#28 VBUS#1 VBUS_DET#4 VBUS_P1#23 VBUS_P2#24 VBUS_P4#26 XTALOUT#7]
+placement 9
+  J1 extends past the board edge. [J1#1]
+  J5 covers a mounting hole's keepout. [J5#5]
+  U6 covers pins of J5 that come through to its side. [U6#10 J5#5]
+  U4 and C21 overlap. [U4#8 C21#46]
+  J1 and R18 overlap. [J1#1 R18#57]
+  J1 and R19 overlap. [J1#1 R19#58]
+  C26 covers pins of J5 that come through to its side. [C26#64 J5#5]
+  U6 and C26 overlap. [U6#10 C26#64]
+  C27 covers pins of J5 that come through to its side. [C27#65 J5#5]
+broken nets [+3V3#3 +5V#2 CC1#29 CC2#30 GND#0 OCS_N1#19 PRTPWR1#15 PRTPWR3#17 RBIAS#8 RESET_N#5 USB_DN1_D+#32 USB_DN1_D-#31 USB_UP_D+#27 USB_UP_D-#28 VBUS#1 VBUS_DET#4 VBUS_P1#23 VBUS_P2#24 VBUS_P4#26 XTALOUT#7] connections 40 parts [J1#1 J2#2 J3#3 J4#4 J5#5 U1#0]
+fills 2
+  zone 0 polygons 3 points 10234 digest 6a810b8470d56911
+  zone 1 polygons 4 points 10927 digest 680da51c87ea8f32

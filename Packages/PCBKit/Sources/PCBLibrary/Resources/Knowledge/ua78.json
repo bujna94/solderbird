@@ -1,0 +1,118 @@
+{
+  "layout": [
+    {
+      "cite": "µA78xx datasheet SLVS056P, §11.1, p. 15",
+      "kind": "placement",
+      "pins": [
+        "IN",
+        "GND"
+      ],
+      "rule": "Place the input decoupling capacitor as close to the regulator as possible."
+    },
+    {
+      "cite": "µA78xx datasheet SLVS056P, §11.1, p. 15",
+      "kind": "routing",
+      "pins": [
+        "IN",
+        "OUT"
+      ],
+      "rule": "Make the input and output traces wide enough that I×R drops along them don't matter."
+    },
+    {
+      "cite": "µA78xx datasheet SLVS056P, §6 pin drawings, p. 3; §7.4, p. 4",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "rule": "The tab is COMMON (ground). Size the copper or heatsink for the dissipation (VI − VO) × IO, using the package's thermal resistance (RθJA 19 °C/W for TO-220 KC/KCS/KCT, 25.3 °C/W for TO-263 KTT)."
+    }
+  ],
+  "mistakes": [
+    "Feeding the regulator less than the minimum input voltage: dropout is about 2 V at 1 A, and the recommended minimum input is 7 V for the uA7805 and 14.5 V for the uA7812 (SLVS056P, §7.3, p. 4; §7.5, p. 5).",
+    "Exceeding the 35 V absolute-maximum input (40 V for the uA7824) (SLVS056P, §7.1, p. 4).",
+    "Expecting 1.5 A without heatsinking: the device cuts its output current, and may cycle on and off, when the die overheats (SLVS056P, §8.3.1, p. 11).",
+    "Leaving out the clamp diode when the load also connects to a supply of opposite polarity, such as an op-amp on ±15 V. Reversed output polarity at start-up or under a short can damage the regulator (SLVS056P, §9.2.2.1, p. 12).",
+    "Allowing the input to collapse faster than an output above about 7 V. That can break down the pass transistor, so add the shunt diode from OUT to IN (SLVS056P, §9.2.2.2, p. 12)."
+  ],
+  "part": "µA78xx Fixed Positive Regulator (TI)",
+  "pinNotes": [
+    {
+      "cite": "µA78xx datasheet SLVS056P, §7.1 and §7.3, p. 4",
+      "note": "Absolute maximum is 35 V (40 V for the uA7824). Recommended input range: uA7805 7–25 V, uA7808 10.5–25 V, uA7810 12.5–28 V, uA7812 14.5–30 V, uA7815 17.5–30 V, uA7824 27–38 V.",
+      "pin": "IN"
+    },
+    {
+      "cite": "µA78xx datasheet SLVS056P, §7.3, p. 4; §7.5–7.10, pp. 5–10",
+      "note": "Rated for 1.5 A output current. Dropout is 2 V typical at 1 A. Short-circuit current is limited, to about 750 mA typical on the uA7805 and less on the higher-voltage parts.",
+      "pin": "OUT"
+    },
+    {
+      "cite": "µA78xx datasheet SLVS056P, §6, p. 3",
+      "note": "COMMON (ground) is the middle pin and is also the tab on the TO-220 and TO-263 packages.",
+      "pin": "GND"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "SLVS056P (May 1976, revised January 2015)",
+      "title": "µA78xx Fixed Positive Voltage Regulators (uA7805, uA7808, uA7810, uA7812, uA7815, uA7824)",
+      "url": "https://www.ti.com/lit/ds/symlink/ua78.pdf"
+    }
+  ],
+  "summary": "TI's 1.5 A fixed positive linear regulators (5, 8, 10, 12, 15 and 24 V). The input must sit at least about 2 V above the output, which means 7 V minimum for the uA7805. The input is limited to 35 V (40 V on the uA7824). The device doesn't need an output capacitor to be stable, but TI's typical circuit uses 0.33 µF at the input and 0.1 µF at the output. Plan copper or a heatsink for (VI − VO) × IO, because the tab is ground and thermal shutdown cuts the output when the die gets hot.",
+  "supportParts": [
+    {
+      "cite": "µA78xx datasheet SLVS056P, §9.2 Fig. 2 and §9.2.1, p. 12; §11.1, p. 15",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "IN"
+      ],
+      "placement": "As close to the regulator as possible",
+      "required": false,
+      "role": "Input capacitor, recommended for filtering noise on the input",
+      "value": "0.33 µF"
+    },
+    {
+      "cite": "µA78xx datasheet SLVS056P, §1, p. 1; §9.2 Fig. 2 and §9.2.1, p. 12",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "OUT"
+      ],
+      "required": false,
+      "role": "Output decoupling capacitor; not needed for stability",
+      "value": "0.1 µF"
+    },
+    {
+      "cite": "µA78xx datasheet SLVS056P, §9.2.2.1 and Fig. 3, p. 12",
+      "kind": "diode",
+      "otherEnd": "GND",
+      "pins": [
+        "OUT"
+      ],
+      "required": false,
+      "role": "Clamp diode (cathode to OUT, anode to ground) when the load also connects to a supply of opposite polarity",
+      "value": "1N4001 or equivalent"
+    },
+    {
+      "cite": "µA78xx datasheet SLVS056P, §9.2.2.2, p. 12; Fig. 4, p. 13",
+      "kind": "diode",
+      "otherEnd": "IN",
+      "pins": [
+        "OUT"
+      ],
+      "required": false,
+      "role": "Reverse-bias shunt diode (anode to OUT, cathode to IN) when the output is above about 7 V and the input can fall faster than the output",
+      "value": "Rectifier diode (type not given in the datasheet)"
+    }
+  ],
+  "symbols": [
+    "Regulator_Linear:uA7805",
+    "Regulator_Linear:uA7808",
+    "Regulator_Linear:uA7810",
+    "Regulator_Linear:uA7812",
+    "Regulator_Linear:uA7815",
+    "Regulator_Linear:uA7824"
+  ]
+}

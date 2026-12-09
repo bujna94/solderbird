@@ -1,0 +1,60 @@
+{
+  "symbols": [
+    "Transistor_BJT:2N3904"
+  ],
+  "part": "2N3904 NPN (TO-92)",
+  "sources": [
+    {
+      "title": "onsemi 2N3903, 2N3904 General Purpose Transistors NPN Silicon",
+      "url": "https://www.onsemi.com/pdf/datasheet/2n3903-d.pdf",
+      "revision": "Rev. 9, August 2021 (2N3903/D)"
+    }
+  ],
+  "summary": "The 2N3904 is a general-purpose small-signal NPN in TO-92. Its pinout is 1 = emitter, 2 = base, 3 = collector (case 29, style 1). Its limits are 40 V collector-emitter, 6 V reverse emitter-base and 200 mA continuous collector current, with 625 mW dissipation at 25 °C ambient that derates at 5 mW/°C. Gain is 100–300 at 10 mA but at least only 30 at 100 mA. Saturation is specified with base current at one tenth of collector current.",
+  "supportParts": [],
+  "layout": [
+    {
+      "rule": "Use the TO-92 (case 29) outline with pin 1 = emitter, pin 2 = base, pin 3 = collector.",
+      "kind": "placement",
+      "pins": [
+        "E",
+        "B",
+        "C"
+      ],
+      "cite": "2N3903/2N3904 datasheet (onsemi, Rev. 9), pinout and TO-92 Case 29 Style 1, p. 1; Package Dimensions Style 1, p. 8"
+    },
+    {
+      "rule": "Plan dissipation from 200 °C/W junction-to-ambient. That allows 625 mW at 25 °C, falling by 5 mW per °C above 25 °C.",
+      "kind": "thermal",
+      "pins": [
+        "C",
+        "E"
+      ],
+      "cite": "2N3903/2N3904 datasheet (onsemi, Rev. 9), Maximum Ratings and Thermal Characteristics, p. 1"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "E",
+      "note": "Pin 1 is the emitter. In a low-side switch it goes to the return or ground.",
+      "cite": "2N3903/2N3904 datasheet (onsemi, Rev. 9), pinout, p. 1"
+    },
+    {
+      "pin": "B",
+      "note": "Pin 2 is the base. Reverse emitter-base voltage must not exceed 6.0 V (VEBO). VBE(sat) is 0.65–0.85 V at IC = 10 mA, IB = 1 mA and up to 0.95 V at IC = 50 mA, IB = 5 mA.",
+      "cite": "2N3903/2N3904 datasheet (onsemi, Rev. 9), Maximum Ratings, p. 1; Electrical Characteristics, p. 2"
+    },
+    {
+      "pin": "C",
+      "note": "Pin 3 is the collector. Limits are 40 V collector-emitter (VCEO), 60 V collector-base (VCBO) and 200 mA continuous. VCE(sat) is at most 0.2 V at 10 mA (IB = 1 mA) and 0.3 V at 50 mA (IB = 5 mA).",
+      "cite": "2N3903/2N3904 datasheet (onsemi, Rev. 9), Maximum Ratings, p. 1; Electrical Characteristics, p. 2"
+    }
+  ],
+  "mistakes": [
+    "Switching more than 200 mA continuous, or loads above 40 V collector-emitter (2N3903/2N3904 datasheet (onsemi, Rev. 9), Maximum Ratings, p. 1).",
+    "Sizing base current from the 100–300 gain at 10 mA. At 100 mA the minimum is only 30, and saturation is specified with IB = IC/10 (2N3903/2N3904 datasheet (onsemi, Rev. 9), Electrical Characteristics, p. 2).",
+    "Swapping the pinout with a CBE- or EBC-reversed footprint. On this TO-92 part, 1 = emitter, 2 = base, 3 = collector (2N3903/2N3904 datasheet (onsemi, Rev. 9), p. 1).",
+    "Ignoring dissipation: 625 mW at 25 °C falls by 5 mW/°C, so a relay or LED driver near its current limit can overheat in a warm enclosure (2N3903/2N3904 datasheet (onsemi, Rev. 9), Maximum Ratings, p. 1).",
+    "Driving the base more than 6 V negative relative to the emitter (2N3903/2N3904 datasheet (onsemi, Rev. 9), Maximum Ratings, p. 1)."
+  ]
+}

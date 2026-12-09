@@ -1,0 +1,20 @@
+revision 0 unrouted 0
+problems 4
+  1 error P1 pad 1 (GND) touches P3 pad 1 (SIG) on the top layer, shorting different nets. parts [P1#0 P3#2] at (10400000,9700000)
+  2 error P3 pad 1 (SIG) touches Track (GND) on the top layer, shorting different nets. parts [P3#2] at (10400000,10160000)
+  0 warning P1 and P3 overlap. parts [P1#0 P3#2] at -
+  3 warning Track is 0.1 mm wide; the minimum is 0.15 mm. parts [] at (25000000,2000000)
+problemParts [P1#0 P3#2]
+drc 3
+  short P1 pad 1 (GND) touches P3 pad 1 (SIG) on the top layer, shorting different nets. at (10400000,9700000) parts [P1#0 P3#2] pins [P1#0.1 P3#2.1] tracks [] vias [] holes [] nets [GND#0 SIG#1] layer 0 measured 0 required 150000 missing -
+  short P3 pad 1 (SIG) touches Track (GND) on the top layer, shorting different nets. at (10400000,10160000) parts [P3#2] pins [P3#2.1] tracks [0] vias [] holes [] nets [SIG#1 GND#0] layer 0 measured 0 required 150000 missing -
+  trackWidth Track is 0.1 mm wide; the minimum is 0.15 mm. at (25000000,2000000) parts [] pins [] tracks [2] vias [] holes [] nets [] layer 0 measured 100000 required 150000 missing -
+ratsnest 0
+deadCopper tracks [2]
+deadCopper vias []
+deadCopper nets []
+placement 1
+  P1 and P3 overlap. [P1#0 P3#2]
+broken nets [] connections 0 parts []
+fills 1
+  zone 0 polygons 1 points 515 digest daa1168081c5d0f3

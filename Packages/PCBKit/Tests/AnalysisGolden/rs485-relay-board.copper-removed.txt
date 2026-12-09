@@ -1,0 +1,72 @@
+revision 0 unrouted 37
+problems 1
+  0 todo 37 connections aren't routed yet. parts [] at -
+problemParts []
+drc 22
+  unrouted +24V has 3 unrouted connections. at (12775000,41385000) parts [C4#21 C1#18 U2#2 D1#16 D2#17] pins [C4#21.1 C1#18.1 U2#2.3 D1#16.1 D2#17.1] tracks [] vias [] holes [] nets [+24V#3] layer - measured - required - missing 3
+  unrouted USB_CC1 has 1 unrouted connection. at (14500000,67090000) parts [J5#12 R5#36] pins [J5#12.A5 R5#36.1] tracks [] vias [] holes [] nets [USB_CC1#13] layer - measured - required - missing 1
+  unrouted VBUS has 2 unrouted connections. at (15650000,67090000) parts [J5#12 D3#39] pins [J5#12.A4 J5#12.A9 D3#39.2] tracks [] vias [] holes [] nets [VBUS#12] layer - measured - required - missing 2
+  unrouted BUCK_FB has 1 unrouted connection. at (18950000,35595000) parts [U2#2 R2#26] pins [U2#2.5 R2#26.1] tracks [] vias [] holes [] nets [BUCK_FB#7] layer - measured - required - missing 1
+  unrouted BUCK_VCC has 1 unrouted connection. at (18950000,36865000) parts [U2#2 C6#23] pins [U2#2.6 C6#23.1] tracks [] vias [] holes [] nets [BUCK_VCC#6] layer - measured - required - missing 1
+  unrouted RLY2_COIL has 1 unrouted connection. at (39950000,22075000) parts [K2#7 D5#48] pins [K2#7.2 D5#48.2] tracks [] vias [] holes [] nets [RLY2_COIL#27] layer - measured - required - missing 1
+  unrouted +5V has 1 unrouted connection. at (39950000,34075000) parts [K2#7 C7#27] pins [K2#7.5 C7#27.1] tracks [] vias [] holes [] nets [+5V#8] layer - measured - required - missing 1
+  unrouted GND has 8 unrouted connections. at (44300000,39200000) parts [C9#29 C15#49 J5#12 R5#36 U2#2 C6#23 U5#38 SW1#13 SW2#14 C12#32 C10#30 U1#0] pins [C9#29.2 C15#49.2 J5#12.A1 R5#36.2 U2#2.9 C6#23.2 U5#38.2 SW1#13.2 SW2#14.2 C12#32.2 C10#30.2 U1#0.41 U1#0.40] tracks [] vias [] holes [] nets [GND#0] layer - measured - required - missing 8
+  unrouted +3V3 has 2 unrouted connections. at (46850000,41500000) parts [U3#3 C10#30 U1#0 R4#35] pins [U3#3.2 C10#30.1 U1#0.2 R4#35.2] tracks [] vias [] holes [] nets [+3V3#9] layer - measured - required - missing 2
+  unrouted RLY1_COIL has 2 unrouted connections. at (51950000,4075000) parts [K1#6 Q1#8 D4#47] pins [K1#6.2 Q1#8.3 D4#47.2] tracks [] vias [] holes [] nets [RLY1_COIL#24] layer - measured - required - missing 2
+  unrouted RLY2_NO has 1 unrouted connection. at (52150000,22075000) parts [K2#7 J4#11] pins [K2#7.3 J4#11.2] tracks [] vias [] holes [] nets [RLY2_NO#32] layer - measured - required - missing 1
+  unrouted RLY2_NC has 1 unrouted connection. at (52200000,34125000) parts [K2#7 J4#11] pins [K2#7.4 J4#11.3] tracks [] vias [] holes [] nets [RLY2_NC#33] layer - measured - required - missing 1
+  unrouted Q1_BASE has 1 unrouted connection. at (57825000,38490000) parts [R9#43 R10#44] pins [R9#43.2 R10#44.1] tracks [] vias [] holes [] nets [Q1_BASE#23] layer - measured - required - missing 1
+  unrouted USB_D+ has 3 unrouted connections. at (60000000,35950000) parts [U1#0 U5#38 J5#12] pins [U1#0.14 U5#38.6 U5#38.1 J5#12.A6] tracks [] vias [] holes [] nets [USB_D+#15] layer - measured - required - missing 3
+  unrouted USB_D- has 1 unrouted connection. at (60000000,37220000) parts [U1#0 U5#38] pins [U1#0.13 U5#38.4] tracks [] vias [] holes [] nets [USB_D-#16] layer - measured - required - missing 1
+  unrouted RLY1_CTRL has 1 unrouted connection. at (60000000,38490000) parts [U1#0 R9#43] pins [U1#0.12 R9#43.1] tracks [] vias [] holes [] nets [RLY1_CTRL#22] layer - measured - required - missing 1
+  unrouted ESP_EN has 1 unrouted connection. at (60000000,49920000) parts [U1#0 SW1#13] pins [U1#0.3 SW1#13.1] tracks [] vias [] holes [] nets [ESP_EN#10] layer - measured - required - missing 1
+  unrouted Q2_BASE has 1 unrouted connection. at (63062500,22075000) parts [Q2#9 R11#45] pins [Q2#9.1 R11#45.2] tracks [] vias [] holes [] nets [Q2_BASE#26] layer - measured - required - missing 1
+  unrouted RLY1_NO has 1 unrouted connection. at (64150000,4075000) parts [K1#6 J3#10] pins [K1#6.3 J3#10.2] tracks [] vias [] holes [] nets [RLY1_NO#29] layer - measured - required - missing 1
+  unrouted RS485_TX has 1 unrouted connection. at (71925000,34700000) parts [U1#0 U4#4] pins [U1#0.23 U4#4.4] tracks [] vias [] holes [] nets [RS485_TX#19] layer - measured - required - missing 1
+  unrouted ESP_BOOT has 1 unrouted connection. at (77500000,35950000) parts [U1#0 SW2#14] pins [U1#0.27 SW2#14.1] tracks [] vias [] holes [] nets [ESP_BOOT#11] layer - measured - required - missing 1
+  unrouted RS485_A has 2 unrouted connections. at (80225000,28865000) parts [U4#4 R8#42 J2#5] pins [U4#4.6 R8#42.1 J2#5.1] tracks [] vias [] holes [] nets [RS485_A#20] layer - measured - required - missing 2
+ratsnest 37
+  GND#0 C9#29.2 C15#49.2 (44300000,39200000) (44375000,41500000)
+  GND#0 J5#12.A1 R5#36.2 (16450000,67090000) (15325000,64840000)
+  GND#0 U2#2.9 C6#23.2 (16900000,35550000) (19725000,33615000)
+  GND#0 R5#36.2 U5#38.2 (15325000,64840000) (19112500,62770000)
+  GND#0 SW1#13.2 SW1#13.2 (41900000,67300000) (41900000,73600000)
+  GND#0 SW2#14.2 SW2#14.2 (33900000,67300000) (33900000,73600000)
+  GND#0 C12#32.2 C10#30.2 (57700000,48940000) (51325000,48500000)
+  GND#0 U1#0.41 U1#0.40 (68650000,45440000) (77500000,52460000)
+  +24V#3 C4#21.1 C1#18.1 (12775000,41385000) (14850000,47135000)
+  +24V#3 U2#2.3 D1#16.1 (13550000,36865000) (11760000,30500000)
+  +24V#3 D1#16.1 D2#17.1 (11760000,30500000) (2760000,26500000)
+  BUCK_VCC#6 U2#2.6 C6#23.1 (18950000,36865000) (18175000,33615000)
+  BUCK_FB#7 U2#2.5 R2#26.1 (18950000,35595000) (14625000,33595000)
+  +5V#8 K2#7.5 C7#27.1 (39950000,34075000) (35475000,39075000)
+  +3V3#9 U3#3.2 C10#30.1 (46850000,41500000) (48375000,48500000)
+  +3V3#9 U1#0.2 R4#35.2 (60000000,51190000) (81325000,35950000)
+  ESP_EN#10 U1#0.3 SW1#13.1 (60000000,49920000) (38100000,67300000)
+  ESP_BOOT#11 U1#0.27 SW2#14.1 (77500000,35950000) (30100000,67300000)
+  VBUS#12 J5#12.A4 J5#12.A9 (15650000,67090000) (10850000,67090000)
+  VBUS#12 J5#12.A4 D3#39.2 (15650000,67090000) (14650000,60090000)
+  USB_CC1#13 J5#12.A5 R5#36.1 (14500000,67090000) (13675000,64840000)
+  USB_D+#15 U1#0.14 U5#38.6 (60000000,35950000) (21387500,63720000)
+  USB_D+#15 U5#38.6 U5#38.1 (21387500,63720000) (19112500,63720000)
+  USB_D+#15 U5#38.1 J5#12.A6 (19112500,63720000) (13500000,67090000)
+  USB_D-#16 U1#0.13 U5#38.4 (60000000,37220000) (21387500,61820000)
+  RS485_TX#19 U1#0.23 U4#4.4 (71925000,34700000) (75275000,27595000)
+  RS485_A#20 U4#4.6 R8#42.1 (80225000,28865000) (81312500,25615000)
+  RS485_A#20 U4#4.6 J2#5.1 (80225000,28865000) (94850000,37805000)
+  RLY1_CTRL#22 U1#0.12 R9#43.1 (60000000,38490000) (56175000,38490000)
+  Q1_BASE#23 R9#43.2 R10#44.1 (57825000,38490000) (56225000,42590000)
+  RLY1_COIL#24 K1#6.2 Q1#8.3 (51950000,4075000) (59937500,21125000)
+  RLY1_COIL#24 K1#6.2 D4#47.2 (51950000,4075000) (33600000,19075000)
+  Q2_BASE#26 Q2#9.1 R11#45.2 (63062500,22075000) (65130000,32450000)
+  RLY2_COIL#27 K2#7.2 D5#48.2 (39950000,22075000) (26600000,22075000)
+  RLY1_NO#29 K1#6.3 J3#10.2 (64150000,4075000) (78385000,5150000)
+  RLY2_NO#32 K2#7.3 J4#11.2 (52150000,22075000) (33385000,5150000)
+  RLY2_NC#33 K2#7.4 J4#11.3 (52200000,34125000) (38465000,5150000)
+deadCopper tracks [0 1 2 3 15 23 24 25 30 31 48 49 50 51 52 53 54 59 69 70 78 79 93 120 129 144 145 148 149 150 151 152 160 166 167 168 174 175 176 198 199 200 207 239 240 252 253 254 255 257 258 259 260 268 269 270 271 280 281 282 283 285 286 287 293 294 295 303 319 320 321 322 324 325 326 327 339 340 341 342 343 344 345 346 356 357 358 359 360 361 364 365 366 367]
+deadCopper vias [0 6 28 30 31 32 34 35 36 37 38]
+deadCopper nets [+24V#3 +3V3#9 BUCK_FB#7 BUCK_VCC#6 ESP_BOOT#11 ESP_EN#10 GND#0 Q1_BASE#23 Q2_BASE#26 RLY1_COIL#24 RLY1_CTRL#22 RLY1_NO#29 RLY2_COIL#27 RLY2_NC#33 RLY2_NO#32 RS485_A#20 RS485_TX#19 USB_CC1#13 USB_D+#15 USB_D-#16 VBUS#12]
+placement 0
+broken nets [+24V#3 +3V3#9 BUCK_FB#7 BUCK_VCC#6 ESP_BOOT#11 ESP_EN#10 GND#0 Q1_BASE#23 Q2_BASE#26 RLY1_COIL#24 RLY1_CTRL#22 RLY1_NO#29 RLY2_COIL#27 RLY2_NC#33 RLY2_NO#32 RS485_A#20 RS485_TX#19 USB_CC1#13 USB_D+#15 USB_D-#16 VBUS#12] connections 36 parts [J1#1 J2#5 U1#0 U2#2 U3#3 U4#4]
+fills 1
+  zone 0 polygons 1 points 7443 digest b84b25fb63dfa9cf

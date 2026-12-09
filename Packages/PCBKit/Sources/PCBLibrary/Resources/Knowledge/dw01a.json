@@ -1,0 +1,111 @@
+{
+  "layout": [],
+  "mistakes": [
+    "Connecting VCC straight to the cell. The datasheet powers VCC through R1 (100 Ω) and decouples it with 0.1 µF (C1) to GND.",
+    "Connecting CS directly to BATT-. The typical circuit puts R2 (1 kΩ) between CS and the pack negative terminal.",
+    "Swapping the gate drives. OD controls the discharge MOSFET and OC controls the charge MOSFET.",
+    "Exceeding the 10 V VDD absolute maximum, or the -40 to +85 °C operating range.",
+    "Expecting a different charge cutoff. Overcharge protection is fixed at 4.30 V ±50 mV (release at 4.10 V), and overdischarge is 2.40 V (release at 3.0 V)."
+  ],
+  "part": "DW01A 1-Cell Protection",
+  "pinNotes": [
+    {
+      "cite": "DW01A datasheet, Pin Configuration, p. 2; Absolute Maximum Ratings, p. 3; Electrical Characteristics, p. 4",
+      "note": "Connect to cell positive (BATT+) through R1 (100 Ω), not directly. VCC to GND must stay within the 0.3 V to 10 V absolute maximum. Supply current is 3 µA typical (6 µA max) at 3.6 V.",
+      "pin": "VCC"
+    },
+    {
+      "cite": "DW01A datasheet, Pin Configuration, p. 2; Typical Application Circuit, p. 3",
+      "note": "Ground and reference pin. Connect it to cell negative, the chip side of the MOSFET pair.",
+      "pin": "GND"
+    },
+    {
+      "cite": "DW01A datasheet, Absolute Maximum Ratings, p. 3; Electrical Characteristics, p. 4; Typical Application Circuit, p. 3",
+      "note": "Current-sense and charger-detect input. Connect it to BATT- through 1 kΩ. Overcurrent trips at 150 mV (120 to 180 mV) and short circuit at 1.2 V (1.0 to 1.4 V). A charger is detected at -0.7 V typical. The pin's absolute range is VDD-24 V to VDD+0.3 V.",
+      "pin": "CS"
+    },
+    {
+      "cite": "DW01A datasheet, Pin Configuration, p. 2; Absolute Maximum Ratings, p. 3; Electrical Characteristics, p. 4",
+      "note": "Gate drive for the discharge MOSFET. It goes low (about 0.1 V) to block discharge and high (about VCC-0.02 V) in normal operation. Its absolute range is VSS-0.3 V to VDD+0.3 V.",
+      "pin": "OD"
+    },
+    {
+      "cite": "DW01A datasheet, Pin Configuration, p. 2; Absolute Maximum Ratings, p. 3; Electrical Characteristics, p. 4",
+      "note": "Gate drive for the charge MOSFET. It goes low to block charging and is high in normal operation. Its absolute range is VDD-24 V to VDD+0.3 V.",
+      "pin": "OC"
+    },
+    {
+      "cite": "DW01A datasheet, Pin Configuration, p. 2; Typical Application Circuit, p. 3",
+      "note": "Test pin used to shorten the delay times. The typical application gives it no function and the symbol marks it no-connect, so leave it unconnected.",
+      "pin": "TD"
+    }
+  ],
+  "sources": [
+    {
+      "title": "DW01A (Shenzhen H&M Semiconductor Co. Ltd) datasheet",
+      "url": "https://hmsemi.com/downfile/DW01A.PDF"
+    }
+  ],
+  "summary": "The DW01A protects a single Li-ion/polymer cell. It drives two external MOSFETs in the cell's negative path: OD switches the discharge FET and OC switches the charge FET. It watches the cell voltage on VCC and the pack-side voltage on CS. Power VCC through a 100 Ω resistor with 0.1 µF from VCC to GND, connect CS to BATT- through 1 kΩ, and keep cell voltage under the 10 V VDD absolute maximum. The trip points are fixed: overcharge 4.30 V, overdischarge 2.40 V, overcurrent 150 mV at CS and short circuit 1.2 V at CS. The delays are set inside the chip, so no timing capacitors are needed.",
+  "supportParts": [
+    {
+      "cite": "DW01A datasheet, Pin Configuration (VCC: power supply through a resistor R1), p. 2; Typical Application Circuit, p. 3",
+      "kind": "resistor",
+      "pins": [
+        "VCC"
+      ],
+      "placement": "In series between BATT+ (cell positive) and VCC",
+      "required": true,
+      "role": "VCC supply series resistor (R1), from BATT+ to VCC",
+      "value": "100 Ω"
+    },
+    {
+      "cite": "DW01A datasheet, Typical Application Circuit, p. 3",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VCC"
+      ],
+      "placement": "From VCC to GND, on the chip side of R1",
+      "required": true,
+      "role": "VCC decoupling capacitor (C1)",
+      "value": "0.1 µF"
+    },
+    {
+      "cite": "DW01A datasheet, Typical Application Circuit, p. 3",
+      "kind": "resistor",
+      "pins": [
+        "CS"
+      ],
+      "placement": "In series between CS and the BATT- pack terminal (outer side of the MOSFET pair)",
+      "required": true,
+      "role": "Current-sense / charger-detect input resistor (R2), from CS to BATT- (pack negative)",
+      "value": "1 kΩ"
+    },
+    {
+      "cite": "DW01A datasheet, Pin Configuration (OD), p. 2; Typical Application Circuit, p. 3",
+      "kind": "other",
+      "pins": [
+        "OD"
+      ],
+      "placement": "In series in the negative path between cell negative (GND) and BATT-, next to M2",
+      "required": true,
+      "role": "Discharge-control MOSFET (M1), gate driven by OD, in the battery negative path",
+      "value": "MOSFET (type and ratings not given in the datasheet)"
+    },
+    {
+      "cite": "DW01A datasheet, Pin Configuration (OC), p. 2; Typical Application Circuit, p. 3",
+      "kind": "other",
+      "pins": [
+        "OC"
+      ],
+      "placement": "In series with M1 in the negative path, on the BATT- side",
+      "required": true,
+      "role": "Charge-control MOSFET (M2), gate driven by OC, in the battery negative path",
+      "value": "MOSFET (type and ratings not given in the datasheet)"
+    }
+  ],
+  "symbols": [
+    "Battery_Management:DW01A"
+  ]
+}

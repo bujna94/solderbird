@@ -1,0 +1,23 @@
+{
+  "name": "tiny-esp32c3-two-sided",
+  "description": "The smallest possible ESP32-C3 board: the module on one side of the board, and the reset and boot buttons, a user button and an RGB LED on the other side. USB-C for power and programming.",
+  "plan": {
+    "boardWidthMM": [18, 45],
+    "boardHeightMM": [18, 45],
+    "copperLayers": [2, 4],
+    "maxDecisions": 4,
+    "maxMissingParts": 0,
+    "minBackParts": 2
+  },
+  "revisions": [
+    {
+      "request": "Move the USB-C connector to the left edge.",
+      "atEdge": ["usb-c-16p", "left"],
+      "maxOthersMoved": 2
+    },
+    {
+      "request": "Add a small buzzer.",
+      "maxOthersMoved": 2
+    }
+  ]
+}

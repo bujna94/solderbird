@@ -1,0 +1,55 @@
+{
+  "symbols": [
+    "4xxx:4017"
+  ],
+  "part": "CD4017 Decade Counter",
+  "sources": [
+    {
+      "title": "CD4017B, CD4022B Types CMOS Counter/Dividers (data sheet acquired from Harris Semiconductor)",
+      "url": "https://www.ti.com/lit/ds/symlink/cd4017b.pdf",
+      "revision": "SCHS027C (revised February 2004)"
+    }
+  ],
+  "summary": "A CMOS decade counter with ten decoded outputs, run from 3 V to 18 V. Each rising CLK edge moves a single high output along Q0–Q9, but only while CKEN (the datasheet's CLOCK INHIBIT) is low and Reset is low. A high Reset returns the count to Q0. The decoded outputs are weak: about 0.5 mA guaranteed at 5 V. The datasheet gives no decoupling recommendation.",
+  "supportParts": [],
+  "layout": [],
+  "pinNotes": [
+    {
+      "pin": "VDD",
+      "note": "Recommended supply is 3 V to 18 V; absolute maximum is −0.5 V to +20 V with respect to VSS. Package dissipation is 500 mW up to 100 °C, and 100 mW per output transistor.",
+      "cite": "CD4017B datasheet SCHS027C, Recommended Operating Conditions, p. 1 (3-51); Maximum Ratings, p. 3 (3-53)"
+    },
+    {
+      "pin": "CKEN",
+      "note": "This is the datasheet's CLOCK INHIBIT (pin 13), active high despite the symbol's name. Low lets CLK count; high stops counting. Alternatively, with CLK (pin 14) tied high, it can serve as a negative-edge clock input, with rise and fall times of 15 µs or less. Clock-inhibit setup time is 230 ns at 5 V.",
+      "cite": "CD4017B datasheet SCHS027C, description and Recommended Operating Conditions footnote, p. 1 (3-51)"
+    },
+    {
+      "pin": "CLK",
+      "note": "Schmitt-trigger clock (pin 14) that advances the count on a rising edge, with unlimited rise and fall time. Recommended maximum clock is 2.5 MHz at 5 V, 5 MHz at 10 V and 5.5 MHz at 15 V. Inputs must stay between −0.5 V and VDD + 0.5 V, with input current within ±10 mA.",
+      "cite": "CD4017B datasheet SCHS027C, p. 1 (3-51); Maximum Ratings, p. 3 (3-53)"
+    },
+    {
+      "pin": "Reset",
+      "note": "High clears the counter to zero (Q0 high). It must be low to count. Minimum reset pulse is 260 ns and reset removal time is 400 ns at 5 V.",
+      "cite": "CD4017B datasheet SCHS027C, description and Recommended Operating Conditions, p. 1 (3-51)"
+    },
+    {
+      "pin": "Q0",
+      "note": "Q0–Q9 are low except during their own count, when they stay high for one full clock cycle. Drive is small: at VDD = 5 V and 25 °C, the guaranteed minimum is 0.51 mA sink at 0.4 V and 0.51 mA source at 4.6 V (1 mA typical).",
+      "cite": "CD4017B datasheet SCHS027C, description, p. 1 (3-51); Static Electrical Characteristics, p. 3 (3-53)"
+    },
+    {
+      "pin": "Cout",
+      "note": "CARRY OUT (pin 12) completes one cycle every 10 clock pulses. Use it to ripple-clock the next counter in a chain.",
+      "cite": "CD4017B datasheet SCHS027C, description, p. 1 (3-51); Fig. 19, p. 5 (3-55)"
+    }
+  ],
+  "mistakes": [
+    "Reading CKEN as an active-high enable. It is CLOCK INHIBIT, so a high level stops the count (SCHS027C p. 1).",
+    "Leaving CKEN or Reset unconnected. The counter only advances with both low; the cascade example ties the last stage's inhibit input to ground (SCHS027C p. 1; Fig. 19, p. 5).",
+    "Expecting the decoded outputs to drive LEDs or loads directly. The guaranteed drive at 5 V is about 0.5 mA (SCHS027C Static Electrical Characteristics, p. 3).",
+    "Using Cout to clock the next stage in a divide-by-N circuit with N below 6. Cout never goes high then, so use the Q0 output instead (SCHS027C p. 5).",
+    "Running the supply above 18 V (absolute maximum 20 V) or clocking faster than 2.5 MHz at 5 V (SCHS027C pp. 1, 3)."
+  ]
+}

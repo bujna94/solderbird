@@ -1,0 +1,112 @@
+{
+  "layout" : [
+    {
+      "cite" : "RFM69HCW datasheet v1.1, Table 2 §2.1, p. 11; §2.3, p. 12; §3.3.7, p. 22",
+      "kind" : "routing",
+      "pins" : [
+        "ANT"
+      ],
+      "rule" : "Route ANT as a 50 Ω controlled-impedance line to a matched 50 Ω antenna or connector; the antenna port must not exceed 3:1 VSWR."
+    },
+    {
+      "cite" : "RFM69HCW datasheet v1.1, Table 3 §2.2, p. 11",
+      "kind" : "routing",
+      "pins" : [
+        "MISO",
+        "MOSI",
+        "SCK",
+        "NSS",
+        "RESET",
+        "DIO0",
+        "DIO1",
+        "DIO2",
+        "DIO3",
+        "DIO4",
+        "DIO5"
+      ],
+      "rule" : "Keep SPI and DIO traces short so each digital pin sees no more than 25 pF of load."
+    },
+    {
+      "cite" : "RFM69HCW datasheet v1.1, Table 1 §1.3, p. 10",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Connect all three GND pins to the board ground."
+    }
+  ],
+  "mistakes" : [
+    "Treating RESET as active-low and pulling it high: that holds the module in reset and draws up to about 10 mA extra. It must float during power-up.",
+    "Transmitting at +20 dBm into a poorly matched antenna (VSWR worse than 3:1) or above 1% duty cycle exceeds the absolute maximum ratings.",
+    "Undersizing the supply: +20 dBm transmit draws about 130 mA, and a supply below 2.4 V limits output to +17 dBm.",
+    "Starting SPI too soon: wait 10 ms after power-on reset, or 5 ms after a manual reset.",
+    "Driving the module's pins from 5 V logic: the absolute max is 3.9 V and input thresholds track the module's own VDD."
+  ],
+  "part" : "RFM69HCW Radio Module",
+  "pinNotes" : [
+    {
+      "cite" : "RFM69HCW datasheet v1.1, Tables 2–3, p. 11; Table 4, p. 12; §3.1, p. 16",
+      "note" : "Supply range is 1.8–3.6 V (absolute max 3.9 V). Full +20 dBm needs 2.4–3.6 V; between 1.8 and 2.4 V output is limited to +17 dBm. Use a low-noise source that can supply about 130 mA during +20 dBm transmit.",
+      "pin" : "3.3V"
+    },
+    {
+      "cite" : "RFM69HCW datasheet v1.1, §7.2.1, p. 75; §7.2.2, p. 76",
+      "note" : "Active-high reset. Leave it floating during power-on reset; do not pull it up or down. For a manual reset, drive it high for about 100 µs, release it, then wait 5 ms. While it is held high the module can draw up to about 10 mA extra.",
+      "pin" : "RESET"
+    },
+    {
+      "cite" : "RFM69HCW datasheet v1.1, Table 8, p. 15; §5.2.1, p. 44",
+      "note" : "Active-low SPI chip select (SPI mode 0, CPOL=0/CPHA=0, SCK up to 10 MHz). MISO is high-impedance while NSS is high, so the SPI bus can be shared.",
+      "pin" : "NSS"
+    },
+    {
+      "cite" : "RFM69HCW datasheet v1.1, §5.2.1, p. 44; Table 8, p. 15",
+      "note" : "Goes high-impedance when NSS is high. Output high is at least 0.9×VDD.",
+      "pin" : "MISO"
+    },
+    {
+      "cite" : "RFM69HCW datasheet v1.1, Table 8, p. 15; Table 2, p. 11",
+      "note" : "Logic input thresholds are relative to the module supply: high ≥ 0.8×VDD, low ≤ 0.2×VDD. Drive it from logic at the same voltage as the 3.3V pin, never 5 V (absolute max 3.9 V).",
+      "pin" : "MOSI"
+    },
+    {
+      "cite" : "RFM69HCW datasheet v1.1, Table 22 §5.3.2, p. 48; §5.5.4, p. 54",
+      "note" : "In packet mode this pin carries PayloadReady (receive) and PacketSent (transmit). Wire it to an MCU interrupt input.",
+      "pin" : "DIO0"
+    },
+    {
+      "cite" : "RFM69HCW datasheet v1.1, §5.4.2, p. 49; §3.3.2, p. 19",
+      "note" : "In continuous mode this is DCLK; DCLK is required when Gaussian shaping is used.",
+      "pin" : "DIO1"
+    },
+    {
+      "cite" : "RFM69HCW datasheet v1.1, §5.4.1, p. 49",
+      "note" : "In continuous mode this is the bidirectional DATA pin.",
+      "pin" : "DIO2"
+    },
+    {
+      "cite" : "RFM69HCW datasheet v1.1, §3.2.2, p. 17; §7.2.1, p. 75",
+      "note" : "Can output CLKOUT. CLKOUT is on at power-on reset, so disable it when unused to save current. Any CLKOUT activity also shows that the module is ready after reset.",
+      "pin" : "DIO5"
+    },
+    {
+      "cite" : "RFM69HCW datasheet v1.1, Tables 2–3, p. 11",
+      "note" : "50 Ω RF input/output. RF input must stay at or below 0 dBm in operation (absolute max +6 dBm).",
+      "pin" : "ANT"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "v1.1",
+      "title" : "RFM69HCW ISM Transceiver Module datasheet (HopeRF)",
+      "url" : "https://core-electronics.com.au/attachments/localcontent/RFM69HCW-V1_12448f1a2d7.pdf"
+    }
+  ],
+  "summary" : "The RFM69HCW is a complete SPI radio module (crystal and regulator decoupling are on the module), so the board must get four things right. Feed the 3.3V pin from a low-noise 1.8–3.6 V supply that can deliver about 130 mA during +20 dBm transmit. Run ANT into a matched 50 Ω antenna (VSWR no worse than 3:1). Keep all logic at the module's own supply voltage. Handle RESET correctly: it is active-high and must float during power-up. The datasheet text gives no values for external components; the reference-design figure is an image that did not come through in the text.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "RF_Module:RFM69HCW"
+  ]
+}

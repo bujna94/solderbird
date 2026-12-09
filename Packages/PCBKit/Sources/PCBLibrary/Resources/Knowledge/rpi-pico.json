@@ -1,0 +1,164 @@
+{
+  "layout" : [
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §2.1, p. 7",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Connect every GND pin to the ground plane. The many grounds are there to limit EMI and crosstalk from RP2040's very fast IO edges."
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §2.1, p. 9",
+      "kind" : "grounding",
+      "pins" : [
+        "AGND",
+        "GPIO26_ADC0",
+        "GPIO27_ADC1",
+        "GPIO28_ADC2"
+      ],
+      "rule" : "Give AGND its own analog ground return for the ADC signals (GPIO26–28). If the ADC isn't used or isn't critical, tie AGND to digital ground."
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §2.2, pp. 9–10 (Figure 5)",
+      "kind" : "placement",
+      "pins" : [
+
+      ],
+      "rule" : "When reflow-soldering the Pico as a module, use the recommended SMT footprint, including the four USB-shell pads (A–D) that take up solder pooled under the USB connector."
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §2.2, pp. 10–11 (Figure 6)",
+      "kind" : "other",
+      "pins" : [
+
+      ],
+      "rule" : "Over-paste the module pads: make the stencil paste zones 163% larger than the footprint pads."
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §2.2, p. 10",
+      "kind" : "keepout",
+      "pins" : [
+
+      ],
+      "rule" : "Under test points you don't use, you may void the carrier-board copper, keeping suitable clearance."
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §2.1, p. 9",
+      "kind" : "routing",
+      "pins" : [
+
+      ],
+      "rule" : "If you take USB from the test points instead of the micro-USB port, route TP2 (DM) and TP3 (DP) as a pair, closely coupled to the TP1 ground."
+    }
+  ],
+  "mistakes" : [
+    "Driving GPIO26–28 above 3V3 + ~0.3 V, or while the Pico is unpowered: current flows through the protection diode and back-powers the 3V3 rail (Raspberry Pi Pico Datasheet release 21, §4.2, p. 20).",
+    "Joining a second supply directly to VSYS/VBUS without an OR-ing Schottky diode or P-FET, so one supply back-powers the other (Raspberry Pi Pico Datasheet release 21, §4.5, p. 22).",
+    "Powering only through VSYS while using USB host mode: host mode needs 5 V on VBUS (Raspberry Pi Pico Datasheet release 21, §4.5, p. 22).",
+    "Loading the 3V3 pin with more than about 300 mA of external circuitry (Raspberry Pi Pico Datasheet release 21, §2.1, p. 9).",
+    "Using a bare lithium-ion cell without protection against over-charge, over-discharge, overcurrent and out-of-range temperature (Raspberry Pi Pico Datasheet release 21, §4.5, p. 23)."
+  ],
+  "part" : "Raspberry Pi Pico",
+  "pinNotes" : [
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §2.1 p. 9; §2.3 pp. 11–12; §4.5 p. 21",
+      "note" : "Main input to the on-board buck-boost regulator. Allowed range is 1.8–5.5 V. With only VBUS present, VSYS is VBUS minus the drop of the on-board Schottky diode (D1).",
+      "pin" : "VSYS"
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §2.1 p. 9; §2.3 p. 11; §4.4 p. 21; §4.5 pp. 21–22",
+      "note" : "Micro-USB 5 V (±10%), 0 V when USB is absent, and pulled down on board. If USB is the only power source, VBUS may be shorted to VSYS. In USB host mode, 5 V must be supplied to VBUS.",
+      "pin" : "VBUS"
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §2.1, p. 9; §4.4, p. 21",
+      "note" : "Regulator enable, pulled up to VSYS on board through 100 kΩ. Leave it open to run, or pull it low to turn off 3.3 V, which also powers down RP2040.",
+      "pin" : "3V3_EN"
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §2.1, p. 9",
+      "note" : "Output of the on-board regulator. It can power external circuits, but keep that load below about 300 mA (the actual limit depends on RP2040 load and VSYS).",
+      "pin" : "3V3"
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §2.1, p. 9",
+      "note" : "RP2040 enable, with an internal pull-up of about 50 kΩ to 3.3 V. Pull it low to reset, e.g. with a reset button to GND. It can be left unconnected.",
+      "pin" : "RUN"
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §2.1 p. 9; §4.3 p. 20",
+      "note" : "ADC supply and reference, made on board by R-C filtering 3V3 (201 Ω into 2.2 µF). It can take an external reference such as a 3.0 V shunt, or be shorted to 3V3 to reduce offset at the cost of more noise.",
+      "pin" : "ADC_VREF"
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §4.2, p. 20",
+      "note" : "ADC-capable pin with a diode to 3V3. Keep the input voltage no higher than 3V3 + ~300 mV, and don't drive it while the Pico is unpowered, or current leaks into the 3V3 rail. The same applies to GPIO27_ADC1 and GPIO28_ADC2.",
+      "pin" : "GPIO26_ADC0"
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §4.2, p. 20",
+      "note" : "Digital IO is fixed at 3.3 V. Unlike the ADC pins, GPIO0–22 may have a voltage applied while the Pico is unpowered.",
+      "pin" : "GPIO0"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "Release 21, build d4e0f1799616, 03/07/2026",
+      "title" : "Raspberry Pi Pico Datasheet — An RP2040-based microcontroller board",
+      "url" : "https://datasheets.raspberrypi.com/pico/pico-datasheet.pdf"
+    }
+  ],
+  "summary" : "The Pico is a complete module with its own buck-boost regulator, decoupling, crystal and flash, so the carrier board mainly has to get power entry right: feed VSYS with 1.8–5.5 V (or VBUS with 5 V ±10%), and use an OR-ing Schottky diode or P-FET when adding a second source so supplies can't back-power each other. Keep the 3V3 output load under about 300 mA, keep ADC inputs (GPIO26–28) no higher than 3V3 + ~0.3 V, and connect every GND pin. Connect AGND to the analog reference ground, or to digital ground if the ADC isn't critical.",
+  "supportParts" : [
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §4.5, p. 22 (Figure 16)",
+      "kind" : "diode",
+      "pins" : [
+        "VSYS"
+      ],
+      "placement" : "In series between the external supply and VSYS",
+      "required" : false,
+      "role" : "Power OR-ing diode for a second supply into VSYS, so the higher of the external source and VBUS powers the board and neither back-powers the other",
+      "value" : "Schottky diode"
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §4.5, pp. 22–23 (Figure 17)",
+      "kind" : "other",
+      "pins" : [
+        "VSYS",
+        "VBUS"
+      ],
+      "placement" : "In series between the secondary source and VSYS, gate to VBUS",
+      "required" : false,
+      "role" : "Lower-loss alternative to the OR-ing diode: P-channel MOSFET with its gate driven by VBUS, so it disconnects the secondary source while VBUS is present",
+      "value" : "P-MOSFET, low Ron, Vt well below the minimum input voltage (e.g. Diodes DMG2305UX: Vt max 0.9 V, Ron 100 mΩ at 2.5 V Vgs)"
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §4.5, p. 22",
+      "kind" : "diode",
+      "pins" : [
+        "VSYS"
+      ],
+      "placement" : "In parallel with the OR-ing P-FET",
+      "required" : false,
+      "role" : "Schottky diode across the P-FET, in the same direction as its body diode, to cut the voltage drop while the FET turns on (for low-voltage inputs or a slow-changing gate)",
+      "value" : "Schottky diode"
+    },
+    {
+      "cite" : "Raspberry Pi Pico Datasheet release 21, §4.3, p. 20",
+      "kind" : "other",
+      "otherEnd" : "GND",
+      "pins" : [
+        "ADC_VREF"
+      ],
+      "placement" : "From ADC_VREF to ground",
+      "required" : false,
+      "role" : "External shunt voltage reference for better ADC accuracy (limits ADC range to 0–3.0 V and draws ~1.5 mA through the on-board 200 Ω filter resistor)",
+      "value" : "3.0 V shunt reference, e.g. LM4040"
+    }
+  ],
+  "symbols" : [
+    "MCU_Module:RaspberryPi_Pico"
+  ]
+}

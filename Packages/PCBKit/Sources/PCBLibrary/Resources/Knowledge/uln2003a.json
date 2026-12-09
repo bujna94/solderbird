@@ -1,0 +1,105 @@
+{
+  "symbols": [
+    "Transistor_Array:ULN2003A"
+  ],
+  "part": "ULN2003A Darlington Array",
+  "sources": [
+    {
+      "title": "ULN200x, ULQ200x High-Voltage, High-Current Darlington Transistor Arrays",
+      "url": "https://www.ti.com/lit/ds/symlink/uln2003a.pdf",
+      "revision": "SLRS027T (December 1976, revised March 2025)"
+    }
+  ],
+  "summary": "Seven open-collector Darlington low-side switches, rated 50 V and 500 mA peak each. A 2.7 kΩ base resistor on each input lets 3.3 V or 5 V logic drive them directly. With relays, motors or solenoids, tie COM to the load supply so the built-in flyback diodes can clamp the turn-off spike. Each channel drops about 1–1.6 V when on, and all channel currents return through the GND pin (2.5 A total maximum), so size dissipation and the ground trace for the channels that are on together.",
+  "supportParts": [
+    {
+      "role": "Pull-up resistor on an output that drives a resistive or logic load and needs a high level",
+      "kind": "resistor",
+      "value": "value not given in the datasheet",
+      "pins": [
+        "O1",
+        "O2",
+        "O3",
+        "O4",
+        "O5",
+        "O6",
+        "O7"
+      ],
+      "otherEnd": "supply",
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "ULN2003A datasheet SLRS027T, §7.4.2, p. 15"
+    }
+  ],
+  "layout": [
+    {
+      "rule": "Route the outputs with thick traces sized for the load current. Input traces can be thin.",
+      "kind": "routing",
+      "pins": [
+        "O1",
+        "I1"
+      ],
+      "cite": "ULN2003A datasheet SLRS027T, §8.5.1, p. 19"
+    },
+    {
+      "rule": "Separate the input channels as much as possible to limit crosstalk.",
+      "kind": "routing",
+      "pins": [
+        "I1",
+        "I2",
+        "I3",
+        "I4",
+        "I5",
+        "I6",
+        "I7"
+      ],
+      "cite": "ULN2003A datasheet SLRS027T, §8.5.1, p. 19"
+    },
+    {
+      "rule": "Make the common-emitter (GND) trace very wide. Every channel's current returns through it, up to 2.5 A in some applications.",
+      "kind": "grounding",
+      "pins": [
+        "GND"
+      ],
+      "cite": "ULN2003A datasheet SLRS027T, §8.5.1, pp. 19–20"
+    },
+    {
+      "rule": "With inductive loads, connect COM to the same supply that feeds the coils.",
+      "kind": "other",
+      "pins": [
+        "COM"
+      ],
+      "cite": "ULN2003A datasheet SLRS027T, Table 4-1, p. 3; §7.4.1, p. 15; Fig. 8-1, p. 16"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "COM",
+      "note": "Common cathode of the seven flyback diodes. Connect it to the coil supply when driving inductive loads. It may float with purely resistive loads. Don't let an output rise far above COM: the diodes would then conduct heavily into COM and can damage the chip.",
+      "cite": "ULN2003A datasheet SLRS027T, Table 4-1, p. 3; §7.4.1–7.4.2, p. 15; §8.4, p. 19"
+    },
+    {
+      "pin": "GND",
+      "note": "Common emitter (TI's pin E), normally tied to ground. Total emitter current is limited to 2.5 A absolute maximum. The chip needs no other supply pin.",
+      "cite": "ULN2003A datasheet SLRS027T, Table 4-1, p. 3; §5.1, p. 4; §8.4, p. 19"
+    },
+    {
+      "pin": "I1",
+      "note": "Inputs I1–I7 (TI's 1B–7B) each have a 2.7 kΩ series resistor, for direct drive from TTL or 5 V CMOS; the typical application uses 3.3 V logic. With VCE = 2 V, the input needs at most 2.4 V for 200 mA, 2.7 V for 250 mA and 3 V for 300 mA of collector current. Absolute maximum input is 30 V.",
+      "cite": "ULN2003A datasheet SLRS027T, §3, p. 1; §5.1, p. 4; §5.6, p. 5; Fig. 8-1, p. 16"
+    },
+    {
+      "pin": "O1",
+      "note": "Outputs O1–O7 (TI's 1C–7C) are open collector. They are rated 50 V and 500 mA peak each. VCE(sat) is at most 1.1 V at 100 mA, 1.3 V at 200 mA and 1.6 V at 350 mA. How much current every channel can carry at once depends on duty cycle (Figs. 5-4/5-5). Channels can be paralleled for more current.",
+      "cite": "ULN2003A datasheet SLRS027T, §3, p. 1; §5.1, p. 4; §5.6, p. 5; §8.2.2.3, p. 17"
+    }
+  ],
+  "mistakes": [
+    "Leaving COM unconnected while driving a relay, motor or solenoid. The internal flyback diodes then have no path (SLRS027T Table 4-1, p. 3; §7.4.1, p. 15).",
+    "Tying COM to a lower voltage than the load supply. The diodes forward-bias and a large current flows into COM (SLRS027T §8.4, p. 19).",
+    "Running many channels hard at the same time. Check dissipation with PD = Σ VOL × IL against the duty-cycle curves, keep the junction below 125 °C, and keep total emitter current within 2.5 A (SLRS027T §5.1, p. 4; §8.2.2.3, p. 17).",
+    "Expecting an output to go high on its own. The outputs only sink current, so a resistive or logic load needs a pull-up (SLRS027T §7.4.2, p. 15).",
+    "Forgetting the 1–1.6 V saturation drop when sizing a coil or LED circuit: ICOIL = (VSUP − VCE(SAT)) / RCOIL (SLRS027T §5.6, p. 5; §8.2.2.1, p. 17)."
+  ]
+}

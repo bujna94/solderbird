@@ -1,0 +1,106 @@
+{
+  "layout": [
+    {
+      "cite": "AMS1117 datasheet, Thermal Considerations and Table 1, p. 5",
+      "kind": "thermal",
+      "pins": [
+        "VO"
+      ],
+      "rule": "Solder the tab to a top-side copper area and back it with a ground or power plane. About 1000 mm² on top with plane on the back gives roughly 55–60 °C/W; 100 mm² gives about 80 °C/W."
+    },
+    {
+      "cite": "AMS1117 datasheet, Thermal Considerations, p. 5",
+      "kind": "thermal",
+      "pins": [],
+      "rule": "The heat-spreading layer on the other side of the board can be electrically separate from the tab; heat crosses the board material into it."
+    },
+    {
+      "cite": "AMS1117 datasheet, Thermal Considerations, p. 5",
+      "kind": "placement",
+      "pins": [],
+      "rule": "Keep other heat-producing parts away from the SOT-223, because they add to its junction temperature."
+    },
+    {
+      "cite": "AMS1117 datasheet, Application Hints – Load Regulation, p. 4",
+      "kind": "routing",
+      "pins": [
+        "VO"
+      ],
+      "rule": "Keep the VO trace to the load short and wide. The part has no remote sensing, so trace resistance between regulator and load adds directly to the load-regulation error."
+    },
+    {
+      "cite": "AMS1117 datasheet, Application Hints – Load Regulation, p. 5",
+      "kind": "grounding",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Route the GND pin to the load's negative side. On fixed-voltage parts this pin provides negative-side (Kelvin) sensing."
+    }
+  ],
+  "mistakes": [
+    "Leaving out the output capacitor, or using one too small. It is part of the loop compensation; 22 µF solid tantalum guarantees stability (AMS1117 datasheet, Stability, p. 4).",
+    "Underestimating dissipation. PD = (VI−VO)×IOUT, the junction must stay ≤125 °C, and SOT-223 regulation is guaranteed only up to 1.2 W. 5 V→3.3 V at 1 A is already 1.7 W (AMS1117 datasheet, Note 2 p. 3; Thermal Considerations p. 5).",
+    "Not leaving enough input headroom. Dropout is up to 1.3 V at 0.8 A and rises above 0.8 A (AMS1117 datasheet, Dropout Voltage and Note 4, p. 3).",
+    "Expecting regulation at very light load. The output is guaranteed to regulate only above 10 mA (AMS1117 datasheet, Note 5, p. 3).",
+    "Using 1000–5000 µF of output capacitance with an input that can be shorted, such as a crowbar, without an output-to-input diode. This can damage the part (AMS1117 datasheet, Protection Diodes, p. 4)."
+  ],
+  "part": "AMS1117-3.3",
+  "pinNotes": [
+    {
+      "cite": "AMS1117 datasheet, Absolute Maximum Ratings p. 2; Electrical Characteristics pp. 2–3, Note 4",
+      "note": "Absolute maximum 15 V. For full regulation keep VI−VO between 1.5 V and 12 V. Dropout is up to 1.3 V at 0.8 A and higher above 0.8 A, so VI must stay roughly ≥4.6 V. The 3.3 V specs are tested at VI = 4.75–4.8 V.",
+      "pin": "VI"
+    },
+    {
+      "cite": "AMS1117 datasheet, Electrical Characteristics and Note 5, p. 3; Stability, p. 4",
+      "note": "Requires an output capacitor for stability. Regulation is guaranteed only when the output draws more than 10 mA; the current limit is 0.9–1.5 A.",
+      "pin": "VO"
+    },
+    {
+      "cite": "AMS1117 datasheet, Pin Connections, p. 1",
+      "note": "On the TO-252 package the tab is the output. Connect tab copper to VO, not to GND.",
+      "pin": "VO"
+    },
+    {
+      "cite": "AMS1117 datasheet, Pin Connections p. 1; Load Regulation p. 5",
+      "note": "Pin 1 is the ground (adjust) pin on fixed versions. Tie it to ground at the load's negative side.",
+      "pin": "GND"
+    }
+  ],
+  "sources": [
+    {
+      "title": "AMS1117 1A Low Dropout Voltage Regulator (Advanced Monolithic Systems datasheet)",
+      "url": "http://www.advanced-monolithic.com/pdf/ds1117.pdf"
+    }
+  ],
+  "summary": "The AMS1117-3.3 is a fixed 3.3 V, 1 A linear regulator. It needs an output capacitor to stay stable: 22 µF solid tantalum covers every operating condition. Dropout can be as high as 1.3 V at 0.8 A, and the output stays in regulation only above a 10 mA minimum load. In SOT-223 it dissipates (VI−VO)×IOUT, so the board copper is its heatsink: size the copper so the junction stays at or below 125 °C (regulation is guaranteed up to 1.2 W).",
+  "supportParts": [
+    {
+      "cite": "AMS1117 datasheet, Application Hints – Stability, p. 4",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VO"
+      ],
+      "placement": "At the VO pin",
+      "required": true,
+      "role": "Output capacitor; part of the regulator's frequency compensation",
+      "value": "22 µF solid tantalum (larger values further improve stability and transient response)"
+    },
+    {
+      "cite": "AMS1117 datasheet, Application Hints – Protection Diodes and Figure 1, p. 4",
+      "kind": "diode",
+      "otherEnd": "VI",
+      "pins": [
+        "VO"
+      ],
+      "placement": "Across the regulator, from VO to VI",
+      "required": false,
+      "role": "Protection diode from output to input (D1 in Figure 1). Use it when a crowbar circuit is at the input or when very large output capacitance (1000–5000 µF) could discharge into a shorted input",
+      "value": "Rectifier diode, anode at VO, cathode at VI"
+    }
+  ],
+  "symbols": [
+    "Regulator_Linear:AMS1117-3.3"
+  ]
+}

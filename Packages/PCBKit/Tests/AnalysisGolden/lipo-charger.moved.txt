@@ -1,0 +1,80 @@
+revision 0 unrouted 10
+problems 24
+  4 error R1 pad 1 (CC1) touches Track (GND) on the top layer, shorting different nets. parts [R1#9] at (8695000,16657500)
+  5 error Q2 pad 2 (GND) touches Track (BAT+) on the top layer, shorting different nets. parts [Q2#6] at (11057500,5240000)
+  6 error Q2 pad 1 (OC) touches Track (BAT+) on the top layer, shorting different nets. parts [Q2#6] at (11057500,7140000)
+  7 error C2 pad 1 (BAT+) touches Track (VIN) on the top layer, shorting different nets. parts [C2#12] at (12725625,14496875)
+  8 error Q2 pad 3 (FET_D) touches Track (OC) on the top layer, shorting different nets. parts [Q2#6] at (12790000,6595000)
+  9 error D1 pad 1 (STAT) touches Track (VIN) on the top layer, shorting different nets. parts [D1#3] at (13435625,15529375)
+  10 error R5 pad 1 (BAT+) touches Track (DW_VCC) on the top layer, shorting different nets. parts [R5#15] at (13547500,2907500)
+  11 error C2 pad 2 (GND) touches Track (BAT+) on the top layer, shorting different nets. (×2) parts [C2#12] at (14400000,14200000)
+  12 error C2 pad 2 (GND) touches Via (BAT+) on the top layer, shorting different nets. parts [C2#12] at (14400000,14200000)
+  13 error D1 pad 2 (LED_A) touches Track (VIN) on the top layer, shorting different nets. parts [D1#3] at (14416875,16198125)
+  14 error R5 pad 2 (DW_VCC) touches Track (FET_D) on the top layer, shorting different nets. (×3) parts [R5#15] at (14578750,3707500)
+  0 warning F1 and C2 overlap. parts [C2#12 F1#7] at -
+  1 warning C1 and C2 overlap. parts [C1#11 C2#12] at -
+  2 warning D1 and R4 overlap. parts [D1#3 R4#14] at -
+  3 warning Q1 and R5 overlap. parts [Q1#5 R5#15] at -
+  18 warning R1 pad 1 (CC1) is 0.036621 mm from Track (GND) on the top layer; they need 0.15 mm. parts [R1#9] at (8690890,16599660)
+  19 warning Q2 pad 1 (OC) is 0.130548 mm from Track (BAT+) on the top layer; they need 0.15 mm. parts [Q2#6] at (11030641,7621577)
+  20 warning Q2 pad 3 (FET_D) is 0.015 mm from Track (BAT+) on the top layer; they need 0.15 mm. parts [Q2#6] at (11457500,6490000)
+  21 warning F1 pad 2 (VIN) is 0.080286 mm from C2 pad 1 (BAT+) on the top layer; they need 0.15 mm. parts [C2#12 F1#7] at (12553897,13794336)
+  22 warning R5 pad 2 (DW_VCC) is 0.071806 mm from Track (FET_D) on the top layer; they need 0.15 mm. parts [R5#15] at (14556320,3738194)
+  23 warning C2 pad 2 (GND) is 0.060286 mm from Track (BAT+) on the top layer; they need 0.15 mm. parts [C2#12] at (14912177,14669001)
+  24 warning D1 pad 2 (LED_A) is 0.138814 mm from R4 pad 1 (VIN) on the top layer; they need 0.15 mm. parts [D1#3 R4#14] at (14927285,16459852)
+  25 warning Q1 pad 1 (OD) is 0.085 mm from R5 pad 2 (DW_VCC) on the top layer; they need 0.15 mm. parts [Q1#5 R5#15] at (15100000,3857500)
+  26 todo 10 connections aren't routed yet. parts [] at -
+problemParts [C1#11 C2#12 D1#3 F1#7 Q1#5 Q2#6 R1#9 R4#14 R5#15]
+drc 30
+  short R1 pad 1 (CC1) touches Track (GND) on the top layer, shorting different nets. at (8695000,16657500) parts [R1#9] pins [R1#9.1] tracks [22] vias [] holes [] nets [CC1#3 GND#1] layer 0 measured 0 required 150000 missing -
+  short Q2 pad 2 (GND) touches Track (BAT+) on the top layer, shorting different nets. at (11057500,5240000) parts [Q2#6] pins [Q2#6.2] tracks [80] vias [] holes [] nets [GND#1 BAT+#8] layer 0 measured 0 required 150000 missing -
+  short Q2 pad 1 (OC) touches Track (BAT+) on the top layer, shorting different nets. at (11057500,7140000) parts [Q2#6] pins [Q2#6.1] tracks [80] vias [] holes [] nets [OC#13 BAT+#8] layer 0 measured 0 required 150000 missing -
+  short C2 pad 1 (BAT+) touches Track (VIN) on the top layer, shorting different nets. at (12725625,14496875) parts [C2#12] pins [C2#12.1] tracks [45] vias [] holes [] nets [BAT+#8 VIN#2] layer 0 measured 0 required 150000 missing -
+  short Q2 pad 3 (FET_D) touches Track (OC) on the top layer, shorting different nets. at (12790000,6595000) parts [Q2#6] pins [Q2#6.3] tracks [121] vias [] holes [] nets [FET_D#11 OC#13] layer 0 measured 0 required 150000 missing -
+  short D1 pad 1 (STAT) touches Track (VIN) on the top layer, shorting different nets. at (13435625,15529375) parts [D1#3] pins [D1#3.1] tracks [45] vias [] holes [] nets [STAT#5 VIN#2] layer 0 measured 0 required 150000 missing -
+  short R5 pad 1 (BAT+) touches Track (DW_VCC) on the top layer, shorting different nets. at (13547500,2907500) parts [R5#15] pins [R5#15.1] tracks [53] vias [] holes [] nets [BAT+#8 DW_VCC#9] layer 0 measured 0 required 150000 missing -
+  short C2 pad 2 (GND) touches Track (BAT+) on the top layer, shorting different nets. at (14400000,14200000) parts [C2#12] pins [C2#12.2] tracks [89] vias [] holes [] nets [GND#1 BAT+#8] layer 0 measured 0 required 150000 missing -
+  short C2 pad 2 (GND) touches Via (BAT+) on the top layer, shorting different nets. at (14400000,14200000) parts [C2#12] pins [C2#12.2] tracks [] vias [11] holes [] nets [GND#1 BAT+#8] layer 0 measured 0 required 150000 missing -
+  short D1 pad 2 (LED_A) touches Track (VIN) on the top layer, shorting different nets. at (14416875,16198125) parts [D1#3] pins [D1#3.2] tracks [45] vias [] holes [] nets [LED_A#6 VIN#2] layer 0 measured 0 required 150000 missing -
+  short R5 pad 2 (DW_VCC) touches Track (FET_D) on the top layer, shorting different nets. at (14578750,3707500) parts [R5#15] pins [R5#15.2] tracks [2] vias [] holes [] nets [DW_VCC#9 FET_D#11] layer 0 measured 0 required 150000 missing -
+  short C2 pad 2 (GND) touches Track (BAT+) on the top layer, shorting different nets. at (14600000,14400000) parts [C2#12] pins [C2#12.2] tracks [90] vias [] holes [] nets [GND#1 BAT+#8] layer 0 measured 0 required 150000 missing -
+  short R5 pad 2 (DW_VCC) touches Track (FET_D) on the top layer, shorting different nets. at (14950000,3250000) parts [R5#15] pins [R5#15.2] tracks [1] vias [] holes [] nets [DW_VCC#9 FET_D#11] layer 0 measured 0 required 150000 missing -
+  short R5 pad 2 (DW_VCC) touches Track (FET_D) on the top layer, shorting different nets. at (15157500,3250000) parts [R5#15] pins [R5#15.2] tracks [0] vias [] holes [] nets [DW_VCC#9 FET_D#11] layer 0 measured 0 required 150000 missing -
+  clearance R1 pad 1 (CC1) is 0.036621 mm from Track (GND) on the top layer; they need 0.15 mm. at (8690890,16599660) parts [R1#9] pins [R1#9.1] tracks [21] vias [] holes [] nets [CC1#3 GND#1] layer 0 measured 36621 required 150000 missing -
+  clearance Q2 pad 1 (OC) is 0.130548 mm from Track (BAT+) on the top layer; they need 0.15 mm. at (11030641,7621577) parts [Q2#6] pins [Q2#6.1] tracks [79] vias [] holes [] nets [OC#13 BAT+#8] layer 0 measured 130548 required 150000 missing -
+  clearance Q2 pad 3 (FET_D) is 0.015 mm from Track (BAT+) on the top layer; they need 0.15 mm. at (11457500,6490000) parts [Q2#6] pins [Q2#6.3] tracks [80] vias [] holes [] nets [FET_D#11 BAT+#8] layer 0 measured 15000 required 150000 missing -
+  clearance F1 pad 2 (VIN) is 0.080286 mm from C2 pad 1 (BAT+) on the top layer; they need 0.15 mm. at (12553897,13794336) parts [F1#7 C2#12] pins [F1#7.2 C2#12.1] tracks [] vias [] holes [] nets [VIN#2 BAT+#8] layer 0 measured 80286 required 150000 missing -
+  clearance R5 pad 2 (DW_VCC) is 0.071806 mm from Track (FET_D) on the top layer; they need 0.15 mm. at (14556320,3738194) parts [R5#15] pins [R5#15.2] tracks [3] vias [] holes [] nets [DW_VCC#9 FET_D#11] layer 0 measured 71806 required 150000 missing -
+  clearance C2 pad 2 (GND) is 0.060286 mm from Track (BAT+) on the top layer; they need 0.15 mm. at (14912177,14669001) parts [C2#12] pins [C2#12.2] tracks [91] vias [] holes [] nets [GND#1 BAT+#8] layer 0 measured 60286 required 150000 missing -
+  clearance D1 pad 2 (LED_A) is 0.138814 mm from R4 pad 1 (VIN) on the top layer; they need 0.15 mm. at (14927285,16459852) parts [D1#3 R4#14] pins [D1#3.2 R4#14.1] tracks [] vias [] holes [] nets [LED_A#6 VIN#2] layer 0 measured 138814 required 150000 missing -
+  clearance Q1 pad 1 (OD) is 0.085 mm from R5 pad 2 (DW_VCC) on the top layer; they need 0.15 mm. at (15100000,3857500) parts [Q1#5 R5#15] pins [Q1#5.1 R5#15.2] tracks [] vias [] holes [] nets [OD#12 DW_VCC#9] layer 0 measured 85000 required 150000 missing -
+  unrouted CC1 has 1 unrouted connection. at (7910000,11250000) parts [J1#0 R1#9] pins [J1#0.A5 R1#9.1] tracks [] vias [] holes [] nets [CC1#3] layer - measured - required - missing 1
+  unrouted GND has 2 unrouted connections. at (8960000,3100000) parts [D2#8 Q2#6 J1#0 R1#9] pins [D2#8.2 Q2#6.2 J1#0.SH R1#9.2] tracks [] vias [] holes [] nets [GND#1] layer - measured - required - missing 2
+  unrouted BAT+ has 2 unrouted connections. at (12362500,9050000) parts [U1#1 C2#12 R5#15] pins [U1#1.3 C2#12.1 R5#15.1] tracks [] vias [] holes [] nets [BAT+#8] layer - measured - required - missing 2
+  unrouted STAT has 1 unrouted connection. at (12362500,10950000) parts [U1#1 D1#3] pins [U1#1.1 D1#3.1] tracks [] vias [] holes [] nets [STAT#5] layer - measured - required - missing 1
+  unrouted LED_A has 1 unrouted connection. at (14657500,15920000) parts [D1#3 R4#14] pins [D1#3.2 R4#14.2] tracks [] vias [] holes [] nets [LED_A#6] layer - measured - required - missing 1
+  unrouted FET_D has 1 unrouted connection. at (17562500,3250000) parts [Q1#5 Q2#6] pins [Q1#5.3 Q2#6.3] tracks [] vias [] holes [] nets [FET_D#11] layer - measured - required - missing 1
+  unrouted OC has 1 unrouted connection. at (19987500,2300000) parts [U2#4 Q2#6] pins [U2#4.3 Q2#6.1] tracks [] vias [] holes [] nets [OC#13] layer - measured - required - missing 1
+  unrouted DW_VCC has 1 unrouted connection. at (22262500,3250000) parts [U2#4 R5#15] pins [U2#4.5 R5#15.2] tracks [] vias [] holes [] nets [DW_VCC#9] layer - measured - required - missing 1
+ratsnest 10
+  GND#1 D2#8.2 Q2#6.2 (8960000,3100000) (10327500,5390000)
+  GND#1 J1#0.SH R1#9.2 (7335000,14320000) (10105000,17090000)
+  CC1#3 J1#0.A5 R1#9.1 (7910000,11250000) (8455000,17090000)
+  STAT#5 U1#1.1 D1#3.1 (12362500,10950000) (13082500,15920000)
+  LED_A#6 D1#3.2 R4#14.2 (14657500,15920000) (16825000,17000000)
+  BAT+#8 U1#1.3 C2#12.1 (12362500,9050000) (12977500,14220000)
+  BAT+#8 U1#1.3 R5#15.1 (12362500,9050000) (13307500,3340000)
+  DW_VCC#9 U2#4.5 R5#15.2 (22262500,3250000) (14957500,3340000)
+  FET_D#11 Q1#5.3 Q2#6.3 (17562500,3250000) (12202500,6340000)
+  OC#13 U2#4.3 Q2#6.1 (19987500,2300000) (10327500,7290000)
+deadCopper tracks [0 1 2 3 7 8 20 21 22 23 24 49 50 51 52 53 79 80 81 82 87 88 89 90 91 96 97 98 103 104 105 106 107 108 109 110 116 117 118 119 120 121]
+deadCopper vias [11 12 13]
+deadCopper nets [BAT+#8 CC1#3 DW_VCC#9 FET_D#11 GND#1 LED_A#6 OC#13 STAT#5]
+placement 4
+  F1 and C2 overlap. [F1#7 C2#12]
+  C1 and C2 overlap. [C1#11 C2#12]
+  D1 and R4 overlap. [D1#3 R4#14]
+  Q1 and R5 overlap. [Q1#5 R5#15]
+broken nets [BAT+#8 CC1#3 DW_VCC#9 FET_D#11 GND#1 LED_A#6 OC#13 STAT#5] connections 10 parts [D1#3 J1#0 J2#2 Q1#5 U1#1 U2#4]
+fills 1
+  zone 0 polygons 1 points 1535 digest b596888e667396d4

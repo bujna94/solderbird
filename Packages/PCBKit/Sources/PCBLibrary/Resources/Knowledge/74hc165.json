@@ -1,0 +1,103 @@
+{
+  "symbols": [
+    "74xx:74HC165"
+  ],
+  "part": "74HC165 Shift Register",
+  "sources": [
+    {
+      "title": "SNx4HC165 8-Bit Parallel-Load Shift Registers",
+      "url": "https://www.ti.com/lit/ds/symlink/sn74hc165.pdf",
+      "revision": "SCLS116H (December 1982, revised December 2015)"
+    }
+  ],
+  "summary": "An 8-bit parallel-in, serial-out shift register for 2–6 V supplies, used to read buttons or switches over a few wires. A low on ~{PL} loads D0–D7 at once. With ~{PL} high and ~{CE} low, each rising CP edge shifts the data toward Q7. Decouple VCC with 0.1 µF at the pin. Tie every unused input, including the DS serial input of the last chip, to VCC or GND. Only raise ~{CE} while CP is high.",
+  "supportParts": [
+    {
+      "role": "VCC bypass capacitor",
+      "kind": "capacitor",
+      "value": "0.1 µF (0.1 µF and 1 µF in parallel is also common)",
+      "pins": [
+        "VCC"
+      ],
+      "otherEnd": "GND",
+      "placement": "As close to the VCC pin as possible",
+      "maxDistanceMM": null,
+      "required": true,
+      "cite": "SN74HC165 datasheet SCLS116H, Fig. 5, p. 14; §10, p. 15"
+    }
+  ],
+  "layout": [
+    {
+      "rule": "Place the VCC bypass capacitor as close to the VCC pin as possible.",
+      "kind": "placement",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "cite": "SN74HC165 datasheet SCLS116H, §10, p. 15"
+    },
+    {
+      "rule": "Hold every unused input at VCC or GND, including spare D inputs and DS on the last chip of a chain.",
+      "kind": "other",
+      "pins": [
+        "D0",
+        "DS",
+        "~{CE}"
+      ],
+      "cite": "SN74HC165 datasheet SCLS116H, §6.3 note 1, p. 4"
+    },
+    {
+      "rule": "Round or chamfer trace corners instead of using 90° bends to reduce reflections on clock and data lines.",
+      "kind": "routing",
+      "pins": [
+        "CP",
+        "Q7"
+      ],
+      "cite": "SN74HC165 datasheet SCLS116H, §11.1 and Fig. 7, p. 15"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "~{PL}",
+      "note": "TI calls this pin SH/LD (pin 1). Low loads D0–D7 in parallel and ignores CP and ~{CE}. It must be high to shift.",
+      "cite": "SN74HC165 datasheet SCLS116H, Pin Functions, p. 3; §8.1, p. 12; Table 1, p. 13"
+    },
+    {
+      "pin": "CP",
+      "note": "TI calls this pin CLK (pin 2). With ~{PL} high and ~{CE} low, each rising edge shifts the data one place toward Q7 and takes DS into the first stage.",
+      "cite": "SN74HC165 datasheet SCLS116H, Pin Functions, p. 3; Table 1, p. 13"
+    },
+    {
+      "pin": "~{CE}",
+      "note": "TI calls this pin CLK INH (pin 15). High inhibits clocking. CP and CLK INH are interchangeable, so a rising edge here while CP is low also shifts: only take it high while CP is high. Tie it low if it isn't used.",
+      "cite": "SN74HC165 datasheet SCLS116H, §3, p. 1; §8.1, p. 12; Table 1, p. 13"
+    },
+    {
+      "pin": "DS",
+      "note": "TI calls this pin SER (pin 10), the serial input. To cascade, connect it to the next chip's Q7. Otherwise tie it to VCC or GND.",
+      "cite": "SN74HC165 datasheet SCLS116H, Pin Functions, p. 3; §9.1, p. 14"
+    },
+    {
+      "pin": "Q7",
+      "note": "TI calls this pin QH (pin 9), the serial output. The complementary output ~{Q7} is TI's pin 7. Specified drive is ±4 mA at 4.5 V; absolute maximum is ±25 mA per output.",
+      "cite": "SN74HC165 datasheet SCLS116H, Pin Functions, p. 3; §6.1, p. 4; §6.7, p. 5"
+    },
+    {
+      "pin": "D0",
+      "note": "TI's parallel inputs A–H are the symbol's D0–D7: A = D0 (pin 11), B = D1 (12), C = D2 (13), D = D3 (14), E = D4 (3), F = D5 (4), G = D6 (5), H = D7 (6). D7 (H) is the stage next to the output, so it appears on Q7 first after a load.",
+      "cite": "SN74HC165 datasheet SCLS116H, Pin Functions, p. 3; Figs. 3–4, p. 12"
+    },
+    {
+      "pin": "VCC",
+      "note": "Recommended supply is 2 V to 6 V; absolute maximum is 7 V. Inputs should stay between 0 V and VCC. Continuous current through VCC or GND is limited to ±50 mA.",
+      "cite": "SN74HC165 datasheet SCLS116H, §6.1 and §6.3, p. 4"
+    }
+  ],
+  "mistakes": [
+    "Leaving spare parallel inputs, DS or ~{CE} floating. All unused inputs must be held at VCC or GND (SCLS116H §6.3 note 1, p. 4).",
+    "Raising ~{CE} while CP is low, which clocks the register one extra step (SCLS116H §3, p. 1).",
+    "Clocking while ~{PL} is low. The parallel load overrides the clock, so nothing shifts until ~{PL} is high (SCLS116H §8.1, p. 12).",
+    "Feeding switch signals from a higher supply into a lower-voltage chip. Inputs should stay between 0 V and VCC (SCLS116H §6.3, p. 4).",
+    "Wiring from Nexperia-style names to TI's sheet without mapping them. SH/LD = ~{PL}, CLK = CP, CLK INH = ~{CE}, SER = DS, QH = Q7, A–H = D0–D7 (SCLS116H Pin Functions, p. 3)."
+  ]
+}

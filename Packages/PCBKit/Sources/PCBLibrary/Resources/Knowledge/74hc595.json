@@ -1,0 +1,130 @@
+{
+  "symbols": [
+    "74xx:74HC595"
+  ],
+  "part": "74HC595 Shift Register",
+  "sources": [
+    {
+      "title": "SNx4HC595 8-Bit Shift Registers With 3-State Output Registers",
+      "url": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
+      "revision": "SCLS041J (December 1982, revised October 2021)"
+    }
+  ],
+  "summary": "An 8-bit serial-in, parallel-out shift register for 2–6 V supplies. Data clocks in on SRCLK and only reaches QA–QH on a rising RCLK edge, while ~{OE} must be low for the outputs to drive. Decouple VCC with 0.1 µF at the pin. Hold every input (including ~{SRCLR} and ~{OE}) at a defined level. Keep the total load within 35 mA per output and 70 mA through VCC or GND, which limits how many LEDs it can drive at once.",
+  "supportParts": [
+    {
+      "role": "VCC bypass capacitor",
+      "kind": "capacitor",
+      "value": "0.1 µF (0.1 µF and 1 µF in parallel is also common)",
+      "pins": [
+        "VCC"
+      ],
+      "otherEnd": "GND",
+      "placement": "As close to the VCC pin as possible",
+      "maxDistanceMM": null,
+      "required": true,
+      "cite": "SN74HC595 datasheet SCLS041J, Fig. 9-1, p. 13; §10, p. 15"
+    },
+    {
+      "role": "Series resistor for an LED on each output, as in the typical application",
+      "kind": "resistor",
+      "value": "560 Ω in the typical application",
+      "pins": [
+        "QA",
+        "QB",
+        "QC",
+        "QD",
+        "QE",
+        "QF",
+        "QG",
+        "QH"
+      ],
+      "otherEnd": null,
+      "placement": null,
+      "maxDistanceMM": null,
+      "required": false,
+      "cite": "SN74HC595 datasheet SCLS041J, Fig. 9-1, p. 13"
+    }
+  ],
+  "layout": [
+    {
+      "rule": "Place the VCC bypass capacitor as close to the VCC pin as possible.",
+      "kind": "placement",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "cite": "SN74HC595 datasheet SCLS041J, §10, p. 15"
+    },
+    {
+      "rule": "Never leave an input floating. Tie every unused input to VCC or GND, whichever suits its function.",
+      "kind": "other",
+      "pins": [
+        "SER",
+        "SRCLK",
+        "RCLK",
+        "~{SRCLR}",
+        "~{OE}"
+      ],
+      "cite": "SN74HC595 datasheet SCLS041J, §6.3 note 1, p. 4; §11.1, p. 15"
+    },
+    {
+      "rule": "The outputs make fast edges into light loads. Keep output traces and loads in mind to prevent ringing, and avoid bus contention.",
+      "kind": "routing",
+      "pins": [
+        "QA",
+        "QH'"
+      ],
+      "cite": "SN74HC595 datasheet SCLS041J, §9.2.1, p. 13"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "VCC",
+      "note": "Recommended supply is 2 V to 6 V (5 V nominal); absolute maximum is 7 V. Inputs and outputs should stay between 0 V and VCC.",
+      "cite": "SN74HC595 datasheet SCLS041J, §6.1 and §6.3, p. 4"
+    },
+    {
+      "pin": "GND",
+      "note": "Continuous current through VCC or GND is limited to ±70 mA absolute maximum. That is the budget for all eight outputs together.",
+      "cite": "SN74HC595 datasheet SCLS041J, §6.1, p. 4; §9.2.2, p. 14"
+    },
+    {
+      "pin": "~{OE}",
+      "note": "Output enable, active low. High puts QA–QH in high impedance; low lets them drive. It doesn't stop shifting or latching.",
+      "cite": "SN74HC595 datasheet SCLS041J, Table 8-1, p. 12"
+    },
+    {
+      "pin": "~{SRCLR}",
+      "note": "Shift-register clear, active low. Low clears the shift register, not the storage register, which takes the cleared data only on the next RCLK rise. Hold it high (for example tied to VCC) for normal shifting.",
+      "cite": "SN74HC595 datasheet SCLS041J, Table 8-1, p. 12; §6.6, p. 6"
+    },
+    {
+      "pin": "SRCLK",
+      "note": "Shift clock, positive-edge triggered: SER moves into the first stage on each rising edge. Maximum clock rate at 4.5 V is 25 MHz across −40 °C to 85 °C.",
+      "cite": "SN74HC595 datasheet SCLS041J, §8.1, p. 11; §6.6, p. 6"
+    },
+    {
+      "pin": "RCLK",
+      "note": "Storage (latch) clock, positive-edge triggered: copies the shift register to QA–QH. If RCLK is tied to SRCLK, the storage register is always one clock pulse behind the shift register.",
+      "cite": "SN74HC595 datasheet SCLS041J, §8.1, p. 11; §6.6 note 1, p. 6"
+    },
+    {
+      "pin": "QH'",
+      "note": "Serial output, for cascading into the next chip's SER. It is not three-stated by ~{OE}, and it is specified at 4 mA at 4.5 V, against 6 mA for QA–QH.",
+      "cite": "SN74HC595 datasheet SCLS041J, Functional Block Diagram, p. 11; §6.5, p. 5"
+    },
+    {
+      "pin": "QA",
+      "note": "QA–QH are 3-state outputs rated ±35 mA continuous each (absolute maximum). They are specified for ±6 mA at 4.5 V (VOH ≥ 3.84 V, VOL ≤ 0.33 V across −40 °C to 85 °C). Do not pull them above VCC.",
+      "cite": "SN74HC595 datasheet SCLS041J, §6.1, p. 4; §6.5, p. 5; §9.2.2, p. 14"
+    }
+  ],
+  "mistakes": [
+    "Leaving ~{OE}, ~{SRCLR} or another unused input floating. All unused inputs must be held at VCC or GND (SCLS041J §6.3 note 1, p. 4; §11.1, p. 15).",
+    "Driving many LEDs at once beyond the chip's limits: 35 mA per output and 70 mA total through VCC or GND (SCLS041J §6.1, p. 4; §9.2.2, p. 14).",
+    "Driving a 5 V-powered chip from 3.3 V logic. At VCC = 4.5 V an input needs at least 3.15 V to read as high (SCLS041J §6.3, p. 4).",
+    "Expecting the outputs to change while shifting. QA–QH update only on a rising RCLK edge (SCLS041J Table 8-1, p. 12).",
+    "Pulling outputs above VCC, for example through a load on a higher supply (SCLS041J §6.3, p. 4; §9.2.2, p. 14)."
+  ]
+}

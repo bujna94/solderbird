@@ -1,0 +1,123 @@
+revision 0 unrouted 75
+problems 1
+  0 todo 75 connections aren't routed yet. parts [] at -
+problemParts []
+drc 34
+  unrouted VBUS_P1 has 1 unrouted connection. at (13540000,30500000) parts [J5#5 C17#42] pins [J5#5.1 C17#42.1] tracks [] vias [] holes [] nets [VBUS_P1#23] layer - measured - required - missing 1
+  unrouted USB_DN1_D- has 1 unrouted connection. at (19402500,37050000) parts [U8#60 J5#5] pins [U8#60.3 J5#5.2] tracks [] vias [] holes [] nets [USB_DN1_D-#31] layer - measured - required - missing 1
+  unrouted VBUS_P2 has 2 unrouted connections. at (21000000,13540000) parts [J4#4 C22#47 U9#61] pins [J4#4.1 C22#47.1 U9#61.5] tracks [] vias [] holes [] nets [VBUS_P2#24] layer - measured - required - missing 2
+  unrouted USB_DN1_D+ has 1 unrouted connection. at (21677500,38950000) parts [U8#60] pins [U8#60.6 U8#60.1] tracks [] vias [] holes [] nets [USB_DN1_D+#32] layer - measured - required - missing 1
+  unrouted +5V has 6 unrouted connections. at (33137500,21325000) parts [U2#6 U3#7 C15#40 C16#41 F1#54 C13#38 U6#10 C26#64] pins [U2#6.5 U3#7.5 C15#40.1 C16#41.1 F1#54.2 C13#38.1 U6#10.3 U6#10.1 C26#64.1] tracks [] vias [] holes [] nets [+5V#2] layer - measured - required - missing 6
+  unrouted VBUS has 3 unrouted connections. at (34387500,32090000) parts [U7#56 C28#67 J1#1 D2#55] pins [U7#56.5 C28#67.1 J1#1.A4 J1#1.A9 D2#55.1] tracks [] vias [] holes [] nets [VBUS#1] layer - measured - required - missing 3
+  unrouted XTALIN has 1 unrouted connection. at (35390000,29587500) parts [R1#15 C1#13] pins [R1#15.1 C1#13.1] tracks [] vias [] holes [] nets [XTALIN#6] layer - measured - required - missing 1
+  unrouted USB_DN4_D- has 2 unrouted connections. at (37062500,21000000) parts [U1#0 J3#3 U11#63] pins [U1#0.8 J3#3.2 U11#63.3] tracks [] vias [] holes [] nets [USB_DN4_D-#37] layer - measured - required - missing 2
+  unrouted USB_DN3_D+ has 2 unrouted connections. at (37062500,21500000) parts [U1#0 J2#2 U10#62] pins [U1#0.7 J2#2.3 U10#62.1] tracks [] vias [] holes [] nets [USB_DN3_D+#36] layer - measured - required - missing 2
+  unrouted USB_DN3_D- has 2 unrouted connections. at (37062500,22000000) parts [U1#0 J2#2 U10#62] pins [U1#0.6 J2#2.2 U10#62.3] tracks [] vias [] holes [] nets [USB_DN3_D-#35] layer - measured - required - missing 2
+  unrouted +3V3 has 8 unrouted connections. at (37062500,22500000) parts [U1#0 C5#19 C9#23 R3#26 C10#24 R16#52 R17#53 R15#51] pins [U1#0.5 C5#19.1 U1#0.10 U1#0.15 C9#23.1 R3#26.1 U1#0.36 C10#24.1 R16#52.1 R17#53.1 R15#51.1] tracks [] vias [] holes [] nets [+3V3#3] layer - measured - required - missing 8
+  unrouted USB_DN2_D+ has 3 unrouted connections. at (37062500,23000000) parts [U1#0 J4#4 U9#61] pins [U1#0.4 J4#4.3 U9#61.6 U9#61.1] tracks [] vias [] holes [] nets [USB_DN2_D+#34] layer - measured - required - missing 3
+  unrouted USB_DN2_D- has 2 unrouted connections. at (37062500,23500000) parts [U1#0 J4#4 U9#61] pins [U1#0.3 J4#4.2 U9#61.4] tracks [] vias [] holes [] nets [USB_DN2_D-#33] layer - measured - required - missing 2
+  unrouted GND has 15 unrouted connections. at (38230000,17812500) parts [C6#20 C4#18 R13#37 C15#40 C12#27 C11#25 C7#21 R12#36 R8#32 C3#17 C5#19 J1#1 R18#57 C21#46 U4#8 C9#23 C8#22 C2#14 R6#30 C28#67 U7#56 C16#41 C25#59 C13#38 C19#44 U10#62 J4#4 C18#43] pins [C6#20.2 C4#18.2 R13#37.2 C15#40.2 C12#27.2 C11#25.2 C7#21.2 R12#36.2 R8#32.2 C3#17.2 C5#19.2 J1#1.A1 R18#57.2 C21#46.2 U4#8.2 C9#23.2 C8#22.2 C2#14.2 R6#30.2 C28#67.2 U7#56.2 C16#41.2 C25#59.2 C13#38.2 C19#44.2 U10#62.2 J4#4.SH C18#43.2] tracks [] vias [] holes [] nets [GND#0] layer - measured - required - missing 15
+  unrouted RBIAS has 1 unrouted connection. at (38500000,25437500) parts [U1#0 R2#16] pins [U1#0.35 R2#16.1] tracks [] vias [] holes [] nets [RBIAS#8] layer - measured - required - missing 1
+  unrouted PRTPWR1 has 2 unrouted connections. at (39000000,19562500) parts [U1#0 R10#34 U4#8] pins [U1#0.12 R10#34.1 U4#8.4] tracks [] vias [] holes [] nets [PRTPWR1#15] layer - measured - required - missing 2
+  unrouted PLLFILT has 1 unrouted connection. at (39000000,25437500) parts [U1#0 C3#17] pins [U1#0.34 C3#17.1] tracks [] vias [] holes [] nets [PLLFILT#9] layer - measured - required - missing 1
+  unrouted OCS_N1 has 1 unrouted connection. at (39500000,19562500) parts [U1#0 U4#8] pins [U1#0.13 U4#8.3] tracks [] vias [] holes [] nets [OCS_N1#19] layer - measured - required - missing 1
+  unrouted CRFILT has 1 unrouted connection. at (40000000,19562500) parts [U1#0 C4#18] pins [U1#0.14 C4#18.1] tracks [] vias [] holes [] nets [CRFILT#10] layer - measured - required - missing 1
+  unrouted XTALOUT has 1 unrouted connection. at (40000000,25437500) parts [U1#0 C2#14] pins [U1#0.32 C2#14.1] tracks [] vias [] holes [] nets [XTALOUT#7] layer - measured - required - missing 1
+  unrouted USB_UP_D+ has 3 unrouted connections. at (40500000,25437500) parts [U1#0 U7#56 J1#1] pins [U1#0.31 U7#56.6 J1#1.B6 J1#1.A6] tracks [] vias [] holes [] nets [USB_UP_D+#27] layer - measured - required - missing 3
+  unrouted PRTPWR2 has 1 unrouted connection. at (41000000,19562500) parts [U1#0 U2#6] pins [U1#0.16 U2#6.4] tracks [] vias [] holes [] nets [PRTPWR2#16] layer - measured - required - missing 1
+  unrouted CC1 has 1 unrouted connection. at (41250000,37090000) parts [J1#1 R18#57] pins [J1#1.A5 R18#57.1] tracks [] vias [] holes [] nets [CC1#29] layer - measured - required - missing 1
+  unrouted OCS_N2 has 1 unrouted connection. at (41500000,19562500) parts [U1#0 U2#6] pins [U1#0.17 U2#6.3] tracks [] vias [] holes [] nets [OCS_N2#20] layer - measured - required - missing 1
+  unrouted PRTPWR3 has 1 unrouted connection. at (42000000,19562500) parts [U1#0 U3#7] pins [U1#0.18 U3#7.4] tracks [] vias [] holes [] nets [PRTPWR3#17] layer - measured - required - missing 1
+  unrouted OCS_N3 has 2 unrouted connections. at (42937500,20500000) parts [U1#0 U3#7 R16#52] pins [U1#0.19 U3#7.3 R16#52.2] tracks [] vias [] holes [] nets [OCS_N3#21] layer - measured - required - missing 2
+  unrouted PRTPWR4 has 1 unrouted connection. at (42937500,21000000) parts [U1#0 R13#37] pins [U1#0.20 R13#37.1] tracks [] vias [] holes [] nets [PRTPWR4#18] layer - measured - required - missing 1
+  unrouted NON_REM1 has 1 unrouted connection. at (42937500,22000000) parts [U1#0 R9#33] pins [U1#0.22 R9#33.1] tracks [] vias [] holes [] nets [NON_REM1#14] layer - measured - required - missing 1
+  unrouted CFG_SEL0 has 1 unrouted connection. at (42937500,23000000) parts [U1#0 R7#31] pins [U1#0.24 R7#31.1] tracks [] vias [] holes [] nets [CFG_SEL0#12] layer - measured - required - missing 1
+  unrouted CFG_SEL1 has 1 unrouted connection. at (42937500,23500000) parts [U1#0 R8#32] pins [U1#0.25 R8#32.1] tracks [] vias [] holes [] nets [CFG_SEL1#13] layer - measured - required - missing 1
+  unrouted VBUS_P3 has 2 unrouted connections. at (51382500,17575000) parts [C23#48 U3#7 C19#44] pins [C23#48.1 U3#7.1 C19#44.1] tracks [] vias [] holes [] nets [VBUS_P3#25] layer - measured - required - missing 2
+  unrouted OCS_N4 has 1 unrouted connection. at (52862500,19425000) parts [U5#9 R17#53] pins [U5#9.3 R17#53.2] tracks [] vias [] holes [] nets [OCS_N4#22] layer - measured - required - missing 1
+  unrouted VBUS_P4 has 2 unrouted connections. at (60200000,21540000) parts [C20#45 U5#9 C24#49] pins [C20#45.1 U5#9.1 C24#49.1] tracks [] vias [] holes [] nets [VBUS_P4#26] layer - measured - required - missing 2
+  unrouted LED_A has 1 unrouted connection. at (70037500,38625000) parts [D1#11 R20#66] pins [D1#11.2 R20#66.2] tracks [] vias [] holes [] nets [LED_A#39] layer - measured - required - missing 1
+ratsnest 75
+  GND#0 C6#20.2 C4#18.2 (38230000,17812500) (40480000,17812500)
+  GND#0 R13#37.2 C15#40.2 (50197500,23000000) (51162500,24825000)
+  GND#0 C12#27.2 C11#25.2 (47917500,25500000) (47137500,27500000)
+  GND#0 C4#18.2 C7#21.2 (40480000,17812500) (42730000,17812500)
+  GND#0 R12#36.2 R8#32.2 (50010000,17562500) (47697500,17750000)
+  GND#0 C3#17.2 C5#19.2 (35480000,25187500) (35542500,22750000)
+  GND#0 J1#1.A1 R18#57.2 (43200000,37090000) (41760000,35090000)
+  GND#0 C21#46.2 U4#8.2 (24092500,22825000) (24862500,20375000)
+  GND#0 C9#23.2 C8#22.2 (45480000,25437500) (45417500,22750000)
+  GND#0 C2#14.2 R6#30.2 (43480000,27187500) (43510000,30187500)
+  GND#0 C28#67.2 U7#56.2 (35680000,32090000) (32112500,32090000)
+  GND#0 C16#41.2 C25#59.2 (55912500,23325000) (57587500,26575000)
+  GND#0 C21#46.2 C13#38.2 (24092500,22825000) (27912500,23325000)
+  GND#0 C19#44.2 U10#62.2 (59800000,31540000) (64362500,28540000)
+  GND#0 J4#4.SH C18#43.2 (17930000,10830000) (11800000,12540000)
+  VBUS#1 U7#56.5 C28#67.1 (34387500,32090000) (34720000,32090000)
+  VBUS#1 J1#1.A4 J1#1.A9 (42400000,37090000) (37600000,37090000)
+  VBUS#1 U7#56.5 D2#55.1 (34387500,32090000) (27600000,38090000)
+  +5V#2 U2#6.5 U3#7.5 (33137500,21325000) (49137500,21325000)
+  +5V#2 C15#40.1 C16#41.1 (49612500,24825000) (54362500,23325000)
+  +5V#2 C15#40.1 F1#54.2 (49612500,24825000) (49800000,33090000)
+  +5V#2 C13#38.1 U6#10.3 (26362500,23325000) (9612500,38675000)
+  +5V#2 U6#10.3 U6#10.1 (9612500,38675000) (9612500,40575000)
+  +5V#2 U6#10.1 C26#64.1 (9612500,40575000) (8837500,42575000)
+  +3V3#3 U1#0.5 C5#19.1 (37062500,22500000) (34582500,22750000)
+  +3V3#3 U1#0.10 U1#0.15 (38000000,19562500) (40500000,19562500)
+  +3V3#3 C9#23.1 R3#26.1 (44520000,25437500) (46677500,24000000)
+  +3V3#3 U1#0.5 U1#0.36 (37062500,22500000) (38000000,25437500)
+  +3V3#3 C5#19.1 C10#24.1 (34582500,22750000) (33520000,26687500)
+  +3V3#3 R3#26.1 R16#52.1 (46677500,24000000) (52852500,24925000)
+  +3V3#3 R16#52.1 R17#53.1 (52852500,24925000) (53602500,17675000)
+  +3V3#3 C5#19.1 R15#51.1 (34582500,22750000) (26852500,17675000)
+  XTALIN#6 R1#15.1 C1#13.1 (35390000,29587500) (35770000,26687500)
+  XTALOUT#7 U1#0.32 C2#14.1 (40000000,25437500) (42520000,27187500)
+  RBIAS#8 U1#0.35 R2#16.1 (38500000,25437500) (35490000,28187500)
+  PLLFILT#9 U1#0.34 C3#17.1 (39000000,25437500) (34520000,25187500)
+  CRFILT#10 U1#0.14 C4#18.1 (40000000,19562500) (39520000,17812500)
+  CFG_SEL0#12 U1#0.24 R7#31.1 (42937500,23000000) (44177500,18000000)
+  CFG_SEL1#13 U1#0.25 R8#32.1 (42937500,23500000) (46677500,17750000)
+  NON_REM1#14 U1#0.22 R9#33.1 (42937500,22000000) (48927500,27000000)
+  PRTPWR1#15 U1#0.12 R10#34.1 (39000000,19562500) (34990000,18312500)
+  PRTPWR1#15 R10#34.1 U4#8.4 (34990000,18312500) (27137500,19425000)
+  PRTPWR2#16 U1#0.16 U2#6.4 (41000000,19562500) (33137500,19425000)
+  PRTPWR3#17 U1#0.18 U3#7.4 (42000000,19562500) (49137500,19425000)
+  PRTPWR4#18 U1#0.20 R13#37.1 (42937500,21000000) (49177500,23000000)
+  OCS_N1#19 U1#0.13 U4#8.3 (39500000,19562500) (24862500,19425000)
+  OCS_N2#20 U1#0.17 U2#6.3 (41500000,19562500) (30862500,19425000)
+  OCS_N3#21 U1#0.19 U3#7.3 (42937500,20500000) (46862500,19425000)
+  OCS_N3#21 U3#7.3 R16#52.2 (46862500,19425000) (53872500,24925000)
+  OCS_N4#22 U5#9.3 R17#53.2 (52862500,19425000) (54622500,17675000)
+  VBUS_P1#23 J5#5.1 C17#42.1 (13540000,30500000) (20740000,30500000)
+  VBUS_P2#24 J4#4.1 C22#47.1 (21000000,13540000) (29132500,17825000)
+  VBUS_P2#24 J4#4.1 U9#61.5 (21000000,13540000) (12637500,5540000)
+  VBUS_P3#25 C23#48.1 U3#7.1 (51382500,17575000) (46862500,21325000)
+  VBUS_P3#25 U3#7.1 C19#44.1 (46862500,21325000) (54200000,31540000)
+  VBUS_P4#26 C20#45.1 U5#9.1 (60200000,21540000) (52862500,21325000)
+  VBUS_P4#26 U5#9.1 C24#49.1 (52862500,21325000) (51632500,23075000)
+  USB_UP_D+#27 U1#0.31 U7#56.6 (40500000,25437500) (34387500,33040000)
+  USB_UP_D+#27 U7#56.6 J1#1.B6 (34387500,33040000) (39250000,37090000)
+  USB_UP_D+#27 J1#1.B6 J1#1.A6 (39250000,37090000) (40250000,37090000)
+  CC1#29 J1#1.A5 R18#57.1 (41250000,37090000) (40740000,35090000)
+  USB_DN1_D-#31 U8#60.3 J5#5.2 (19402500,37050000) (13540000,28000000)
+  USB_DN1_D+#32 U8#60.6 U8#60.1 (21677500,38950000) (19402500,38950000)
+  USB_DN2_D-#33 U1#0.3 J4#4.2 (37062500,23500000) (23500000,13540000)
+  USB_DN2_D-#33 J4#4.2 U9#61.4 (23500000,13540000) (12637500,4590000)
+  USB_DN2_D+#34 U1#0.4 J4#4.3 (37062500,23000000) (25500000,13540000)
+  USB_DN2_D+#34 J4#4.3 U9#61.6 (25500000,13540000) (12637500,6490000)
+  USB_DN2_D+#34 U9#61.6 U9#61.1 (12637500,6490000) (10362500,6490000)
+  USB_DN3_D-#35 U1#0.6 J2#2.2 (37062500,22000000) (42500000,13540000)
+  USB_DN3_D-#35 J2#2.2 U10#62.3 (42500000,13540000) (64362500,27590000)
+  USB_DN3_D+#36 U1#0.7 J2#2.3 (37062500,21500000) (44500000,13540000)
+  USB_DN3_D+#36 J2#2.3 U10#62.1 (44500000,13540000) (64362500,29490000)
+  USB_DN4_D-#37 U1#0.8 J3#3.2 (37062500,21000000) (61500000,13540000)
+  USB_DN4_D-#37 J3#3.2 U11#63.3 (61500000,13540000) (70362500,18590000)
+  LED_A#39 D1#11.2 R20#66.2 (70037500,38625000) (46010000,30937500)
+deadCopper tracks [0 1 2 3 4 5 6 7 14 15 21 22 23 24 25 35 36 47 56 57 63 72 73 74 75 76 77 90 91 92 93 94 95 104 119 120 121 122 123 124 127 128 130 131 132 133 134 135 136 137 138 148 149 150 151 152 174 175 176 177 178 193 194 195 196 197 207 227 228 229 240 241 246 247 249 250 251 252 253 254 255 256 263 269 270 271 280 281 282 283 284 285 286 287 296 297 298 299 300 301 302 303 312 313 314 315 316 317 326 327 328 335 336 337 344 345 346 347 348 359 360 361 367 368 369 370 371 372 373 374 375 378 379 380 381 396 397 398 399 400 401 402 403 405 406 407 414 415 416 417 418 419 420 423 424 425 426 427 439 440 441 442 443 444 447 463 464 465 470 471 472 473 474 475 476 477 478 479 487 496 497 498 500 501 502 503 504 505 506 507 508 509 526 527 528 529 530 533 534 535 536 537 538 539 540 541 542 543 544 545 546 550 551 552 553 554 555 556 557 559 560 561 562 563 564 565 566 567 572 573 574 575 576 577 578 584 602 603 604 607 622 623 631 639 647 654 655 671 679 685 694 695 724 725 726 727 744 745 751 752 755]
+deadCopper vias [4 8 20 23 26 27 28 29 32 33 36 45 49 50]
+deadCopper nets [+3V3#3 +5V#2 CC1#29 CFG_SEL0#12 CFG_SEL1#13 CRFILT#10 GND#0 LED_A#39 NON_REM1#14 OCS_N1#19 OCS_N2#20 OCS_N3#21 PLLFILT#9 PRTPWR1#15 PRTPWR2#16 PRTPWR3#17 PRTPWR4#18 RBIAS#8 USB_DN1_D-#31 USB_DN2_D+#34 USB_DN2_D-#33 USB_DN3_D+#36 USB_DN3_D-#35 USB_DN4_D-#37 USB_UP_D+#27 VBUS#1 VBUS_P1#23 VBUS_P2#24 VBUS_P3#25 VBUS_P4#26 XTALIN#6 XTALOUT#7]
+placement 0
+broken nets [+3V3#3 +5V#2 CC1#29 CFG_SEL0#12 CFG_SEL1#13 CRFILT#10 GND#0 LED_A#39 NON_REM1#14 OCS_N1#19 OCS_N2#20 OCS_N3#21 PLLFILT#9 PRTPWR1#15 PRTPWR2#16 PRTPWR3#17 PRTPWR4#18 RBIAS#8 USB_DN1_D-#31 USB_DN2_D+#34 USB_DN2_D-#33 USB_DN3_D+#36 USB_DN3_D-#35 USB_DN4_D-#37 USB_UP_D+#27 VBUS#1 VBUS_P1#23 VBUS_P2#24 VBUS_P3#25 VBUS_P4#26 XTALIN#6 XTALOUT#7] connections 73 parts [J1#1 J2#2 J3#3 J4#4 J5#5 U1#0]
+fills 2
+  zone 0 polygons 2 points 9947 digest eb1a28ee4b9ae2f4
+  zone 1 polygons 2 points 9903 digest 81251deffca6c39e

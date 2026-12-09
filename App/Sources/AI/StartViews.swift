@@ -1,0 +1,31 @@
+import PCBCore
+import SwiftUI
+
+/// Progress of Start (or any AI step outside the Describe card), with Cancel.
+struct AIActivityBar: View {
+    let editor: EditorModel
+
+    var body: some View {
+        if let activity = editor.aiActivity, !editor.showsDescribePanel {
+            HStack(spacing: Theme.Spacing.regular) {
+                ProgressView()
+                    .controlSize(.small)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(activity.title)
+                        .font(.callout.weight(.medium))
+                    Text(activity.detail.isEmpty ? "Working…" : activity.detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .frame(maxWidth: 420, alignment: .leading)
+                }
+                Button("Cancel") { editor.cancelStart() }
+                    .controlSize(.small)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .glassEffect(.regular, in: .capsule)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+        }
+    }
+}

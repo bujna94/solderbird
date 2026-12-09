@@ -1,0 +1,270 @@
+{
+  "layout" : [
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §12, p. 32; §13.1, p. 33",
+      "kind" : "placement",
+      "pins" : [
+        "VCC",
+        "GND"
+      ],
+      "rule" : "Place the 100 nF bypass capacitor and the bulk capacitor as close as possible to VCC and GND."
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §13.1, p. 33",
+      "kind" : "grounding",
+      "pins" : [
+        "VCC",
+        "GND"
+      ],
+      "rule" : "Use VCC and ground planes to keep supply inductance low."
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §13.1, p. 33",
+      "kind" : "grounding",
+      "pins" : [
+        "VCC",
+        "GND"
+      ],
+      "rule" : "Connect each bypass capacitor and each protection device to VCC and GND with at least two vias."
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §13.1, p. 33",
+      "kind" : "placement",
+      "pins" : [
+        "CANH",
+        "CANL"
+      ],
+      "rule" : "Place the bus TVS, filter capacitors and termination as close to the bus connector as possible."
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §13.1, p. 33",
+      "kind" : "routing",
+      "pins" : [
+        "CANH",
+        "CANL"
+      ],
+      "rule" : "Put the protection parts in line with the CANH/CANL path, so transient current never has to branch off the signal route to reach them."
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §13.1, p. 33",
+      "kind" : "routing",
+      "pins" : [
+        "CANH",
+        "CANL"
+      ],
+      "rule" : "Use high-frequency layout practice on the bus side, because ESD and EFT energy spans about 3 MHz to 3 GHz."
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §11.2.1.1, p. 26; §11.2.1.3, p. 28",
+      "kind" : "routing",
+      "pins" : [
+        "CANH",
+        "CANL"
+      ],
+      "rule" : "Keep unterminated stubs from the node to the bus as short as possible (ISO 11898 maximum is 0.3 m)."
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, Figure 44, p. 34",
+      "kind" : "routing",
+      "pins" : [
+        "Vref"
+      ],
+      "rule" : "Vref can be routed under the device to the split-termination centre tap."
+    }
+  ],
+  "mistakes" : [
+    "Pulling Rs high or leaving it floating: above 0.75·VCC the SN65HVD230 is in listen-only standby and never drives the bus (SLOS346O, Table 2, p. 23; §13.1, p. 33).",
+    "Driving D from 5 V logic or running VCC above 3.6 V: D and R are limited to VCC + 0.5 V (SLOS346O, §8.1, p. 5; §8.3, p. 6).",
+    "Putting the 120 Ω termination on a board that can be unplugged, or terminating nodes that are not at the bus ends (SLOS346O, §11.2.1.1, p. 26; §13.1, p. 33).",
+    "Under-rating the termination resistors: a supply shorted across them can push far more current than the transceiver limit (SLOS346O, §11.2.1.1, p. 27).",
+    "Placing the TVS away from the connector or off the signal path, which lets transients spread across the board (SLOS346O, §13.1, p. 33)."
+  ],
+  "part" : "SN65HVD230 CAN Transceiver",
+  "pinNotes" : [
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, Pin Functions p. 5; §8.3 p. 6; §8.10 p. 9; Table 2 p. 23",
+      "note" : "Mode select; do not leave floating. Below 1.2 V (strong pull-down to GND) gives high-speed mode. 10–100 kΩ to GND gives slope control. Above 0.75·VCC gives listen-only standby with the driver off. Keep the voltage between 0 and VCC; it can sink up to 450 µA in high-speed mode.",
+      "pin" : "Rs"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, Pin Functions p. 5; §8.1 p. 5; Table 3 p. 23; §13.1 p. 33",
+      "note" : "TXD input: low gives dominant and high gives recessive. An open input reads recessive, but the internal bias is weak, so use a 1–10 kΩ pull-up with open-drain hosts. Input limit is VCC + 0.5 V and VIH is 2 V, so use 3.3 V logic.",
+      "pin" : "D"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §8.1 p. 5; §8.3 p. 6; Table 4 p. 23",
+      "note" : "RXD output to the CAN controller: low means dominant. It reads high when the bus is open. Recommended maximum output current is ±8 mA; absolute maximum is ±11 mA.",
+      "pin" : "R"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §10.3.1 p. 20; §8.10 p. 9; §13.1 p. 33",
+      "note" : "VCC/2 reference output. Connect it to the split-termination centre tap, or leave it floating if unused. It is only 0.4–0.6·VCC at ±50 µA load.",
+      "pin" : "Vref"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §8.1 p. 5; §8.3 p. 6",
+      "note" : "3.0–3.6 V supply (absolute maximum 6 V); do not run it from 5 V.",
+      "pin" : "VCC"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §8.1 p. 5; §8.3 p. 6",
+      "note" : "Absolute maximum is −4 V to 16 V. Operating common-mode range is −2 V to 7 V.",
+      "pin" : "CANH"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §8.1 p. 5; §8.3 p. 6",
+      "note" : "Absolute maximum is −4 V to 16 V. Operating common-mode range is −2 V to 7 V.",
+      "pin" : "CANL"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "SLOS346O – March 2001 – Revised April 2018",
+      "title" : "SN65HVD23x 3.3-V CAN Bus Transceivers (SN65HVD230, SN65HVD231, SN65HVD232)",
+      "url" : "http://www.ti.com/lit/ds/symlink/sn65hvd230.pdf"
+    }
+  ],
+  "summary" : "The SN65HVD230 is a 3.3 V CAN transceiver. VCC must be 3.0–3.6 V and decoupled with 100 nF placed right at VCC/GND. The Rs pin sets the mode and must not be left floating. Tie it low or through 10–100 kΩ to GND so the driver can transmit, because a high level on Rs puts the part in listen-only standby. Put the bus TVS, filter capacitors and any termination at the connector, keep stubs short, and fit 120 Ω termination only on boards at the ends of the bus.",
+  "supportParts" : [
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §12, p. 32; §13.1, p. 33",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VCC"
+      ],
+      "placement" : "As close to the VCC and GND pins as possible, with at least two vias per pad",
+      "required" : true,
+      "role" : "VCC decoupling",
+      "value" : "100 nF ceramic"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §13.1, p. 33; Figure 44, p. 34",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VCC"
+      ],
+      "placement" : "As close as possible to the VCC pin",
+      "required" : false,
+      "role" : "VCC bulk capacitor (C3 in layout example)",
+      "value" : "not specified"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §10.4.2, p. 21; Pin Functions, p. 5",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "Rs"
+      ],
+      "placement" : "Between Rs and GND or a logic-low GPIO",
+      "required" : false,
+      "role" : "Slope-control resistor on Rs (slope-control mode)",
+      "value" : "10 kΩ to 100 kΩ (10 kΩ ≈ 15 V/µs, 100 kΩ ≈ 2 V/µs)"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §13.1, p. 33",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "Rs"
+      ],
+      "placement" : "At the Rs pin (C4 pads can hold it when the mode pin isn't used)",
+      "required" : false,
+      "role" : "Mode-pin bias resistor on Rs (strong pull-down for high-speed mode when not driven by a GPIO)",
+      "value" : "1 kΩ to 10 kΩ"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §13.1, p. 33",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "D"
+      ],
+      "placement" : "At the D pin (R1 in layout example)",
+      "required" : false,
+      "role" : "Pull-up on D when the host TXD is open-drain",
+      "value" : "1 kΩ to 10 kΩ"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §13.1, p. 33",
+      "kind" : "resistor",
+      "pins" : [
+        "D",
+        "R",
+        "Rs"
+      ],
+      "placement" : "In series with each digital line",
+      "required" : false,
+      "role" : "Series current-limit resistors on digital lines (R1–R4 in layout example)",
+      "value" : "not specified"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §13.1, p. 33",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "D",
+        "Rs"
+      ],
+      "placement" : "Close to the input side of the I/O",
+      "required" : false,
+      "role" : "Noise filter capacitors on digital I/O (C1, C4 in layout example)",
+      "value" : "not specified"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §11.2.1.1, pp. 26–27",
+      "kind" : "resistor",
+      "otherEnd" : "CANL",
+      "pins" : [
+        "CANH"
+      ],
+      "placement" : "Across CANH–CANL only at the two physical ends of the bus",
+      "required" : false,
+      "role" : "Bus termination (end-of-bus nodes only)",
+      "value" : "120 Ω; choose the power rating for the case where the supply shorts across it"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §11.2.1.1, p. 27; §13.1, p. 33",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "CANH",
+        "CANL"
+      ],
+      "placement" : "Near the bus connector; the centre tap can also connect to Vref",
+      "required" : false,
+      "role" : "Split termination: two resistors with centre-tap capacitor to GND (R7, R8, C7)",
+      "value" : "2 × 60 Ω (RTERM/2) plus CSPLIT to GND, capacitor value not specified"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §11.2.2.1–11.2.2.2, p. 29; §13.1, p. 33",
+      "kind" : "diode",
+      "otherEnd" : "GND",
+      "pins" : [
+        "CANH",
+        "CANL"
+      ],
+      "placement" : "At the bus connector J1, in line with the signal path",
+      "required" : false,
+      "role" : "Bus TVS protection (D1; bidirectional diode or varistor)",
+      "value" : "bidirectional TVS, low capacitance"
+    },
+    {
+      "cite" : "SN65HVD23x datasheet SLOS346O, §13.1, p. 33; Figure 44, p. 34",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "CANH",
+        "CANL"
+      ],
+      "placement" : "As close to the bus connector as possible",
+      "required" : false,
+      "role" : "Bus filter capacitors (C8, C9)",
+      "value" : "not specified"
+    }
+  ],
+  "symbols" : [
+    "Interface_CAN_LIN:SN65HVD230"
+  ]
+}

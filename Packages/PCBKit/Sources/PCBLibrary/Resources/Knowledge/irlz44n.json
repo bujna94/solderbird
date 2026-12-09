@@ -1,0 +1,67 @@
+{
+  "symbols": [
+    "Transistor_FET:IRLZ44N"
+  ],
+  "part": "IRLZ44N Logic-Level N-MOSFET (TO-220)",
+  "sources": [
+    {
+      "title": "International Rectifier (Infineon) IRLZ44NPbF HEXFET Power MOSFET",
+      "url": "https://www.infineon.com/dgdl/irlz44npbf.pdf?fileId=5546d462533600a40153567217c32725",
+      "revision": "PD-94831, 11/11/03"
+    }
+  ],
+  "summary": "The IRLZ44N is a 55 V logic-level N-channel MOSFET in TO-220AB. Its pinout is 1 = gate, 2 = drain, 3 = source, and the tab is also the drain. RDS(on) is at most 22 mΩ at VGS = 10 V, 25 mΩ at 5 V and 35 mΩ at 4 V. The gate is limited to ±16 V. The 47 A and 110 W ratings are at a 25 °C case. Free-standing in air it has 62 °C/W junction-to-ambient, so high currents need a heatsink.",
+  "supportParts": [],
+  "layout": [
+    {
+      "rule": "Use the TO-220AB outline with lead 1 = gate, lead 2 = drain, lead 3 = source. The metal tab (4) is the drain, so isolate it from other heatsinked parts or a grounded chassis.",
+      "kind": "placement",
+      "pins": [
+        "G",
+        "D",
+        "S"
+      ],
+      "cite": "IRLZ44NPbF datasheet PD-94831, TO-220AB Lead Assignments, p. 8"
+    },
+    {
+      "rule": "Size heatsinking from the thermal resistances: 1.4 °C/W junction-to-case, 0.50 °C/W case-to-sink (flat, greased) and 62 °C/W junction-to-ambient without a heatsink. Mount it with an M3 or 6-32 screw at up to 1.1 N·m.",
+      "kind": "thermal",
+      "pins": [
+        "D"
+      ],
+      "cite": "IRLZ44NPbF datasheet PD-94831, Absolute Maximum Ratings and Thermal Resistance, p. 1"
+    },
+    {
+      "rule": "Make the drain and source traces wide enough for the load current. Continuous drain current is 47 A at a 25 °C case and 33 A at 100 °C, but only with VGS at 10 V.",
+      "kind": "routing",
+      "pins": [
+        "D",
+        "S"
+      ],
+      "cite": "IRLZ44NPbF datasheet PD-94831, Absolute Maximum Ratings, p. 1"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "G",
+      "note": "Gate-source voltage is ±16 V maximum. Threshold is 1.0–2.0 V at 250 µA. Total gate charge is up to 48 nC (at VGS = 5 V, ID = 25 A), and input capacitance is 1700 pF typical. RDS(on) is specified at VGS = 4.0 V, 5.0 V and 10 V.",
+      "cite": "IRLZ44NPbF datasheet PD-94831, Absolute Maximum Ratings, p. 1; Electrical Characteristics, p. 2"
+    },
+    {
+      "pin": "D",
+      "note": "Drain-source voltage is limited to 55 V. Continuous current (VGS = 10 V) is 47 A at a 25 °C case and 33 A at 100 °C, with 160 A pulsed. RDS(on) maximum is 22 mΩ at 10 V/25 A, 25 mΩ at 5 V/25 A and 35 mΩ at 4 V/21 A. Leakage is up to 25 µA at 55 V.",
+      "cite": "IRLZ44NPbF datasheet PD-94831, Absolute Maximum Ratings, p. 1; Electrical Characteristics, p. 2"
+    },
+    {
+      "pin": "S",
+      "note": "The body diode (source to drain) is rated 47 A continuous and 160 A pulsed, with VSD up to 1.3 V at 25 A. Reverse recovery is 80–120 ns.",
+      "cite": "IRLZ44NPbF datasheet PD-94831, Source-Drain Ratings and Characteristics, p. 2"
+    }
+  ],
+  "mistakes": [
+    "Expecting 47 A without a heatsink. That rating assumes a 25 °C case, and junction-to-ambient in free air is 62 °C/W (IRLZ44NPbF datasheet PD-94831, p. 1).",
+    "Driving the gate from a 3.3 V pin and expecting the datasheet on-resistance. RDS(on) is specified only down to VGS = 4.0 V, and the threshold alone can reach 2.0 V (IRLZ44NPbF datasheet PD-94831, Electrical Characteristics, p. 2).",
+    "Exceeding ±16 V on the gate, for example from a 24 V rail (IRLZ44NPbF datasheet PD-94831, Absolute Maximum Ratings, p. 1).",
+    "Forgetting that the tab is the drain: bolting it to a grounded chassis or a shared heatsink without an insulator shorts the drain (IRLZ44NPbF datasheet PD-94831, Lead Assignments, p. 8)."
+  ]
+}

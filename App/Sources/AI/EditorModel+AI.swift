@@ -1,0 +1,188 @@
+import Foundation
+import PCBAI
+import PCBCore
+
+/// Progress of a running AI step, shown in the UI.
+struct AIActivity: Equatable {
+    var title: String
+    /// The latest sentence of Claude's reasoning summary.
+    var detail = ""
+    fileprivate var buffer = ""
+
+    mutating func absorb(_ event: ClaudeStreamEvent) {
+        switch event {
+        case .thinking(let text):
+            buffer += text
+            // Show the last complete sentence, so the line doesn't flicker word by word.
+            let sentences = buffer.split(whereSeparator: { ".!?\n".contains($0) })
+            if sentences.count > 1, let last = sentences.dropLast().last {
+                detail = last.trimmingCharacters(in: .whitespacesAndNewlines)
+            }
+        case .toolCall(let name):
+            detail = name.replacingOccurrences(of: "_", with: " ").capitalized
+        case .text:
+            if detail.isEmpty { detail = "Writing the plan…" }
+        case .usage:
+            break
+        }
+    }
+}
+
+extension Intent {
+    /// Answers the user picked other than the recommended ones, by decision
+    /// ID: an option ID, or their own answer in words.
+    var answers: [String: String] {
+        Dictionary(decisions.compactMap { decision in
+            decision.chosen.flatMap { $0 == decision.recommended ? nil : $0 }.map { chosen in
+                (decision.id, chosen == Decision.ownAnswer ? "none of the options; the user's own answer: \"\(decision.ownAnswer ?? "")\"" : chosen)
+            }
+        // Decisions come from the model; two with one ID mustn't crash.
+        }, uniquingKeysWith: { first, _ in first })
+    }
+}
+
+extension EditorModel {
+    /// Plans the board from `description` with Claude and lays it out.
+    func planBoard(from description: String) {
+        let text = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, aiActivity == nil, let client = aiClient() else { return }
+        // The same description again: an update with the answers given.
+        let decisions = design.intent.description == text ? design.intent.decisions : []
+        let answers = design.intent.description == text ? design.intent.answers : [:]
+        let boardSize = boardIsRectangle ? design.intent.boardSize : nil
+        let model = AISettings.shared.designModel
+        let planner = DesignPlanner(client: client, model: model, library: library)
+        say(.user, decisions.isEmpty ? text : "Update the board with these answers.")
+        aiActivity = AIActivity(title: decisions.isEmpty ? "Planning your board…" : "Updating the plan…")
+        let progress: @Sendable (ClaudeStreamEvent) -> Void = { [weak self] event in
+            Task { @MainActor in self?.aiActivity?.absorb(event) }
+        }
+
+        let job = beginJob()
+        startTask = Task { [weak self] in
+            do {
+                let (plan, usage) = try await planner.plan(description: text, decisions: decisions, boardSize: boardSize, onEvent: progress)
+                guard let self, isCurrent(job) else { return }
+                aiActivity = nil
+                guard perform(plan.edit(library: library, description: text).byAI) else { return }
+                plannedAnswers = answers
+                showsDescribePanel = false
+                clearSelection()
+                zoomToFit()
+                var message = usage.cost(for: model) == nil
+                    ? "Planned with \(model.displayName) using \(Self.formatCost(usage, model))."
+                    : "Planned with \(model.displayName) for about \(Self.formatCost(usage, model))."
+                let planned = design.board.bounds
+                if let boardSize, planned.width != boardSize.width || planned.height != boardSize.height {
+                    message += " The parts don't fit on \(DimensionPicking.format(boardSize.width.millimeters)) × \(DimensionPicking.format(boardSize.height.millimeters)) mm, so the board is \(DimensionPicking.format(planned.width.millimeters)) × \(DimensionPicking.format(planned.height.millimeters)) mm" + (design.intent.decisions.contains { $0.id == "board-size" } ? "; see Questions." : ".")
+                } else if boardSize != nil {
+                    let size = "\(DimensionPicking.format(planned.width.millimeters)) × \(DimensionPicking.format(planned.height.millimeters)) mm"
+                    let waiting = partsOffBoard.count
+                    message += waiting == 0
+                        ? " Kept your \(size) board."
+                        : " Kept your \(size) board; \(waiting == 1 ? "1 part doesn't" : "\(waiting) parts don't") fit on it yet and \(waiting == 1 ? "waits" : "wait") beside it."
+                }
+                if !plan.missingParts.isEmpty {
+                    message += " \(plan.missingParts.count) part\(plan.missingParts.count == 1 ? " isn't" : "s aren't") in the library yet and \(plan.missingParts.count == 1 ? "is" : "are") shown as a placeholder."
+                }
+                reply(.claude, plan.summary.isEmpty ? message : plan.summary, footnote: plan.summary.isEmpty ? nil : message, notice: message)
+                if !design.intent.decisions.isEmpty {
+                    say(.questions, "Questions")
+                }
+            } catch {
+                self?.finish(job, failedWith: error)
+            }
+        }
+    }
+
+    /// Whether the user changed an answer since the board was planned.
+    var answersChanged: Bool {
+        design.intent.answers != plannedAnswers
+    }
+
+    /// What a run cost, or the tokens it used for a model whose prices
+    /// aren't known.
+    static func formatCost(_ usage: ClaudeUsage, _ model: AIModel) -> String {
+        guard let dollars = usage.cost(for: model) else {
+            let tokens = usage.totalTokens
+            return tokens < 1_000 ? "\(tokens) tokens" : "\(Int((Double(tokens) / 1_000).rounded()))k tokens"
+        }
+        return dollars < 0.01 ? "less than 1¢" : String(format: "$%.2f", dollars)
+    }
+}
+
+extension EditorModel {
+    /// Changes the board as the user asks ("add a buzzer on GPIO 4", "move
+    /// the buttons to the left edge"). Claude edits a copy; copper the change
+    /// invalidates is rerouted, and everything lands as one undoable step.
+    /// False when the request wasn't sent (busy, or no API key), so the
+    /// field it was typed in keeps it. `shown` is how the request reads in
+    /// the conversation, when that's shorter than what Claude is sent (a
+    /// question from the bring-up check, say).
+    @discardableResult
+    func askClaude(_ request: String, shown: String? = nil) -> Bool {
+        let text = request.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !text.isEmpty, aiActivity == nil, let client = aiClient() else { return false }
+        let model = AISettings.shared.designModel
+        let designer = CircuitDesigner(client: client, model: model, library: library)
+        let original = design
+        tool = .select
+        clearSelection()
+        say(.user, shown ?? text)
+        aiActivity = AIActivity(title: "Changing the board…")
+        aiActivity?.detail = shown ?? text
+        let progress: @Sendable (ClaudeStreamEvent) -> Void = { [weak self] event in
+            Task { @MainActor in self?.aiActivity?.absorb(event) }
+        }
+        let routingProgress: @Sendable (String) -> Void = { [weak self] text in
+            Task { @MainActor in self?.aiActivity?.detail = text }
+        }
+
+        let job = beginJob()
+        startTask = Task { [weak self] in
+            do {
+                let (result, usage) = try await designer.revise(original, request: text, onEvent: progress)
+                guard let self, isCurrent(job) else { return }
+                var changed = result.design
+                let rerouted = changed.clearCopper(invalidatedSince: original)
+                if rerouted && !changed.nets.isEmpty {
+                    aiActivity = AIActivity(title: "Routing the changes…")
+                    let routing = await Routing.route(changed, progress: routingProgress)
+                    guard isCurrent(job) else { return }
+                    guard !routing.cancelled else { aiActivity = nil; return }
+                    changed = routing.design
+                }
+                // Only a change gets checked; a question answered leaves the
+                // board as it was.
+                var check = DoubleCheck()
+                if changed != original {
+                    (changed, check) = try await doubleCheck(changed, designer: designer, onEvent: progress, routingProgress: routingProgress)
+                }
+                guard isCurrent(job) else { return }
+                aiActivity = nil
+                let final = changed
+                if final != original {
+                    guard design == original else {
+                        reply(.problem, Self.boardChangedMessage(model.provider.assistant))
+                        return
+                    }
+                    guard perform(DesignEdit(name: "Change from \(model.provider.assistant)") { $0 = final }.byAI) else { return }
+                }
+                var message = result.summary.isEmpty ? (final == original ? "Nothing changed." : "Done.") : result.summary
+                let cost = Self.formatCost(usage + check.usage, model)
+                let text = ([message] + result.notes).joined(separator: "\n\n")
+                // The notice keeps only the first note.
+                if let note = result.notes.first { message += " " + note }
+                let checked = final == original ? "" : "\(check.summary)\n"
+                reply(.claude, text, footnote: "\(checked)\(model.displayName) · \(cost)", notice: message + " (\(cost))")
+                if let shorts = check.shortsMessage { say(.problem, shorts) }
+                for problem in check.remaining.prefix(6) {
+                    say(.problem, problem)
+                }
+            } catch {
+                self?.finish(job, failedWith: error)
+            }
+        }
+        return true
+    }
+}

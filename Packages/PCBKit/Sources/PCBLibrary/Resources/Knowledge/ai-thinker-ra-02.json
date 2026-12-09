@@ -1,0 +1,187 @@
+{
+  "layout" : [
+    {
+      "cite" : "Ra-02 规格书 V1.1, §六.2, p. 12",
+      "kind" : "placement",
+      "pins" : [
+
+      ],
+      "rule" : "Follow the recommended module footprint. Never make the PCB pads smaller than the module pads or shift them inward; making them larger outward is fine."
+    },
+    {
+      "cite" : "Ra-02 规格书 V1.1, §六.3(2), p. 12",
+      "kind" : "keepout",
+      "pins" : [
+
+      ],
+      "rule" : "Mount the antenna away from metal parts and high-frequency components."
+    },
+    {
+      "cite" : "Ra-02 规格书 V1.1, §六.5(4), p. 13",
+      "kind" : "placement",
+      "pins" : [
+        "DIO0",
+        "DIO1",
+        "DIO2",
+        "DIO3",
+        "DIO4",
+        "DIO5",
+        "SCK",
+        "MISO",
+        "MOSI",
+        "~{NSS}",
+        "~{RESET}"
+      ],
+      "rule" : "Place ESD devices for I/O lines that reach connectors or headers on the trace near the terminal."
+    },
+    {
+      "cite" : "Ra-02 规格书 V1.1, §四 pin table, pp. 10–11",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Connect every GND pin (1, 2, 9, 16) to ground."
+    }
+  ],
+  "mistakes" : [
+    "Making PCB pads smaller than the module pads, or offsetting them inward, can stop the module from working properly.",
+    "A supply that can't deliver more than 200 mA at peak, or a DC-DC with more than 30 mV of ripple.",
+    "Wiring the 3.3 V I/O directly to a host at a different logic level (e.g. 5 V) without a level shifter.",
+    "Placing the antenna near metal parts or high-frequency components hurts antenna performance.",
+    "Leaving out ESD protection on the 3.3 V input and on I/O lines that go to headers or connectors."
+  ],
+  "part" : "Ai-Thinker Ra-02 LoRa Module",
+  "pinNotes" : [
+    {
+      "cite" : "Ra-02 规格书 V1.1, §一 表1, p. 6; §二, p. 7; §六.4(1)(2), p. 13",
+      "note" : "Supply range is 2.7–3.6 V, 3.3 V typical. The source must deliver more than 200 mA at peak (module draws up to 105 mA). An LDO is preferred; with a DC-DC, keep ripple within 30 mV.",
+      "pin" : "VDD"
+    },
+    {
+      "cite" : "Ra-02 规格书 V1.1, §四, pp. 10–11",
+      "note" : "Pins 1, 2, 9 and 16 are all ground and must all be connected to ground.",
+      "pin" : "GND"
+    },
+    {
+      "cite" : "Ra-02 规格书 V1.1, §二 SPI接口特性, p. 7",
+      "note" : "SPI clock input. Maximum 10 MHz, with high and low times of at least 50 ns each.",
+      "pin" : "SCK"
+    },
+    {
+      "cite" : "Ra-02 规格书 V1.1, §二 SPI接口特性, p. 8",
+      "note" : "SPI chip-select input, active low. Must stay high for at least 20 ns between SPI accesses.",
+      "pin" : "~{NSS}"
+    },
+    {
+      "cite" : "Ra-02 规格书 V1.1, §四 DIO mapping table, p. 11",
+      "note" : "The function of DIO0–DIO5 is set in software through RegDioMapping1/2. For example, DIO0 signals RxDone, TxDone or CadDone, so route it to a host interrupt input.",
+      "pin" : "DIO0"
+    },
+    {
+      "cite" : "Ra-02 规格书 V1.1, §二, p. 7; §六.5(3), p. 13",
+      "note" : "All module I/O is 3.3 V (VIO 2.7–3.6 V). Use level shifting for a host at a different logic level.",
+      "pin" : "MISO"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "V1.1",
+      "title" : "Ra-02 规格书 (Ra-02 Specification)",
+      "url" : "https://datasheet.lcsc.com/datasheet/pdf/aa13b568ea48d6fb94e406fd58e97214.pdf?productCode=C90039"
+    }
+  ],
+  "summary" : "The Ra-02 is an SX1278-based 410–525 MHz LoRa module with an SPI interface. It runs from 2.7–3.6 V (3.3 V typical) and needs a supply that can deliver more than 200 mA at peak. An LDO is preferred; if you use a DC-DC, keep its ripple under 30 mV. The I/O is 3.3 V only, so a host at a different logic level needs level shifting. Make the PCB pads at least as large as the module's pads, and keep the antenna away from metal and high-frequency parts.",
+  "supportParts" : [
+    {
+      "cite" : "Ra-02 规格书 V1.1, §六.4(3), p. 13",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VDD"
+      ],
+      "placement" : "on the DC-DC output that powers VDD",
+      "required" : false,
+      "role" : "Dynamic-response (bulk) capacitor footprint on the DC-DC supply output feeding VDD, to cut ripple during large load steps",
+      "value" : "not specified (reserve footprint)"
+    },
+    {
+      "cite" : "Ra-02 规格书 V1.1, §六.4(4), p. 13",
+      "kind" : "diode",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VDD"
+      ],
+      "placement" : "at the 3.3 V power interface",
+      "required" : false,
+      "role" : "ESD protection on the 3.3 V supply input",
+      "value" : "ESD device (no part or rating given)"
+    },
+    {
+      "cite" : "Ra-02 规格书 V1.1, §六.5(1), p. 13",
+      "kind" : "resistor",
+      "pins" : [
+        "DIO0",
+        "DIO1",
+        "DIO2",
+        "DIO3",
+        "DIO4",
+        "DIO5",
+        "SCK",
+        "MISO",
+        "MOSI",
+        "~{NSS}",
+        "~{RESET}"
+      ],
+      "placement" : "in series in each I/O line that is used",
+      "required" : false,
+      "role" : "Series resistors on the I/O lines to suppress overshoot and help EMI/ESD",
+      "value" : "10–100 Ω"
+    },
+    {
+      "cite" : "Ra-02 规格书 V1.1, §六.5(3), p. 13",
+      "kind" : "other",
+      "pins" : [
+        "DIO0",
+        "DIO1",
+        "DIO2",
+        "DIO3",
+        "DIO4",
+        "DIO5",
+        "SCK",
+        "MISO",
+        "MOSI",
+        "~{NSS}",
+        "~{RESET}"
+      ],
+      "placement" : "between the host and the module I/O",
+      "required" : false,
+      "role" : "Level-shifting circuit when the host's I/O level is not 3.3 V",
+      "value" : "level-shifter circuit (only if the host's levels differ)"
+    },
+    {
+      "cite" : "Ra-02 规格书 V1.1, §六.5(4), p. 13",
+      "kind" : "diode",
+      "otherEnd" : "GND",
+      "pins" : [
+        "DIO0",
+        "DIO1",
+        "DIO2",
+        "DIO3",
+        "DIO4",
+        "DIO5",
+        "SCK",
+        "MISO",
+        "MOSI",
+        "~{NSS}",
+        "~{RESET}"
+      ],
+      "placement" : "on the I/O trace close to the connector or terminal",
+      "required" : false,
+      "role" : "ESD protection on I/O lines that go straight to a connector or pin header",
+      "value" : "ESD device (no part or rating given)"
+    }
+  ],
+  "symbols" : [
+    "RF_Module:Ai-Thinker-Ra-02"
+  ]
+}

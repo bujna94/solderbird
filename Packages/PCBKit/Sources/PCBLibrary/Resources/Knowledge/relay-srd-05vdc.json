@@ -1,0 +1,96 @@
+{
+  "layout" : [
+    {
+      "cite" : "SRD datasheet V3.2, Outline Dimensions / P.C.B. Layout (bottom view), p. 3",
+      "kind" : "placement",
+      "pins" : [
+        "COM",
+        "COIL_A",
+        "NO",
+        "NC",
+        "COIL_B"
+      ],
+      "rule" : "Build the footprint from the datasheet's P.C.B. Layout drawing. It is a bottom view, so mirror it correctly for a top-side part. Hold hole positions to the stated 0.1 mm tolerance."
+    },
+    {
+      "cite" : "SRD datasheet V3.2, Characteristic Data, Initial dielectric strength, p. 1",
+      "kind" : "keepout",
+      "pins" : [
+        "COIL_A",
+        "COIL_B",
+        "COM",
+        "NO",
+        "NC"
+      ],
+      "rule" : "Keep the coil pins and their traces apart from the contact pins and traces, enough to hold the relay's 1,500 VAC coil-to-contact dielectric rating when mains is switched."
+    },
+    {
+      "cite" : "SRD datasheet V3.2, Characteristic Data, Initial dielectric strength, p. 1",
+      "kind" : "keepout",
+      "pins" : [
+        "NO",
+        "NC"
+      ],
+      "rule" : "Space the NO and NC traces for 750 VAC across the open contacts."
+    },
+    {
+      "cite" : "SRD datasheet V3.2, Contact Capacity, p. 1",
+      "kind" : "routing",
+      "pins" : [
+        "COM",
+        "NO",
+        "NC"
+      ],
+      "rule" : "Size the COM, NO and NC traces for the load current. The maximum switching current is 12 A (SRD-D) and the rating is 10 A NO / 7 A NC at 250 VAC."
+    }
+  ],
+  "mistakes" : [
+    "Undersizing the coil drive. The 5 V coil needs about 71 mA (±10%), so the driver has to supply that current (SRD datasheet V3.2, Coil Data, p. 1).",
+    "Overdriving the coil. Keep it at or below 130% of nominal (6.5 V). Also, the relay may not release unless the coil falls below 5% of nominal (0.25 V), so leakage in the driver can hold it on (SRD datasheet V3.2, Coil Data, p. 1).",
+    "Assuming the NC contact has the same rating as NO. NC is 7 A at 250 VAC and NO is 10 A at 250 VAC (SRD-D). DC switching power is much lower than AC (SRD datasheet V3.2, Contact Capacity p. 1; Max. Switching Power curve p. 3).",
+    "Mirroring the footprint the wrong way. The PCB layout and wiring diagram are bottom views (SRD datasheet V3.2, p. 3).",
+    "Sealed (SH, washable) relays: open the vent hole after installation and cleaning, before use (SRD datasheet V3.2, Disclaimer, p. 3; Safety Approval Ratings note 3, p. 2)."
+  ],
+  "part" : "SRD-05VDC Relay",
+  "pinNotes" : [
+    {
+      "cite" : "SRD datasheet V3.2, Coil Data (at 20℃), p. 1",
+      "note" : "Coil terminal. The 5 V coil is 70 Ω ±10% and draws 71.42 mA ±10% at nominal voltage (0.36 W). Maximum allowable is 130% of nominal (6.5 V). Pick-up is at most 75% (3.75 V). Drop-out is at least 5% (0.25 V).",
+      "pin" : "COIL_A"
+    },
+    {
+      "cite" : "SRD datasheet V3.2, Coil Data (at 20℃), p. 1",
+      "note" : "Other coil terminal. Same coil limits as COIL_A. The driver must pull the coil below 0.25 V for a reliable release.",
+      "pin" : "COIL_B"
+    },
+    {
+      "cite" : "SRD datasheet V3.2, Contact Capacity, p. 1",
+      "note" : "Common (moving) contact. Maximum 12 A switching current, 277 VAC switching voltage and 2,770 VA switching power (SRD-D).",
+      "pin" : "COM"
+    },
+    {
+      "cite" : "SRD datasheet V3.2, Contact Capacity, p. 1",
+      "note" : "Normally open contact. Rated 10 A at 250 VAC resistive (SRD-D).",
+      "pin" : "NO"
+    },
+    {
+      "cite" : "SRD datasheet V3.2, Contact Capacity p. 1; Safety Approval Ratings p. 2",
+      "note" : "Normally closed contact. Lower rating: 7 A at 250 VAC resistive (SRD-D). The VDE rating is 6 A at 250 VAC for Form C NC.",
+      "pin" : "NC"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "V3.2",
+      "title" : "SANYOU RELAYS Miniature Power Relay SRD-Series",
+      "url" : "http://www.sanyourelay.ca/public/products/pdf/SRD.pdf"
+    }
+  ],
+  "summary" : "A single-pole Form C relay with a 5 VDC, 70 Ω coil that draws about 71 mA (0.36 W). The coil driver must deliver that current, keep the coil voltage at or below 130% of nominal (6.5 V), and let it fall below 5% of nominal (0.25 V) so the relay releases. Size the COM/NO/NC traces and spacing for the switched load: NO is rated 10 A at 250 VAC and NC 7 A at 250 VAC on the SRD-D type, with 277 VAC maximum and 1,500 VAC isolation between coil and contacts. Draw the footprint from the bottom-view PCB layout.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "Relay:SANYOU_SRD_Form_C"
+  ]
+}

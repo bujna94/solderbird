@@ -1,0 +1,325 @@
+{
+  "layout" : [
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.1, Fig. 2.1–2.3, p. 5–6",
+      "kind" : "placement",
+      "pins" : [
+        "VREGIN",
+        "VDD",
+        "VIO"
+      ],
+      "rule" : "Put the 4.7 µF and 0.1 µF bypass capacitors for each power pin as close to that pin as possible."
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §3.2, Table 3.9 note 1, p. 14",
+      "kind" : "thermal",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Solder the exposed center pad to a GND pad on a multi-layer board. The 30 °C/W θJA figure assumes this."
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.3, Fig. 2.5–2.6, p. 8–9",
+      "kind" : "placement",
+      "pins" : [
+        "D+",
+        "D-",
+        "VBUS"
+      ],
+      "rule" : "Place the USB ESD protection diodes on the connector's D+, D- and VBUS lines, referenced to signal ground."
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §7.2, Table 7.2, p. 39–40",
+      "kind" : "other",
+      "pins" : [
+
+      ],
+      "rule" : "Use non-solder-mask-defined pads with at least 60 µm of mask clearance all around. Follow the QFN24 land pattern: C1/C2 3.90 mm, 0.50 mm pitch, 0.30 × 0.85 mm perimeter pads, 2.55 mm square center pad."
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §7.2 notes 5–7, p. 40",
+      "kind" : "other",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Use a 0.125 mm stencil with 1:1 apertures on the perimeter pads. For the center pad, use a 2 × 2 array of 0.9 mm square openings on a 1.2 mm pitch."
+    }
+  ],
+  "mistakes" : [
+    "Connecting USB 5 V straight to the VBUS sense pin. It needs the 22.1 kΩ / 47.5 kΩ divider to stay within the VIO + 2.5 V limit and to limit leakage current.",
+    "Leaving out the 4.7 µF + 0.1 µF bypass pair on any of VREGIN, VDD or VIO, or placing them far from the pins.",
+    "Leaving VREGIN unconnected when the internal regulator isn't used. Tie it to VDD.",
+    "Expecting pins to be low during reset. GPIO, SUSPEND and ~{SUSPEND} float high then, so add a 10 kΩ pull-down where downstream logic needs a low.",
+    "Powering other circuits from VDD beyond the regulator's 100 mA total, which includes the chip's own current, or letting VDD drop below 3.0 V, which breaks USB compliance."
+  ],
+  "part" : "CP2102N USB-UART",
+  "pinNotes" : [
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §3.1.6 Table 3.6 note 1, p. 12; Table 3.10, p. 15; Fig. 2.3, p. 6",
+      "note" : "Input to the internal 5 V-to-3.3 V regulator, 3.0–5.25 V (absolute max 5.8 V). In bus-powered designs, feed it from USB 5 V. If the regulator is not used, tie VREGIN to VDD and supply both with 3.0–3.6 V.",
+      "pin" : "VREGIN"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, Table 3.1, p. 10; Table 3.6, p. 12",
+      "note" : "Regulator output and supply input, 3.0–3.6 V (absolute max 4.2 V). USB compliance needs at least 3.0 V. The regulator delivers 100 mA at most, and that total includes the chip's own current.",
+      "pin" : "VDD"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, Table 3.1 notes 3–4, p. 10; §2.1, p. 5",
+      "note" : "I/O supply, from 1.71 V up to VDD (absolute max 4.2 V). It sets the logic level of the UART and GPIO pins. GPIO levels are undefined while VIO is below 1 V. If no separate I/O rail is needed, connect it to VDD.",
+      "pin" : "VIO"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.3, p. 8; Table 3.7, p. 13; Table 3.10, p. 15",
+      "note" : "Senses the USB connection. Never connect it directly to 5 V: its absolute max is VIO + 2.5 V (when VIO < 3.3 V) and it detects high at VIO − 0.6 V. Feed it through the 22.1 kΩ / 47.5 kΩ divider.",
+      "pin" : "VBUS"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.1, p. 5; Table 3.3, p. 11",
+      "note" : "Active-low reset. Pull it up with 1 kΩ to VIO. The chip drives it low during power-on and brown-out reset, so an external driver must be open-drain. A low pulse of at least 15 µs resets the chip.",
+      "pin" : "~{RST}"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.1, p. 17; Table 3.8, p. 14; Table 3.10, p. 15",
+      "note" : "Connect directly to the USB connector. The 1.5 kΩ pull-up and the matching resistors are on-chip, so add no external resistors. Absolute max is VDD + 0.3 V.",
+      "pin" : "D+"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.1, p. 17; Table 3.10, p. 15",
+      "note" : "Connect directly to the USB connector. Matching is on-chip, so add no external resistors. Absolute max is VDD + 0.3 V.",
+      "pin" : "D-"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, Table 5.2, p. 30",
+      "note" : "Pins 10 and 16 are no-connect. Leave them floating.",
+      "pin" : "NC"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, Table 5.2, p. 29–30",
+      "note" : "Pin 2 and the center pad (pin 25) are both ground. Connect both.",
+      "pin" : "GND"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.3.1, p. 19; §4.3.10, p. 23; Table 3.7, p. 13",
+      "note" : "After reset, every GPIO is an open-drain input with a weak pull-up (about 20 µA) and floats high during reset. As TXT, it idles high and can drive an LED to VIO directly.",
+      "pin" : "~{TXT}/GPIO.0"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.3.1, p. 19; §4.3.10, p. 23",
+      "note" : "Same reset behavior as the other GPIOs: open-drain with a weak pull-up, floating high during reset. As RXT, it idles high and can drive an LED to VIO.",
+      "pin" : "~{RXT}/GPIO.1"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.3.12, p. 24; §4.3.1, p. 19",
+      "note" : "In RS485 mode, connect it to the transceiver's DE and RE inputs. It is active-high by default (configurable) and floats high during reset.",
+      "pin" : "RS485/GPIO.2"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.3.5, p. 20",
+      "note" : "Optional active-low remote-wakeup input. Pulling it to ground while the chip is in USB suspend starts a wakeup.",
+      "pin" : "~{WAKEUP}/GPIO.3"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.1, p. 17",
+      "note" : "Driven low in USB suspend, and also asserted from reset until USB enumeration completes. It floats high during reset. Add a 10 kΩ pull-down if it must stay low then.",
+      "pin" : "~{SUSPEND}"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.1, p. 17",
+      "note" : "Driven high in USB suspend, and also asserted from reset until USB enumeration completes. It floats high during reset.",
+      "pin" : "SUSPEND"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.2.2, p. 18; Table 3.10, p. 15",
+      "note" : "UART transmit output. Send Break needs a 10 kΩ resistor to ground because the chip releases TXD to high impedance during a break. Like the other UART pins, it tolerates 5.8 V when VIO > 3.3 V, otherwise VIO + 2.5 V.",
+      "pin" : "TXD"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, Table 3.10, p. 15",
+      "note" : "UART receive input. Absolute max is 5.8 V when VIO > 3.3 V, otherwise VIO + 2.5 V.",
+      "pin" : "RXD"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, Table 4.4, p. 23",
+      "note" : "Active-low modem control output. It may toggle when a COM port opens on some operating systems.",
+      "pin" : "~{DTR}"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.3.7, p. 21",
+      "note" : "Active-low flow-control input. With hardware flow control on, the chip sends at most two more bytes once CTS goes high.",
+      "pin" : "~{CTS}"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.3.6, p. 20; Table 4.2 note 1, p. 19",
+      "note" : "Ring Indicator input (active low), or an optional clock output of 48 MHz / (2 × N). The clock stops during USB suspend.",
+      "pin" : "~{RI}/CLK"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "Rev. 1.5",
+      "title" : "USBXpress Family CP2102N Data Sheet",
+      "url" : "https://datasheet.lcsc.com/datasheet/pdf/11ab89ca3026e9cb7cc85ffe9557abff.pdf"
+    }
+  ],
+  "summary" : "Each power pin (VREGIN, VDD, VIO) needs its own 4.7 µF and 0.1 µF bypass capacitors placed right at the pin. The VBUS sense pin must get USB VBUS through a 22.1 kΩ / 47.5 kΩ divider, never directly. If the internal regulator isn't used, tie VREGIN to VDD. Fit a 1 kΩ pull-up from RST to VIO. D+ and D- connect straight to the connector (the pull-up and termination are on-chip), and no crystal is needed.",
+  "supportParts" : [
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.1, Fig. 2.1–2.3, p. 5–6",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VREGIN"
+      ],
+      "placement" : "as close to the VREGIN pin as possible",
+      "required" : true,
+      "role" : "VREGIN bulk bypass",
+      "value" : "4.7 µF"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.1, Fig. 2.1–2.3, p. 5–6",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VREGIN"
+      ],
+      "placement" : "as close to the VREGIN pin as possible",
+      "required" : true,
+      "role" : "VREGIN high-frequency bypass",
+      "value" : "0.1 µF"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.1, Fig. 2.1–2.3, p. 5–6",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VDD"
+      ],
+      "placement" : "as close to the VDD pin as possible",
+      "required" : true,
+      "role" : "VDD (3.3 V regulator output / supply input) bulk bypass",
+      "value" : "4.7 µF"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.1, Fig. 2.1–2.3, p. 5–6",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VDD"
+      ],
+      "placement" : "as close to the VDD pin as possible",
+      "required" : true,
+      "role" : "VDD high-frequency bypass",
+      "value" : "0.1 µF"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.1, Fig. 2.1–2.3, p. 5–6",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VIO"
+      ],
+      "placement" : "as close to the VIO pin as possible",
+      "required" : true,
+      "role" : "VIO (I/O supply) bulk bypass",
+      "value" : "4.7 µF"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.1, Fig. 2.1–2.3, p. 5–6",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VIO"
+      ],
+      "placement" : "as close to the VIO pin as possible",
+      "required" : true,
+      "role" : "VIO high-frequency bypass",
+      "value" : "0.1 µF"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.1, p. 5",
+      "kind" : "resistor",
+      "otherEnd" : "VIO",
+      "pins" : [
+        "~{RST}"
+      ],
+      "required" : false,
+      "role" : "Reset pull-up",
+      "value" : "1 kΩ"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.3, Fig. 2.5–2.6, p. 8–9",
+      "kind" : "resistor",
+      "pins" : [
+        "VBUS"
+      ],
+      "placement" : "between connector VBUS and the VBUS pin",
+      "required" : true,
+      "role" : "VBUS sense divider, upper (series from USB connector VBUS to VBUS pin)",
+      "value" : "22.1 kΩ"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.3, Fig. 2.5–2.6, p. 8–9",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VBUS"
+      ],
+      "required" : true,
+      "role" : "VBUS sense divider, lower (VBUS pin to ground)",
+      "value" : "47.5 kΩ"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §2.3, Fig. 2.5–2.6, p. 8–9",
+      "kind" : "diode",
+      "otherEnd" : "GND",
+      "pins" : [
+        "D+",
+        "D-"
+      ],
+      "placement" : "on the USB connector lines",
+      "required" : false,
+      "role" : "USB ESD protection on the data lines and VBUS (SP0503BAHTG or equivalent)",
+      "value" : "SP0503BAHTG or equivalent USB ESD protection diode array"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.2.2, p. 18",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "TXD"
+      ],
+      "required" : false,
+      "role" : "Break-signaling pull-down on TXD (only if Send Break is used)",
+      "value" : "10 kΩ"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.1, p. 17",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "~{SUSPEND}"
+      ],
+      "required" : false,
+      "role" : "Pull-down that holds ~{SUSPEND} low during reset (it floats high otherwise)",
+      "value" : "10 kΩ"
+    },
+    {
+      "cite" : "CP2102N datasheet rev 1.5, §4.3.1, p. 19",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "~{TXT}/GPIO.0",
+        "~{RXT}/GPIO.1",
+        "RS485/GPIO.2",
+        "~{WAKEUP}/GPIO.3"
+      ],
+      "required" : false,
+      "role" : "Pull-down that holds a GPIO low during reset (all pins float high while reset is active)",
+      "value" : "10 kΩ"
+    }
+  ],
+  "symbols" : [
+    "Interface_USB:CP2102N-Axx-xQFN24"
+  ]
+}

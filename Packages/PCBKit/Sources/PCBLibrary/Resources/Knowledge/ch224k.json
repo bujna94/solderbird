@@ -1,0 +1,174 @@
+{
+  "layout": [
+    {
+      "cite": "CH224 datasheet V1F, §4.3 (pin 0 GND, heat dissipation EPAD), p. 2",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Solder the exposed pad to ground copper. It is the chip's ground and its heat-dissipation path."
+    },
+    {
+      "cite": "CH224 datasheet V1F, §4.3, p. 2",
+      "kind": "placement",
+      "pins": [
+        "VDD",
+        "GND"
+      ],
+      "rule": "Place the 1 µF VDD decoupling capacitor at the VDD pin and return it to GND."
+    },
+    {
+      "cite": "CH224 datasheet V1F, §4.3, p. 2",
+      "kind": "routing",
+      "pins": [
+        "VDD",
+        "VBUS"
+      ],
+      "rule": "Route VDD and the VBUS sense pin to the connector's VBUS only through their series resistors, never directly."
+    },
+    {
+      "cite": "CH224 datasheet V1F, §5.5, p. 4",
+      "kind": "routing",
+      "pins": [
+        "DP",
+        "DM"
+      ],
+      "rule": "For BC1.2 and other D+/D− protocols, route DP and DM to the Type-C connector's D+ and D− lines. For PD-only operation, leave them off the connector and short DP to DM at the chip."
+    }
+  ],
+  "mistakes": [
+    "Leaving CFG1 floating, or driven only by an MCU that boots late, makes the chip request 20 V. Add a CFG1 resistor to GND if the board can't take 20 V (§5.2.2, p. 3).",
+    "Connecting CFG2 or CFG3 in resistor-configuration mode. They must stay unconnected (§5.2.1, p. 3).",
+    "Driving CFG2 or CFG3 above 3.7 V, for example by tying them to 5 V or VBUS (§5.2.2, p. 3).",
+    "Connecting VDD or the VBUS sense pin directly to the connector's VBUS. Each needs a series resistor because VDD is rated 3.6 V and VBUS 13.5 V absolute maximum (§4.3, p. 2; §7.2, p. 6).",
+    "Expecting more than 20 V or 60 W without E-Mark simulation, which needs a Type-C male plug and 1 kΩ from CC2 to GND (§5.4, p. 4)."
+  ],
+  "part": "CH224K USB-C PD Sink",
+  "pinNotes": [
+    {
+      "cite": "CH224 datasheet V1F, §4.3, p. 2; §7.2, p. 6; §7.5, p. 7",
+      "note": "Absolute maximum is 3.0–3.6 V. An internal shunt regulator holds VDD at 3.24–3.36 V (3.3 V typical) and draws up to 30 mA. Feed it from VBUS through a series resistor and never connect it directly to VBUS. Power-on reset threshold is 2.2–2.6 V.",
+      "pin": "VDD"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §4.3, p. 2; §5.5, p. 4; §7.2, p. 6",
+      "note": "Voltage-detection input, rated -0.5 to 13.5 V absolute maximum. Connect it to the external VBUS only through a series resistor. It may be left unconnected in PD-only use, when DP and DM are shorted together.",
+      "pin": "VBUS"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §5.2.1–5.2.2, p. 3; §7.2, p. 6",
+      "note": "Resistor mode: resistor to GND (6.8 kΩ = 9 V, 24 kΩ = 12 V, 56 kΩ = 15 V, open = 20 V). Level mode: high = 5 V, low = the CFG2/CFG3 table applies. A floating CFG1 (for example before the MCU starts) requests 20 V. Absolute maximum is 8 V.",
+      "pin": "CFG1"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §5.2.1–5.2.2, p. 3; §7.2, p. 6",
+      "note": "Leave unconnected in resistor mode. In level mode, with CFG1 low: CFG2/CFG3 = 0/0 gives 9 V, 0/1 gives 12 V, 1/1 gives 15 V, 1/0 gives 20 V. Tie to VDD, GND or an MCU pin. Input must not exceed 3.7 V (absolute maximum VDD+0.5 V).",
+      "pin": "CFG2"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §5.2.1–5.2.2, p. 3; §7.2, p. 6",
+      "note": "Leave unconnected in resistor mode. In level mode, tie to VDD, GND or an MCU pin. Input must not exceed 3.7 V (absolute maximum VDD+0.5 V).",
+      "pin": "CFG3"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §4.3, p. 2; §5.5, p. 4; §7.2, p. 6",
+      "note": "USB D+ for BC1.2 and other D+/D− protocols. Absolute maximum is VDD+0.5 V. For PD-only use, disconnect it from the connector and short it to DM.",
+      "pin": "DP"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §4.3, p. 2; §5.5, p. 4; §7.2, p. 6",
+      "note": "USB D−. Absolute maximum is VDD+0.5 V. For PD-only use, disconnect it from the connector and short it to DP.",
+      "pin": "DM"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §4.3, p. 2; §7.2, p. 6",
+      "note": "Type-C CC line, rated -0.5 to 8 V absolute maximum.",
+      "pin": "CC1"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §5.4, p. 4; §7.2, p. 6",
+      "note": "Type-C CC line, rated -0.5 to 8 V absolute maximum. For E-Mark simulation with a male plug, connect 1 kΩ to GND.",
+      "pin": "CC2"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §4.3, p. 2",
+      "note": "Open-drain power-good output, active low.",
+      "pin": "PG"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §4.3, p. 2",
+      "note": "The datasheet's pin 0 is the exposed pad. It is both ground and the heat-dissipation path, so it must be soldered to ground.",
+      "pin": "GND"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "Version 1F",
+      "title": "CH224 Datasheet — USB PD and Other Fast Charging Protocol Sink Controller CH224",
+      "url": "https://www.laskakit.cz/user/related_files/ch224ds1.pdf"
+    }
+  ],
+  "summary": "The CH224K's VDD pin is a 3.3 V shunt-regulated supply. Feed it from VBUS through a series resistor and decouple it with 1 µF. The VBUS sense pin also needs its own series resistor, because both pins are rated far below the 20 V a PD source can deliver. The requested voltage is set by a resistor from CFG1 to GND, or by logic levels on CFG1–CFG3. A floating CFG1 requests 20 V. In resistor mode CFG2 and CFG3 must stay unconnected, and in level mode they must never exceed 3.7 V.",
+  "supportParts": [
+    {
+      "cite": "CH224 datasheet V1F, §4.3 (CH224K pin description), p. 2",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VDD"
+      ],
+      "placement": "at the VDD pin",
+      "required": true,
+      "role": "VDD decoupling",
+      "value": "1 µF"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §4.3, p. 2; §6.1 reference schematic, p. 4; §7.5, p. 7",
+      "kind": "resistor",
+      "pins": [
+        "VDD"
+      ],
+      "placement": "in series between the connector's VBUS and the VDD pin",
+      "required": true,
+      "role": "VDD supply series resistor from VBUS (feeds the internal 3.3 V shunt regulator; VDD draws up to 30 mA)",
+      "value": "1 kΩ (the §6.1 reference schematic)"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §4.3, p. 2; §6.1 reference schematic, p. 4",
+      "kind": "resistor",
+      "pins": [
+        "VBUS"
+      ],
+      "placement": "in series between the external VBUS and the VBUS pin",
+      "required": true,
+      "role": "VBUS voltage-sense series resistor",
+      "value": "10 kΩ (the §6.1 reference schematic)"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §5.2.1 and §5.2.2, p. 3; §6.1, p. 4",
+      "kind": "resistor",
+      "otherEnd": "GND",
+      "pins": [
+        "CFG1"
+      ],
+      "placement": "at the CFG1 pin",
+      "required": false,
+      "role": "Request-voltage setting resistor (resistor mode): 6.8 kΩ = 9 V, 24 kΩ = 12 V, 56 kΩ = 15 V, not fitted = 20 V. Also fit it in level mode if the MCU starts slowly and the system cannot tolerate 20 V.",
+      "value": "6.8 kΩ / 24 kΩ / 56 kΩ / NC"
+    },
+    {
+      "cite": "CH224 datasheet V1F, §5.4, p. 4; §6.3, p. 5",
+      "kind": "resistor",
+      "otherEnd": "GND",
+      "pins": [
+        "CC2"
+      ],
+      "required": false,
+      "role": "E-Mark simulation (only with a Type-C male plug, for requests above 20 V or above 60 W)",
+      "value": "1 kΩ"
+    }
+  ],
+  "symbols": [
+    "Interface_USB:CH224K"
+  ]
+}

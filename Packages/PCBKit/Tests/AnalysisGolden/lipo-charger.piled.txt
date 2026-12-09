@@ -1,0 +1,61 @@
+revision 0 unrouted 8
+problems 18
+  7 error J2 pad 1 (BAT+) touches D1 pad 1 (STAT) on the top layer, shorting different nets. parts [D1#3 J2#2] at (4680000,9743750)
+  8 error U1 pad 4 (VIN) touches J2 pad 1 (BAT+) on the top layer, shorting different nets. parts [J2#2 U1#1] at (5255000,9287500)
+  9 error U1 pad 5 (PROG) touches J2 pad 1 (BAT+) on the top layer, shorting different nets. parts [J2#2 U1#1] at (5255000,10712500)
+  10 error J2 pad 2 (BAT-) touches D1 pad 2 (LED_A) on the top layer, shorting different nets. parts [D1#3 J2#2] at (6733125,9743750)
+  11 error J1 pad B6 (no net) touches J2 pad 2 (BAT-) on the top layer, shorting different nets. parts [J1#0 J2#2] at (7220000,9525000)
+  12 error J1 pad A7 (no net) touches J2 pad 2 (BAT-) on the top layer, shorting different nets. parts [J1#0 J2#2] at (7220000,9825000)
+  13 error J1 pad A6 (no net) touches J2 pad 2 (BAT-) on the top layer, shorting different nets. parts [J1#0 J2#2] at (7220000,10175000)
+  14 error J1 pad B7 (no net) touches J2 pad 2 (BAT-) on the top layer, shorting different nets. parts [J1#0 J2#2] at (7220000,10475000)
+  0 warning J1 and U1 overlap. parts [J1#0 U1#1] at -
+  1 warning J1 and J2 overlap. parts [J1#0 J2#2] at -
+  2 warning U1 and J2 overlap. parts [J2#2 U1#1] at -
+  3 warning J1 and D1 overlap. parts [D1#3 J1#0] at -
+  4 warning U1 and D1 overlap. parts [D1#3 U1#1] at -
+  5 warning J2 and D1 overlap. parts [D1#3 J2#2] at -
+  6 warning J2 and F1 overlap. parts [F1#7 J2#2] at -
+  15 warning U1 pad 2 (GND) is 0.05 mm from D1 pad 1 (STAT) on the top layer; they need 0.15 mm. parts [D1#3 U1#1] at (4180000,9850000)
+  16 warning U1 VDD (VIN)'s decoupling capacitor is too far away: the nearest, C1, is 9.3 mm from the pin. Move it within 5 mm. (the chip's datasheet; common practice) parts [C1#11 U1#1] at (5767500,9050000)
+  17 todo 8 connections aren't routed yet. parts [] at -
+problemParts [D1#3 F1#7 J1#0 J2#2 U1#1]
+drc 16
+  short J2 pad 1 (BAT+) touches D1 pad 1 (STAT) on the top layer, shorting different nets. at (4680000,9743750) parts [J2#2 D1#3] pins [J2#2.1 D1#3.1] tracks [] vias [] holes [] nets [BAT+#8 STAT#5] layer 0 measured 0 required 150000 missing -
+  short U1 pad 4 (VIN) touches J2 pad 1 (BAT+) on the top layer, shorting different nets. at (5255000,9287500) parts [U1#1 J2#2] pins [U1#1.4 J2#2.1] tracks [] vias [] holes [] nets [VIN#2 BAT+#8] layer 0 measured 0 required 150000 missing -
+  short U1 pad 5 (PROG) touches J2 pad 1 (BAT+) on the top layer, shorting different nets. at (5255000,10712500) parts [U1#1 J2#2] pins [U1#1.5 J2#2.1] tracks [] vias [] holes [] nets [PROG#7 BAT+#8] layer 0 measured 0 required 150000 missing -
+  short J2 pad 2 (BAT-) touches D1 pad 2 (LED_A) on the top layer, shorting different nets. at (6733125,9743750) parts [J2#2 D1#3] pins [J2#2.2 D1#3.2] tracks [] vias [] holes [] nets [BAT-#10 LED_A#6] layer 0 measured 0 required 150000 missing -
+  short J1 pad B6 (no net) touches J2 pad 2 (BAT-) on the top layer, shorting different nets. at (7220000,9525000) parts [J1#0 J2#2] pins [J1#0.B6 J2#2.2] tracks [] vias [] holes [] nets [BAT-#10] layer 0 measured 0 required 150000 missing -
+  short J1 pad A7 (no net) touches J2 pad 2 (BAT-) on the top layer, shorting different nets. at (7220000,9825000) parts [J1#0 J2#2] pins [J1#0.A7 J2#2.2] tracks [] vias [] holes [] nets [BAT-#10] layer 0 measured 0 required 150000 missing -
+  short J1 pad A6 (no net) touches J2 pad 2 (BAT-) on the top layer, shorting different nets. at (7220000,10175000) parts [J1#0 J2#2] pins [J1#0.A6 J2#2.2] tracks [] vias [] holes [] nets [BAT-#10] layer 0 measured 0 required 150000 missing -
+  short J1 pad B7 (no net) touches J2 pad 2 (BAT-) on the top layer, shorting different nets. at (7220000,10475000) parts [J1#0 J2#2] pins [J1#0.B7 J2#2.2] tracks [] vias [] holes [] nets [BAT-#10] layer 0 measured 0 required 150000 missing -
+  clearance U1 pad 2 (GND) is 0.05 mm from D1 pad 1 (STAT) on the top layer; they need 0.15 mm. at (4180000,9850000) parts [U1#1 D1#3] pins [U1#1.2 D1#3.1] tracks [] vias [] holes [] nets [GND#1 STAT#5] layer 0 measured 50000 required 150000 missing -
+  unrouted GND has 1 unrouted connection. at (3155000,14320000) parts [J1#0 U1#1] pins [J1#0.SH U1#1.2] tracks [] vias [] holes [] nets [GND#1] layer - measured - required - missing 1
+  unrouted BAT+ has 2 unrouted connections. at (3492500,9050000) parts [U1#1 J2#2 R5#15] pins [U1#1.3 J2#2.1 R5#15.1] tracks [] vias [] holes [] nets [BAT+#8] layer - measured - required - missing 2
+  unrouted STAT has 1 unrouted connection. at (3492500,10950000) parts [U1#1 D1#3] pins [U1#1.1 D1#3.1] tracks [] vias [] holes [] nets [STAT#5] layer - measured - required - missing 1
+  unrouted VIN has 1 unrouted connection. at (5767500,9050000) parts [U1#1 F1#7] pins [U1#1.4 F1#7.2] tracks [] vias [] holes [] nets [VIN#2] layer - measured - required - missing 1
+  unrouted PROG has 1 unrouted connection. at (5767500,10950000) parts [U1#1 R3#13] pins [U1#1.5 R3#13.1] tracks [] vias [] holes [] nets [PROG#7] layer - measured - required - missing 1
+  unrouted LED_A has 1 unrouted connection. at (6217500,10000000) parts [D1#3 R4#14] pins [D1#3.2 R4#14.2] tracks [] vias [] holes [] nets [LED_A#6] layer - measured - required - missing 1
+  unrouted BAT- has 1 unrouted connection. at (7030000,10000000) parts [J2#2 Q1#5] pins [J2#2.2 Q1#5.2] tracks [] vias [] holes [] nets [BAT-#10] layer - measured - required - missing 1
+ratsnest 8
+  GND#1 J1#0.SH U1#1.2 (3155000,14320000) (3492500,10000000)
+  VIN#2 U1#1.4 F1#7.2 (5767500,9050000) (12097500,13150000)
+  STAT#5 U1#1.1 D1#3.1 (3492500,10950000) (4642500,10000000)
+  LED_A#6 D1#3.2 R4#14.2 (6217500,10000000) (16825000,17000000)
+  PROG#7 U1#1.5 R3#13.1 (5767500,10950000) (18562500,13450000)
+  BAT+#8 U1#1.3 J2#2.1 (3492500,9050000) (5030000,10000000)
+  BAT+#8 J2#2.1 R5#15.1 (5030000,10000000) (11937500,2750000)
+  BAT-#10 J2#2.2 Q1#5.2 (7030000,10000000) (15687500,2300000)
+deadCopper tracks [6 33 34 35 36 37 38 39 68 69 92 93 94 95 96 97 98 101 102 107 108 109 110]
+deadCopper vias [6 7]
+deadCopper nets [BAT+#8 BAT-#10 GND#1 LED_A#6 PROG#7 STAT#5 VIN#2]
+placement 7
+  J1 and U1 overlap. [J1#0 U1#1]
+  J1 and J2 overlap. [J1#0 J2#2]
+  U1 and J2 overlap. [U1#1 J2#2]
+  J1 and D1 overlap. [J1#0 D1#3]
+  U1 and D1 overlap. [U1#1 D1#3]
+  J2 and D1 overlap. [J2#2 D1#3]
+  J2 and F1 overlap. [J2#2 F1#7]
+broken nets [BAT+#8 BAT-#10 GND#1 LED_A#6 PROG#7 STAT#5 VIN#2] connections 8 parts [D1#3 J1#0 J2#2 Q1#5 U1#1 U2#4]
+fills 1
+  zone 0 polygons 1 points 1562 digest 6e79d36cb5ec2328

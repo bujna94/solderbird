@@ -1,0 +1,189 @@
+revision 0 unrouted 21
+problems 71
+  6 error U2 pad 1 (M1_EN) touches Track (M1_DIR) on inner layer 2, shorting different nets. parts [U2#1] at (43200000,58400000)
+  7 error U2 pad 1 (M1_EN) touches Track (nRPIBOOT) on the top layer, shorting different nets. parts [U2#1] at (43200000,58800000)
+  8 error U3 pad 1 (M2_EN) touches Track (M1_EN) on inner layer 2, shorting different nets. parts [U3#2] at (43585000,59755000)
+  9 error U2 pad 1 (M1_EN) touches U3 pad 1 (M2_EN) on every layer, shorting different nets. parts [U2#1 U3#2] at (43600000,58040000)
+  10 error U3 pad 1 (M2_EN) touches Track (nRPIBOOT) on the top layer, shorting different nets. parts [U3#2] at (43600000,58400000)
+  11 error U3 pad 1 (M2_EN) touches Track (M1_DIR) on inner layer 2, shorting different nets. parts [U3#2] at (43600000,58800000)
+  12 error U2 pad 5 (M1_UART) touches J1 pad 4 (M1_2B) on every layer, shorting different nets. parts [J1#3 U2#1] at (43875000,49302500)
+  13 error U2 pad 4 (M1_UART) touches J1 pad 4 (M1_2B) on every layer, shorting different nets. parts [J1#3 U2#1] at (43875000,50697500)
+  14 error U2 pad 3 (GND) touches Track (VMOT) on the top layer, shorting different nets. parts [U2#1] at (44050000,53405000)
+  15 error U2 pad 2 (GND) touches Track (VIN_BUCK) on the top layer, shorting different nets. parts [U2#1] at (44050000,56350000)
+  16 error U3 pad 5 (M2_UART) touches J1 pad 4 (M1_2B) on every layer, shorting different nets. parts [J1#3 U3#2] at (44075000,49302500)
+  17 error U3 pad 4 (M2_UART) touches J1 pad 4 (M1_2B) on every layer, shorting different nets. parts [J1#3 U3#2] at (44075000,50697500)
+  18 error U2 pad 8 (M1_DIR) touches U3 pad 8 (M2_DIR) on every layer, shorting different nets. parts [U2#1 U3#2] at (44250000,41110000)
+  19 error U2 pad 7 (M1_STEP) touches U3 pad 7 (M2_STEP) on every layer, shorting different nets. parts [U2#1 U3#2] at (44250000,43650000)
+  20 error U2 pad 5 (M1_UART) touches U3 pad 5 (M2_UART) on every layer, shorting different nets. parts [U2#1 U3#2] at (44250000,48730000)
+  21 error U2 pad 4 (M1_UART) touches U3 pad 4 (M2_UART) on every layer, shorting different nets. parts [U2#1 U3#2] at (44250000,51270000)
+  22 error U3 pad 2 (GND) touches Track (VIN_BUCK) on the top layer, shorting different nets. parts [U3#2] at (44350000,56250000)
+  23 error U3 pad 3 (GND) touches Track (VMOT) on the top layer, shorting different nets. parts [U3#2] at (44450000,53405000)
+  24 error U3 pad 2 (GND) touches Track (nRPIBOOT) on the top layer, shorting different nets. parts [U3#2] at (44750000,56650000)
+  25 error J1 pad 2 (M1_1B) touches Track (VMOT) on the top layer, shorting different nets. parts [J1#3] at (48743750,50168750)
+  26 error J1 pad 2 (M1_1B) touches Track (VIN_BUCK) on the top layer, shorting different nets. parts [J1#3] at (49093750,50518750)
+  27 error J1 pad 1 (M1_1A) touches Track (VMOT) on the top layer, shorting different nets. parts [J1#3] at (50381250,49056250)
+  28 error J1 pad 1 (M1_1A) touches Track (VIN_BUCK) on the top layer, shorting different nets. parts [J1#3] at (50600000,49800000)
+  29 error J1 pad 1 (M1_1A) touches Track (nRPIBOOT) on the top layer, shorting different nets. parts [J1#3] at (51800000,50200000)
+  30 error U2 pad 15 (+3V3) touches Track (VMOT) on the top layer, shorting different nets. parts [U2#1] at (56400000,43300000)
+  31 error U2 pad 12 (M1_2A) touches Track (SDA) on the top layer, shorting different nets. parts [U2#1] at (56445000,50965000)
+  32 error U2 pad 14 (M1_1B) touches Track (nRPIBOOT) on the top layer, shorting different nets. parts [U2#1] at (56515000,45955000)
+  33 error U2 pad 11 (M1_2B) touches Track (SCL) on the top layer, shorting different nets. parts [U2#1] at (56710000,53770000)
+  34 error U2 pad 9 (VMOT) touches Track (CHG_nINT) on the top layer, shorting different nets. parts [U2#1] at (56740000,58880000)
+  35 error U2 pad 15 (+3V3) touches Track (VIN_BUCK) on the top layer, shorting different nets. parts [U2#1] at (56750000,43650000)
+  36 error U3 pad 14 (M2_1B) touches Track (nRPIBOOT) on the top layer, shorting different nets. parts [U3#2] at (56815000,45855000)
+  37 error U2 pad 14 (M1_1B) touches U3 pad 14 (M2_1B) on every layer, shorting different nets. parts [U2#1 U3#2] at (56950000,46190000)
+  38 error U2 pad 13 (M1_1A) touches U3 pad 13 (M2_1A) on every layer, shorting different nets. parts [U2#1 U3#2] at (56950000,48730000)
+  39 error U2 pad 12 (M1_2A) touches U3 pad 12 (M2_2A) on every layer, shorting different nets. parts [U2#1 U3#2] at (56950000,51270000)
+  40 error U2 pad 11 (M1_2B) touches U3 pad 11 (M2_2B) on every layer, shorting different nets. parts [U2#1 U3#2] at (56950000,53810000)
+  41 error U3 pad 11 (M2_2B) touches Track (SCL) on the top layer, shorting different nets. parts [U3#2] at (57010000,53670000)
+  42 error U2 pad 16 (GND) touches Track (VMOT) on the top layer, shorting different nets. parts [U2#1] at (57035000,41395000)
+  43 error U3 pad 9 (VMOT) touches Track (CHG_nINT) on the top layer, shorting different nets. parts [U3#2] at (57040000,58780000)
+  44 error U3 pad 15 (+3V3) touches Track (VIN_BUCK) on the top layer, shorting different nets. parts [U3#2] at (57050000,43550000)
+  45 error U2 pad 13 (M1_1A) touches Track (SDA) on the top layer, shorting different nets. parts [U2#1] at (57080000,49060000)
+  46 error U3 pad 16 (GND) touches Track (VMOT) on the top layer, shorting different nets. parts [U3#2] at (57335000,41295000)
+  47 error U3 pad 13 (M2_1A) touches Track (SDA) on the top layer, shorting different nets. parts [U3#2] at (57380000,48960000)
+  48 error U3 pad 15 (+3V3) touches Track (nRPIBOOT) on the top layer, shorting different nets. parts [U3#2] at (57450000,43950000)
+  0 warning U1 and U2 overlap. parts [U1#0 U2#1] at -
+  1 warning U1 and U3 overlap. parts [U1#0 U3#2] at -
+  2 warning U2 and U3 overlap. parts [U2#1 U3#2] at -
+  3 warning U1 and J1 overlap. parts [J1#3 U1#0] at -
+  4 warning U2 and J1 overlap. parts [J1#3 U2#1] at -
+  5 warning U3 and J1 overlap. parts [J1#3 U3#2] at -
+  49 warning U3 pad 15 (+3V3) is 0.022792 mm from Track (VMOT) on the top layer; they need 0.15 mm. parts [U3#2] at (56540901,43040901)
+  50 warning The holes of U2 pad 8 and U3 pad 8 overlap. parts [U2#1 U3#2] at (44250000,41110000)
+  51 warning The holes of U2 pad 7 and U3 pad 7 overlap. parts [U2#1 U3#2] at (44250000,43650000)
+  52 warning The holes of U2 pad 6 and U3 pad 6 overlap. parts [U2#1 U3#2] at (44250000,46190000)
+  53 warning The holes of U2 pad 5 and U3 pad 5 overlap. parts [U2#1 U3#2] at (44250000,48730000)
+  54 warning The holes of U2 pad 4 and U3 pad 4 overlap. parts [U2#1 U3#2] at (44250000,51270000)
+  55 warning The holes of U2 pad 3 and U3 pad 3 overlap. parts [U2#1 U3#2] at (44250000,53810000)
+  56 warning The holes of U2 pad 2 and U3 pad 2 overlap. parts [U2#1 U3#2] at (44250000,56350000)
+  57 warning The holes of U2 pad 1 and U3 pad 1 overlap. parts [U2#1 U3#2] at (44250000,58890000)
+  58 warning The holes of U2 pad 16 and U3 pad 16 overlap. parts [U2#1 U3#2] at (56950000,41110000)
+  59 warning The holes of U2 pad 15 and U3 pad 15 overlap. parts [U2#1 U3#2] at (56950000,43650000)
+  60 warning The holes of U2 pad 14 and U3 pad 14 overlap. parts [U2#1 U3#2] at (56950000,46190000)
+  61 warning The holes of U2 pad 13 and U3 pad 13 overlap. parts [U2#1 U3#2] at (56950000,48730000)
+  62 warning The holes of U2 pad 12 and U3 pad 12 overlap. parts [U2#1 U3#2] at (56950000,51270000)
+  63 warning The holes of U2 pad 11 and U3 pad 11 overlap. parts [U2#1 U3#2] at (56950000,53810000)
+  64 warning The holes of U2 pad 10 and U3 pad 10 overlap. parts [U2#1 U3#2] at (56950000,56350000)
+  65 warning The holes of U2 pad 9 and U3 pad 9 overlap. parts [U2#1 U3#2] at (56950000,58890000)
+  66 warning U2 VDD (+3V3)'s decoupling capacitor is too far away: the nearest, C22, is 34.9 mm from the pin. Move it within 10 mm. (the chip's datasheet; common practice) parts [C22#55 U2#1] at (56750000,43650000)
+  67 warning U2 VMOT (VMOT)'s decoupling capacitor is too far away: the nearest, C24, is 36.7 mm from the pin. Move it within 10 mm. (the chip's datasheet; common practice) parts [C24#68 U2#1] at (56750000,58890000)
+  68 warning U3 VDD (+3V3)'s decoupling capacitor is too far away: the nearest, C22, is 35.2 mm from the pin. Move it within 10 mm. (the chip's datasheet; common practice) parts [C22#55 U3#2] at (57150000,43650000)
+  69 warning U3 VMOT (VMOT)'s decoupling capacitor is too far away: the nearest, C24, is 37.1 mm from the pin. Move it within 10 mm. (the chip's datasheet; common practice) parts [C24#68 U3#2] at (57150000,58890000)
+  70 todo 21 connections aren't routed yet. parts [] at -
+problemParts [J1#3 U1#0 U2#1 U3#2]
+drc 78
+  short U2 pad 1 (M1_EN) touches Track (M1_DIR) on inner layer 2, shorting different nets. at (43200000,58400000) parts [U2#1] pins [U2#1.1] tracks [1101] vias [] holes [] nets [M1_EN#30 M1_DIR#32] layer 2 measured 0 required 150000 missing -
+  short U2 pad 1 (M1_EN) touches Track (nRPIBOOT) on the top layer, shorting different nets. at (43200000,58800000) parts [U2#1] pins [U2#1.1] tracks [1188] vias [] holes [] nets [M1_EN#30 nRPIBOOT#8] layer 0 measured 0 required 150000 missing -
+  short U3 pad 1 (M2_EN) touches Track (M1_EN) on inner layer 2, shorting different nets. at (43585000,59755000) parts [U3#2] pins [U3#2.1] tracks [1078] vias [] holes [] nets [M2_EN#35 M1_EN#30] layer 2 measured 0 required 150000 missing -
+  short U2 pad 1 (M1_EN) touches U3 pad 1 (M2_EN) on every layer, shorting different nets. at (43600000,58040000) parts [U2#1 U3#2] pins [U2#1.1 U3#2.1] tracks [] vias [] holes [] nets [M1_EN#30 M2_EN#35] layer - measured 0 required 150000 missing -
+  short U3 pad 1 (M2_EN) touches Track (nRPIBOOT) on the top layer, shorting different nets. at (43600000,58400000) parts [U3#2] pins [U3#2.1] tracks [1188] vias [] holes [] nets [M2_EN#35 nRPIBOOT#8] layer 0 measured 0 required 150000 missing -
+  short U3 pad 1 (M2_EN) touches Track (M1_DIR) on inner layer 2, shorting different nets. at (43600000,58800000) parts [U3#2] pins [U3#2.1] tracks [1101] vias [] holes [] nets [M2_EN#35 M1_DIR#32] layer 2 measured 0 required 150000 missing -
+  short U2 pad 5 (M1_UART) touches J1 pad 4 (M1_2B) on every layer, shorting different nets. at (43875000,49302500) parts [U2#1 J1#3] pins [U2#1.5 J1#3.4] tracks [] vias [] holes [] nets [M1_UART#33 M1_2B#58] layer - measured 0 required 150000 missing -
+  short U2 pad 4 (M1_UART) touches J1 pad 4 (M1_2B) on every layer, shorting different nets. at (43875000,50697500) parts [U2#1 J1#3] pins [U2#1.4 J1#3.4] tracks [] vias [] holes [] nets [M1_UART#33 M1_2B#58] layer - measured 0 required 150000 missing -
+  short U2 pad 3 (GND) touches Track (VMOT) on the top layer, shorting different nets. at (44050000,53405000) parts [U2#1] pins [U2#1.3] tracks [732] vias [] holes [] nets [GND#0 VMOT#41] layer 0 measured 0 required 150000 missing -
+  short U2 pad 2 (GND) touches Track (VIN_BUCK) on the top layer, shorting different nets. at (44050000,56350000) parts [U2#1] pins [U2#1.2] tracks [703] vias [] holes [] nets [GND#0 VIN_BUCK#42] layer 0 measured 0 required 150000 missing -
+  short U3 pad 5 (M2_UART) touches J1 pad 4 (M1_2B) on every layer, shorting different nets. at (44075000,49302500) parts [U3#2 J1#3] pins [U3#2.5 J1#3.4] tracks [] vias [] holes [] nets [M2_UART#38 M1_2B#58] layer - measured 0 required 150000 missing -
+  short U3 pad 4 (M2_UART) touches J1 pad 4 (M1_2B) on every layer, shorting different nets. at (44075000,50697500) parts [U3#2 J1#3] pins [U3#2.4 J1#3.4] tracks [] vias [] holes [] nets [M2_UART#38 M1_2B#58] layer - measured 0 required 150000 missing -
+  short U2 pad 8 (M1_DIR) touches U3 pad 8 (M2_DIR) on every layer, shorting different nets. at (44250000,41110000) parts [U2#1 U3#2] pins [U2#1.8 U3#2.8] tracks [] vias [] holes [] nets [M1_DIR#32 M2_DIR#37] layer - measured 0 required 150000 missing -
+  short U2 pad 7 (M1_STEP) touches U3 pad 7 (M2_STEP) on every layer, shorting different nets. at (44250000,43650000) parts [U2#1 U3#2] pins [U2#1.7 U3#2.7] tracks [] vias [] holes [] nets [M1_STEP#31 M2_STEP#36] layer - measured 0 required 150000 missing -
+  short U2 pad 5 (M1_UART) touches U3 pad 5 (M2_UART) on every layer, shorting different nets. at (44250000,48730000) parts [U2#1 U3#2] pins [U2#1.5 U3#2.5] tracks [] vias [] holes [] nets [M1_UART#33 M2_UART#38] layer - measured 0 required 150000 missing -
+  short U2 pad 4 (M1_UART) touches U3 pad 4 (M2_UART) on every layer, shorting different nets. at (44250000,51270000) parts [U2#1 U3#2] pins [U2#1.4 U3#2.4] tracks [] vias [] holes [] nets [M1_UART#33 M2_UART#38] layer - measured 0 required 150000 missing -
+  short U3 pad 2 (GND) touches Track (VIN_BUCK) on the top layer, shorting different nets. at (44350000,56250000) parts [U3#2] pins [U3#2.2] tracks [703] vias [] holes [] nets [GND#0 VIN_BUCK#42] layer 0 measured 0 required 150000 missing -
+  short U3 pad 3 (GND) touches Track (VMOT) on the top layer, shorting different nets. at (44450000,53405000) parts [U3#2] pins [U3#2.3] tracks [732] vias [] holes [] nets [GND#0 VMOT#41] layer 0 measured 0 required 150000 missing -
+  short U3 pad 2 (GND) touches Track (nRPIBOOT) on the top layer, shorting different nets. at (44750000,56650000) parts [U3#2] pins [U3#2.2] tracks [1188] vias [] holes [] nets [GND#0 nRPIBOOT#8] layer 0 measured 0 required 150000 missing -
+  short J1 pad 2 (M1_1B) touches Track (VMOT) on the top layer, shorting different nets. at (48743750,50168750) parts [J1#3] pins [J1#3.2] tracks [733] vias [] holes [] nets [M1_1B#56 VMOT#41] layer 0 measured 0 required 150000 missing -
+  short J1 pad 2 (M1_1B) touches Track (VIN_BUCK) on the top layer, shorting different nets. at (49093750,50518750) parts [J1#3] pins [J1#3.2] tracks [703] vias [] holes [] nets [M1_1B#56 VIN_BUCK#42] layer 0 measured 0 required 150000 missing -
+  short J1 pad 1 (M1_1A) touches Track (VMOT) on the top layer, shorting different nets. at (50381250,49056250) parts [J1#3] pins [J1#3.1] tracks [733] vias [] holes [] nets [M1_1A#55 VMOT#41] layer 0 measured 0 required 150000 missing -
+  short J1 pad 1 (M1_1A) touches Track (VIN_BUCK) on the top layer, shorting different nets. at (50600000,49800000) parts [J1#3] pins [J1#3.1] tracks [703] vias [] holes [] nets [M1_1A#55 VIN_BUCK#42] layer 0 measured 0 required 150000 missing -
+  short J1 pad 1 (M1_1A) touches Track (nRPIBOOT) on the top layer, shorting different nets. at (51800000,50200000) parts [J1#3] pins [J1#3.1] tracks [1188] vias [] holes [] nets [M1_1A#55 nRPIBOOT#8] layer 0 measured 0 required 150000 missing -
+  short U2 pad 15 (+3V3) touches Track (VMOT) on the top layer, shorting different nets. at (56400000,43300000) parts [U2#1] pins [U2#1.15] tracks [733] vias [] holes [] nets [+3V3#7 VMOT#41] layer 0 measured 0 required 150000 missing -
+  short U2 pad 12 (M1_2A) touches Track (SDA) on the top layer, shorting different nets. at (56445000,50965000) parts [U2#1] pins [U2#1.12] tracks [1197] vias [] holes [] nets [M1_2A#57 SDA#18] layer 0 measured 0 required 150000 missing -
+  short U2 pad 14 (M1_1B) touches Track (nRPIBOOT) on the top layer, shorting different nets. at (56515000,45955000) parts [U2#1] pins [U2#1.14] tracks [1188] vias [] holes [] nets [M1_1B#56 nRPIBOOT#8] layer 0 measured 0 required 150000 missing -
+  short U2 pad 11 (M1_2B) touches Track (SCL) on the top layer, shorting different nets. at (56710000,53770000) parts [U2#1] pins [U2#1.11] tracks [1166] vias [] holes [] nets [M1_2B#58 SCL#19] layer 0 measured 0 required 150000 missing -
+  short U2 pad 9 (VMOT) touches Track (CHG_nINT) on the top layer, shorting different nets. at (56740000,58880000) parts [U2#1] pins [U2#1.9] tracks [1146] vias [] holes [] nets [VMOT#41 CHG_nINT#20] layer 0 measured 0 required 150000 missing -
+  short U2 pad 15 (+3V3) touches Track (VIN_BUCK) on the top layer, shorting different nets. at (56750000,43650000) parts [U2#1] pins [U2#1.15] tracks [703] vias [] holes [] nets [+3V3#7 VIN_BUCK#42] layer 0 measured 0 required 150000 missing -
+  short U3 pad 14 (M2_1B) touches Track (nRPIBOOT) on the top layer, shorting different nets. at (56815000,45855000) parts [U3#2] pins [U3#2.14] tracks [1188] vias [] holes [] nets [M2_1B#60 nRPIBOOT#8] layer 0 measured 0 required 150000 missing -
+  short U2 pad 14 (M1_1B) touches U3 pad 14 (M2_1B) on every layer, shorting different nets. at (56950000,46190000) parts [U2#1 U3#2] pins [U2#1.14 U3#2.14] tracks [] vias [] holes [] nets [M1_1B#56 M2_1B#60] layer - measured 0 required 150000 missing -
+  short U2 pad 13 (M1_1A) touches U3 pad 13 (M2_1A) on every layer, shorting different nets. at (56950000,48730000) parts [U2#1 U3#2] pins [U2#1.13 U3#2.13] tracks [] vias [] holes [] nets [M1_1A#55 M2_1A#59] layer - measured 0 required 150000 missing -
+  short U2 pad 12 (M1_2A) touches U3 pad 12 (M2_2A) on every layer, shorting different nets. at (56950000,51270000) parts [U2#1 U3#2] pins [U2#1.12 U3#2.12] tracks [] vias [] holes [] nets [M1_2A#57 M2_2A#61] layer - measured 0 required 150000 missing -
+  short U2 pad 11 (M1_2B) touches U3 pad 11 (M2_2B) on every layer, shorting different nets. at (56950000,53810000) parts [U2#1 U3#2] pins [U2#1.11 U3#2.11] tracks [] vias [] holes [] nets [M1_2B#58 M2_2B#62] layer - measured 0 required 150000 missing -
+  short U3 pad 11 (M2_2B) touches Track (SCL) on the top layer, shorting different nets. at (57010000,53670000) parts [U3#2] pins [U3#2.11] tracks [1166] vias [] holes [] nets [M2_2B#62 SCL#19] layer 0 measured 0 required 150000 missing -
+  short U2 pad 16 (GND) touches Track (VMOT) on the top layer, shorting different nets. at (57035000,41395000) parts [U2#1] pins [U2#1.16] tracks [733] vias [] holes [] nets [GND#0 VMOT#41] layer 0 measured 0 required 150000 missing -
+  short U3 pad 9 (VMOT) touches Track (CHG_nINT) on the top layer, shorting different nets. at (57040000,58780000) parts [U3#2] pins [U3#2.9] tracks [1146] vias [] holes [] nets [VMOT#41 CHG_nINT#20] layer 0 measured 0 required 150000 missing -
+  short U3 pad 15 (+3V3) touches Track (VIN_BUCK) on the top layer, shorting different nets. at (57050000,43550000) parts [U3#2] pins [U3#2.15] tracks [703] vias [] holes [] nets [+3V3#7 VIN_BUCK#42] layer 0 measured 0 required 150000 missing -
+  short U2 pad 13 (M1_1A) touches Track (SDA) on the top layer, shorting different nets. at (57080000,49060000) parts [U2#1] pins [U2#1.13] tracks [1197] vias [] holes [] nets [M1_1A#55 SDA#18] layer 0 measured 0 required 150000 missing -
+  short U3 pad 16 (GND) touches Track (VMOT) on the top layer, shorting different nets. at (57335000,41295000) parts [U3#2] pins [U3#2.16] tracks [733] vias [] holes [] nets [GND#0 VMOT#41] layer 0 measured 0 required 150000 missing -
+  short U3 pad 13 (M2_1A) touches Track (SDA) on the top layer, shorting different nets. at (57380000,48960000) parts [U3#2] pins [U3#2.13] tracks [1197] vias [] holes [] nets [M2_1A#59 SDA#18] layer 0 measured 0 required 150000 missing -
+  short U3 pad 15 (+3V3) touches Track (nRPIBOOT) on the top layer, shorting different nets. at (57450000,43950000) parts [U3#2] pins [U3#2.15] tracks [1188] vias [] holes [] nets [+3V3#7 nRPIBOOT#8] layer 0 measured 0 required 150000 missing -
+  clearance U3 pad 15 (+3V3) is 0.022792 mm from Track (VMOT) on the top layer; they need 0.15 mm. at (56540901,43040901) parts [U3#2] pins [U3#2.15] tracks [733] vias [] holes [] nets [+3V3#7 VMOT#41] layer 0 measured 22792 required 150000 missing -
+  unrouted +3V3 has 1 unrouted connection. at (42100000,65460000) parts [U1#0 U2#1] pins [U1#0.78 U2#1.15] tracks [] vias [] holes [] nets [+3V3#7] layer - measured - required - missing 1
+  unrouted M1_EN has 1 unrouted connection. at (44050000,58890000) parts [U2#1 R17#57] pins [U2#1.1 R17#57.2] tracks [] vias [] holes [] nets [M1_EN#30] layer - measured - required - missing 1
+  unrouted M1_UART has 2 unrouted connections. at (47300000,68540000) parts [U1#0 U2#1] pins [U1#0.51 U2#1.4 U2#1.5] tracks [] vias [] holes [] nets [M1_UART#33] layer - measured - required - missing 2
+  unrouted M1_STEP has 1 unrouted connection. at (48100000,65460000) parts [U1#0 U2#1] pins [U1#0.48 U2#1.7] tracks [] vias [] holes [] nets [M1_STEP#31] layer - measured - required - missing 1
+  unrouted M2_EN has 2 unrouted connections. at (48100000,68540000) parts [U1#0 U3#2 R19#62] pins [U1#0.47 U3#2.1 R19#62.2] tracks [] vias [] holes [] nets [M2_EN#35] layer - measured - required - missing 2
+  unrouted M1_DIR has 1 unrouted connection. at (48500000,65460000) parts [U1#0 U2#1] pins [U1#0.46 U2#1.8] tracks [] vias [] holes [] nets [M1_DIR#32] layer - measured - required - missing 1
+  unrouted M2_STEP has 1 unrouted connection. at (48500000,68540000) parts [U1#0 U3#2] pins [U1#0.45 U3#2.7] tracks [] vias [] holes [] nets [M2_STEP#36] layer - measured - required - missing 1
+  unrouted M2_DIR has 1 unrouted connection. at (49300000,68540000) parts [U1#0 U3#2] pins [U1#0.41 U3#2.8] tracks [] vias [] holes [] nets [M2_DIR#37] layer - measured - required - missing 1
+  unrouted M2_UART has 2 unrouted connections. at (52100000,65460000) parts [U1#0 U3#2] pins [U1#0.28 U3#2.4 U3#2.5] tracks [] vias [] holes [] nets [M2_UART#38] layer - measured - required - missing 2
+  unrouted M1_1B has 1 unrouted connection. at (56750000,46190000) parts [U2#1 J1#3] pins [U2#1.14 J1#3.2] tracks [] vias [] holes [] nets [M1_1B#56] layer - measured - required - missing 1
+  unrouted M1_1A has 1 unrouted connection. at (56750000,48730000) parts [U2#1 J1#3] pins [U2#1.13 J1#3.1] tracks [] vias [] holes [] nets [M1_1A#55] layer - measured - required - missing 1
+  unrouted M1_2A has 1 unrouted connection. at (56750000,51270000) parts [U2#1 J1#3] pins [U2#1.12 J1#3.3] tracks [] vias [] holes [] nets [M1_2A#57] layer - measured - required - missing 1
+  unrouted M1_2B has 1 unrouted connection. at (56750000,53810000) parts [U2#1 J1#3] pins [U2#1.11 J1#3.4] tracks [] vias [] holes [] nets [M1_2B#58] layer - measured - required - missing 1
+  unrouted VMOT has 1 unrouted connection. at (56750000,58890000) parts [U2#1 C24#68] pins [U2#1.9 C24#68.1] tracks [] vias [] holes [] nets [VMOT#41] layer - measured - required - missing 1
+  unrouted M2_1B has 1 unrouted connection. at (57150000,46190000) parts [U3#2 J2#4] pins [U3#2.14 J2#4.2] tracks [] vias [] holes [] nets [M2_1B#60] layer - measured - required - missing 1
+  unrouted M2_1A has 1 unrouted connection. at (57150000,48730000) parts [U3#2 J2#4] pins [U3#2.13 J2#4.1] tracks [] vias [] holes [] nets [M2_1A#59] layer - measured - required - missing 1
+  unrouted M2_2A has 1 unrouted connection. at (57150000,51270000) parts [U3#2 J2#4] pins [U3#2.12 J2#4.3] tracks [] vias [] holes [] nets [M2_2A#61] layer - measured - required - missing 1
+  unrouted M2_2B has 1 unrouted connection. at (57150000,53810000) parts [U3#2 J2#4] pins [U3#2.11 J2#4.4] tracks [] vias [] holes [] nets [M2_2B#62] layer - measured - required - missing 1
+  holeToHole The holes of U2 pad 8 and U3 pad 8 overlap. at (44250000,41110000) parts [U2#1 U3#2] pins [U2#1.8 U3#2.8] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 7 and U3 pad 7 overlap. at (44250000,43650000) parts [U2#1 U3#2] pins [U2#1.7 U3#2.7] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 6 and U3 pad 6 overlap. at (44250000,46190000) parts [U2#1 U3#2] pins [U2#1.6 U3#2.6] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 5 and U3 pad 5 overlap. at (44250000,48730000) parts [U2#1 U3#2] pins [U2#1.5 U3#2.5] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 4 and U3 pad 4 overlap. at (44250000,51270000) parts [U2#1 U3#2] pins [U2#1.4 U3#2.4] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 3 and U3 pad 3 overlap. at (44250000,53810000) parts [U2#1 U3#2] pins [U2#1.3 U3#2.3] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 2 and U3 pad 2 overlap. at (44250000,56350000) parts [U2#1 U3#2] pins [U2#1.2 U3#2.2] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 1 and U3 pad 1 overlap. at (44250000,58890000) parts [U2#1 U3#2] pins [U2#1.1 U3#2.1] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 16 and U3 pad 16 overlap. at (56950000,41110000) parts [U2#1 U3#2] pins [U2#1.16 U3#2.16] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 15 and U3 pad 15 overlap. at (56950000,43650000) parts [U2#1 U3#2] pins [U2#1.15 U3#2.15] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 14 and U3 pad 14 overlap. at (56950000,46190000) parts [U2#1 U3#2] pins [U2#1.14 U3#2.14] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 13 and U3 pad 13 overlap. at (56950000,48730000) parts [U2#1 U3#2] pins [U2#1.13 U3#2.13] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 12 and U3 pad 12 overlap. at (56950000,51270000) parts [U2#1 U3#2] pins [U2#1.12 U3#2.12] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 11 and U3 pad 11 overlap. at (56950000,53810000) parts [U2#1 U3#2] pins [U2#1.11 U3#2.11] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 10 and U3 pad 10 overlap. at (56950000,56350000) parts [U2#1 U3#2] pins [U2#1.10 U3#2.10] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+  holeToHole The holes of U2 pad 9 and U3 pad 9 overlap. at (56950000,58890000) parts [U2#1 U3#2] pins [U2#1.9 U3#2.9] tracks [] vias [] holes [] nets [] layer - measured 0 required 150000 missing -
+ratsnest 21
+  +3V3#7 U1#0.78 U2#1.15 (42100000,65460000) (56750000,43650000)
+  M1_EN#30 U2#1.1 R17#57.2 (44050000,58890000) (3160000,49890000)
+  M1_STEP#31 U1#0.48 U2#1.7 (48100000,65460000) (44050000,43650000)
+  M1_DIR#32 U1#0.46 U2#1.8 (48500000,65460000) (44050000,41110000)
+  M1_UART#33 U1#0.51 U2#1.4 (47300000,68540000) (44050000,51270000)
+  M1_UART#33 U2#1.4 U2#1.5 (44050000,51270000) (44050000,48730000)
+  M2_EN#35 U1#0.47 U3#2.1 (48100000,68540000) (44450000,58890000)
+  M2_EN#35 U1#0.47 R19#62.2 (48100000,68540000) (6410000,84640000)
+  M2_STEP#36 U1#0.45 U3#2.7 (48500000,68540000) (44450000,43650000)
+  M2_DIR#37 U1#0.41 U3#2.8 (49300000,68540000) (44450000,41110000)
+  M2_UART#38 U1#0.28 U3#2.4 (52100000,65460000) (44450000,51270000)
+  M2_UART#38 U3#2.4 U3#2.5 (44450000,51270000) (44450000,48730000)
+  VMOT#41 U2#1.9 C24#68.1 (56750000,58890000) (20500000,53225000)
+  M1_1A#55 U2#1.13 J1#3.1 (56750000,48730000) (51200000,50000000)
+  M1_1B#56 U2#1.14 J1#3.2 (56750000,46190000) (48700000,50000000)
+  M1_2A#57 U2#1.12 J1#3.3 (56750000,51270000) (46200000,50000000)
+  M1_2B#58 U2#1.11 J1#3.4 (56750000,53810000) (43700000,50000000)
+  M2_1A#59 U3#2.13 J2#4.1 (57150000,48730000) (24500000,24000000)
+  M2_1B#60 U3#2.14 J2#4.2 (57150000,46190000) (22000000,24000000)
+  M2_2A#61 U3#2.12 J2#4.3 (57150000,51270000) (19500000,24000000)
+  M2_2B#62 U3#2.11 J2#4.4 (57150000,53810000) (17000000,24000000)
+deadCopper tracks [116 117 118 119 120 121 151 152 153 154 200 201 202 203 278 279 280 281 282 284 285 286 287 288 290 291 292 293 294 295 296 297 298 299 300 719 720 1044 1045 1050 1051 1052 1053 1054 1055 1056 1057 1058 1059 1060 1061 1062 1063 1067 1068 1069 1070 1071 1072 1073 1074 1075 1076 1077 1078 1079 1080 1081 1082 1083 1084 1085 1086 1087 1088 1089 1090 1091 1092 1093 1094 1095 1096 1097 1098 1099 1100 1101 1102 1103 1104 1105 1106 1119 1120 1121 1122 1123 1124 1141 1142]
+deadCopper vias [10 13 23 24 25 108 109 110 111 112 113 116]
+deadCopper nets [M1_1A#55 M1_1B#56 M1_2A#57 M1_2B#58 M1_DIR#32 M1_EN#30 M1_STEP#31 M1_UART#33 M2_1A#59 M2_1B#60 M2_2A#61 M2_2B#62 M2_DIR#37 M2_EN#35 M2_STEP#36 M2_UART#38 VMOT#41]
+placement 6
+  U1 and U2 overlap. [U1#0 U2#1]
+  U1 and U3 overlap. [U1#0 U3#2]
+  U2 and U3 overlap. [U2#1 U3#2]
+  U1 and J1 overlap. [U1#0 J1#3]
+  U2 and J1 overlap. [U2#1 J1#3]
+  U3 and J1 overlap. [U3#2 J1#3]
+broken nets [+3V3#7 M1_1A#55 M1_1B#56 M1_2A#57 M1_2B#58 M1_DIR#32 M1_EN#30 M1_STEP#31 M1_UART#33 M2_1A#59 M2_1B#60 M2_2A#61 M2_2B#62 M2_DIR#37 M2_EN#35 M2_STEP#36 M2_UART#38 VMOT#41] connections 21 parts [J1#3 J2#4 U1#0 U2#1 U3#2]
+fills 2
+  zone 0 polygons 1 points 14091 digest 61bc70113a8629d2
+  zone 1 polygons 2 points 14780 digest 99d6119fd5e3d8cb

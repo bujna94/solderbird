@@ -1,0 +1,48 @@
+{
+  "layout" : [
+
+  ],
+  "mistakes" : [
+    "Running the part from 3.3 V: AHCT is rated only from 4.5 V to 5.5 V. Below that, use another family such as LVC or LV1T (Little Logic Guide SCYT129G, p. 4).",
+    "Driving A or ~{OE} from a powered source while this chip's VCC is off: AHCT has no Ioff protection, and Ioff is the feature that allows input or output voltages at VCC = 0 V (SCYT129G, p. 4).",
+    "Using it to drive heavy loads: AHCT output drive is listed as 8 mA (SCYT129G, p. 4).",
+    "Using it to shift down to a lower-voltage logic level: AHCT is described as TTL to 5 V CMOS (an up-translator), and its output swings to its own VCC of 4.5 to 5.5 V (SCYT129G, pp. 4, 23)."
+  ],
+  "part" : "74AHCT1G125 Level Shifter",
+  "pinNotes" : [
+    {
+      "cite" : "Little Logic Guide SCYT129G, Performance Comparisons table, p. 4",
+      "note" : "AHCT family operating range is 4.5 V to 5.5 V; 5.0 V is the optimized voltage.",
+      "pin" : "VCC"
+    },
+    {
+      "cite" : "Little Logic Guide SCYT129G, Performance Comparisons table, p. 4; Part Number Definition, p. 23",
+      "note" : "AHCT input tolerance is 5.5 V. AHCT is a TTL-input to 5 V CMOS family, so A can take TTL or 3.3 V logic levels while VCC is 5 V.",
+      "pin" : "A"
+    },
+    {
+      "cite" : "Little Logic Guide SCYT129G, Performance Comparisons table and Gate Functions, p. 4",
+      "note" : "AHCT input tolerance is 5.5 V. The family has no Ioff protection, so do not apply a voltage to this input while VCC is 0 V.",
+      "pin" : "~{OE}"
+    },
+    {
+      "cite" : "Little Logic Guide SCYT129G, Performance Comparisons table and AHC/Gate Functions, p. 4; Single-Gate table, p. 10",
+      "note" : "3-state output. AHCT output drive is 8 mA at 5 V. Without Ioff, this output is not specified for an external voltage while VCC is 0 V.",
+      "pin" : "Y"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "SCYT129G (2018)",
+      "title" : "Little Logic Guide 2018 (Texas Instruments)",
+      "url" : "http://www.ti.com/lit/sg/scyt129e/scyt129e.pdf"
+    }
+  ],
+  "summary" : "The only document provided is TI's Little Logic selection guide, not the 74AHCT1G125 datasheet, so it gives family-level limits only. Run VCC from 4.5 V to 5.5 V; AHCT is TTL-input to 5 V CMOS-output, so it can raise 3.3 V logic to 5 V. AHCT has no Ioff protection, so do not drive A or ~{OE} while VCC is off, and expect about 8 mA of output drive. Decoupling, layout and ~{OE} handling are not covered here and need the device datasheet.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "74xGxx:74AHCT1G125"
+  ]
+}

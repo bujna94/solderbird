@@ -1,0 +1,148 @@
+{
+  "layout" : [
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Application Information – Power Supply Considerations, p. 9",
+      "kind" : "placement",
+      "pins" : [
+        "IN",
+        "GND"
+      ],
+      "rule" : "Put the 0.01–0.1 µF ceramic bypass capacitor between IN and GND as close to the device as possible."
+    },
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Electrical Characteristics θJA and Note 7, p. 4; Power Dissipation and Junction Temperature, p. 10",
+      "kind" : "thermal",
+      "pins" : [
+        "IN",
+        "OUT",
+        "GND"
+      ],
+      "rule" : "Give the SOT25 package generous copper on its pads. θJA is 157 °C/W even on 2 oz copper with the minimum recommended pads, so check that TJ = (RDS(ON) × I²) × θJA + TA stays below the 140 °C thermal shutdown point."
+    },
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Suggested Pad Layout (3) SOT25, p. 14",
+      "kind" : "other",
+      "pins" : [
+
+      ],
+      "rule" : "Use the suggested SOT25 land pattern: Z 3.20, G 1.60, X 0.55, Y 0.80, C1 2.40 and C2 0.95 mm."
+    },
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Available Options, p. 2; Electrical Characteristics ILIMIT, p. 4",
+      "kind" : "routing",
+      "pins" : [
+        "IN",
+        "OUT"
+      ],
+      "rule" : "Make the IN and OUT tracks wide enough to carry the 1 A continuous load and the current-limit peaks of up to 1.9 A."
+    }
+  ],
+  "mistakes" : [
+    "Treating the 1.5 A current limit as the load rating. The recommended maximum continuous load is 1.0 A, and the limit can trip anywhere from 1.1 A to 1.9 A (AP2161/AP2171 datasheet DS31564 Rev. 8-2, Available Options p. 2; Electrical Characteristics p. 4).",
+    "Mixing up the AP2161 (active-low enable) with the AP2171 (active-high enable), so the port's on/off logic ends up inverted (AP2161/AP2171 datasheet DS31564 Rev. 8-2, Available Options and Pin Descriptions, p. 2).",
+    "Leaving out the 120 µF minimum output electrolytic, or using a capacitor whose capacitance drops sharply when cold, when the output can be shorted below −30 °C (AP2161/AP2171 datasheet DS31564 Rev. 8-2, Over-current and Short Circuit Protection, p. 9).",
+    "Leaving FLG without a pull-up, or expecting it to report short inrush events: it is open-drain, and the 7 ms deglitch hides brief over-currents such as charging a large output capacitance (AP2161/AP2171 datasheet DS31564 Rev. 8-2, Pin Descriptions p. 2; FLG Response p. 9).",
+    "Driving EN above VIN: the recommended high level is between 2.0 V and VIN (AP2161/AP2171 datasheet DS31564 Rev. 8-2, Recommended Operating Conditions, p. 3)."
+  ],
+  "part" : "AP2171W USB Power Switch",
+  "pinNotes" : [
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Recommended Operating Conditions and Absolute Maximum Ratings, p. 3; Electrical Characteristics VUVLO, p. 4",
+      "note" : "The supply must be 2.7–5.5 V; the absolute maximum is 6.5 V. Undervoltage lockout keeps the switch off until IN reaches about 1.9 V (1.6–2.5 V range).",
+      "pin" : "IN"
+    },
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Recommended Operating Conditions, p. 3; Pin Descriptions, p. 2; Electrical Characteristics ISINK, p. 4",
+      "note" : "Enable is active high on the AP2171. High must be at least 2.0 V and no more than VIN; low must be at most 0.8 V. The absolute maximum is 6.5 V, and input leakage is at most 1 µA. The datasheet does not mention an internal pull resistor, so drive EN to a defined level.",
+      "pin" : "EN"
+    },
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Pin Descriptions, p. 2; Absolute Maximum Ratings, p. 3; Electrical Characteristics Fault Flag, p. 4; FLG Response, p. 9",
+      "note" : "Open-drain fault output for over-current and over-temperature, active low. It asserts after a 7 ms deglitch delay (4–15 ms) and needs an external pull-up. The absolute maximum is 6.5 V; on-resistance is 20–40 Ω at 10 mA.",
+      "pin" : "~{FLG}"
+    },
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Absolute Maximum Ratings, p. 3; Features, p. 1; Electrical Characteristics IREV, p. 4",
+      "note" : "The absolute maximum is VIN + 0.3 V. The switch blocks reverse current, with leakage of about 1 µA when disabled and VIN = 0.",
+      "pin" : "OUT"
+    },
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Pin Descriptions, p. 2",
+      "note" : "Ground is pin 2 on the SOT25 package. Connect it to the ground plane together with the bypass capacitor grounds.",
+      "pin" : "GND"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "Document number DS31564 Rev. 8 - 2, March 2015",
+      "title" : "AP2161/ AP2171 1A Single Channel Current-Limited Power Switch (Diodes Incorporated datasheet)",
+      "url" : "https://www.diodes.com/assets/Datasheets/AP2161.pdf"
+    }
+  ],
+  "summary" : "The AP2171W is a SOT25 high-side USB power switch rated 2.7–5.5 V. Its enable is active high, and it limits current at about 1.5 A typical, but it is meant for at most 1.0 A of continuous load. Put a small ceramic bypass capacitor from IN to GND right at the chip. Add bulk capacitance on the input and output for heavy loads; the output needs at least 120 µF of cold-stable electrolytic if it may be shorted below −30 °C. FLG is an open-drain, active-low fault output that needs a pull-up resistor (10 kΩ in the typical application circuit).",
+  "supportParts" : [
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Application Information – Power Supply Considerations, p. 9; Typical Applications Circuit, p. 2",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "IN"
+      ],
+      "placement" : "Next to the device, between IN and GND",
+      "required" : false,
+      "role" : "Input ceramic bypass capacitor",
+      "value" : "0.01 µF to 0.1 µF ceramic, X7R or X5R (0.1 µF in the typical application)"
+    },
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Application Information – Power Supply Considerations, p. 9; Typical Applications Circuit, p. 2",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "IN"
+      ],
+      "placement" : "On the input supply at the device; recommended when the output load is heavy",
+      "required" : false,
+      "role" : "Input bulk capacitor",
+      "value" : "10 µF minimum, electrolytic (10 µF in the typical application)"
+    },
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Application Information – Power Supply Considerations, p. 9; Typical Applications Circuit, p. 2",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "OUT"
+      ],
+      "placement" : "At the OUT pin",
+      "required" : false,
+      "role" : "Output ceramic bypass capacitor (better immunity to short-circuit transients)",
+      "value" : "0.01 µF to 0.1 µF ceramic (0.1 µF in the typical application)"
+    },
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Application Information – Over-current and Short Circuit Protection, p. 9; Power Supply Considerations, p. 9; Typical Applications Circuit, p. 2",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "OUT"
+      ],
+      "placement" : "On the output, toward the load",
+      "required" : false,
+      "role" : "Output bulk capacitor",
+      "value" : "120 µF electrolytic (at least 120 µF if the output may be shorted below −30 °C). Its capacitance must change by less than 10% at low temperature, and it needs a suitable voltage rating. Panasonic FC series is the suggested type."
+    },
+    {
+      "cite" : "AP2161/AP2171 datasheet DS31564 Rev. 8-2, Typical Applications Circuit, p. 2; Pin Descriptions, p. 2",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "~{FLG}"
+      ],
+      "placement" : "From FLG to the supply rail, as in the typical application",
+      "required" : true,
+      "role" : "FLG open-drain pull-up resistor",
+      "value" : "10 kΩ"
+    }
+  ],
+  "symbols" : [
+    "Power_Management:AP2171W"
+  ]
+}

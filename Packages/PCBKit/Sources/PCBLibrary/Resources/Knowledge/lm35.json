@@ -1,0 +1,136 @@
+{
+  "layout": [
+    {
+      "cite": "LM35 datasheet SNIS159H, §10.1, p. 19",
+      "kind": "thermal",
+      "pins": [
+        "+V_{S}",
+        "V_{OUT}",
+        "GND"
+      ],
+      "rule": "Put the sensor in thermal contact with the surface you want to measure, and keep its leads and wires at that surface's temperature. In the TO-92 package the copper leads are the main heat path into the die."
+    },
+    {
+      "cite": "LM35 datasheet SNIS159H, §10.1, p. 19",
+      "kind": "other",
+      "pins": [],
+      "rule": "Keep the sensor and its wiring insulated and dry. Use a conformal coating where condensation can occur, to prevent leakage and corrosion."
+    },
+    {
+      "cite": "LM35 datasheet SNIS159H, Pin Configuration (NEB and NDV packages), p. 3; §10.1, p. 19",
+      "kind": "grounding",
+      "pins": [
+        "GND"
+      ],
+      "rule": "The TO-220 tab and the TO-46 case are connected to GND. Only mount them to metal that is at ground."
+    },
+    {
+      "cite": "LM35 datasheet SNIS159H, §6.4, p. 4; Table 2, p. 19",
+      "kind": "thermal",
+      "pins": [],
+      "rule": "Allow for self-heating from the package's thermal resistance. In still air it is 180 °C/W for TO-92, 220 °C/W for SOIC-8 and 90 °C/W for TO-220."
+    }
+  ],
+  "mistakes": [
+    "Driving more than 50 pF of capacitance (long cables, a filter capacitor) straight from VOUT. Isolate the load with a series resistor or add an R-C damper (LM35 datasheet SNIS159H, §8.1.1, p. 14).",
+    "Expecting readings below about 2 °C from the basic single-supply circuit. Negative temperatures need a pull-down resistor from VOUT to a negative supply, because the output can only sink 1 µA (LM35 datasheet SNIS159H, p. 1; §7.1, p. 13).",
+    "Loading the output heavily. It is a class-A source-only stage, rated 10 mA absolute maximum, and load regulation is specified only for 0–1 mA (LM35 datasheet SNIS159H, §6.1, p. 4; §6.5, p. 5; §7.1, p. 13).",
+    "Using the LM35D outside 0–100 °C. That is its specified range; only the LM35 and LM35A are specified over −55 °C to 150 °C (LM35 datasheet SNIS159H, §6.3, p. 4).",
+    "Running long sensor wires near relays, motors or transmitters without a supply bypass and an output R-C damper. The wiring acts as an antenna (LM35 datasheet SNIS159H, §8.1.1, p. 14)."
+  ],
+  "part": "LM35 Temperature Sensor",
+  "pinNotes": [
+    {
+      "cite": "LM35 datasheet SNIS159H, §6.1 and §6.3, p. 4; §9, p. 19",
+      "note": "Supply input, 4 V to 30 V recommended (−0.2 V to 35 V absolute maximum). Quiescent current is about 56 µA at 25 °C.",
+      "pin": "+V_{S}"
+    },
+    {
+      "cite": "LM35 datasheet SNIS159H, §7.1 and §7.3.1, p. 13; §6.1, p. 4",
+      "note": "Analog output of 10 mV/°C × T (0 mV at 0 °C, 250 mV at 25 °C). The class-A stage only sources current and can sink just 1 µA. Output voltage is rated −1 V to 6 V and output current 10 mA absolute maximum.",
+      "pin": "V_{OUT}"
+    },
+    {
+      "cite": "LM35 datasheet SNIS159H, §8.1.1, p. 14",
+      "note": "The output can drive 50 pF by itself. For heavier capacitive loads use a series resistor or an R-C damper to ground.",
+      "pin": "V_{OUT}"
+    },
+    {
+      "cite": "LM35 datasheet SNIS159H, Pin Functions, p. 3",
+      "note": "Device ground: connect to the supply's negative terminal. The TO-92 order is +VS, VOUT, GND (pins 1-2-3, bottom view). The TO-220 (NEB) order is +VS, GND, VOUT. The SOIC-8 has VOUT on pin 1, GND on pin 4 and +VS on pin 8, and its other pins are no-connects.",
+      "pin": "GND"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "SNIS159H (August 1999, revised December 2017)",
+      "title": "LM35 Precision Centigrade Temperature Sensors",
+      "url": "https://www.ti.com/lit/ds/symlink/lm35.pdf"
+    }
+  ],
+  "summary": "The LM35 is an analog temperature sensor powered from 4 V to 30 V. Its output is 10 mV/°C, referenced to GND. The output only sources current and drives just 50 pF on its own, so add a series resistor (2 kΩ in the datasheet) or a 75 Ω + 1 µF R-C damper before long wires or capacitive loads. A single-supply circuit reads from about 2 °C upward, and negative temperatures need a pull-down from VOUT to a negative supply. In noisy environments TI recommends a 0.1 µF bypass capacitor from +VS to GND.",
+  "supportParts": [
+    {
+      "cite": "LM35 datasheet SNIS159H, §9, p. 19; Figure 13, p. 14",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "+V_{S}"
+      ],
+      "placement": "At the +VS pin",
+      "required": false,
+      "role": "Supply bypass capacitor, recommended in noisy environments",
+      "value": "0.1 µF (larger values may be needed, depending on supply noise)"
+    },
+    {
+      "cite": "LM35 datasheet SNIS159H, §8.1.1 and Figure 12, p. 14",
+      "kind": "resistor",
+      "otherEnd": null,
+      "pins": [
+        "V_{OUT}"
+      ],
+      "placement": "In series between VOUT and the capacitive load or wiring",
+      "required": false,
+      "role": "Isolation resistor that decouples heavy capacitive loads (over 50 pF) from the output",
+      "value": "2 kΩ, as shown in the datasheet"
+    },
+    {
+      "cite": "LM35 datasheet SNIS159H, §8.1.1 and Figure 13, p. 14",
+      "kind": "resistor",
+      "otherEnd": "GND",
+      "pins": [
+        "V_{OUT}"
+      ],
+      "required": false,
+      "role": "R-C damper resistor, in series with the damper capacitor from output to ground, for capacitive loads or noisy wiring",
+      "value": "75 Ω"
+    },
+    {
+      "cite": "LM35 datasheet SNIS159H, §8.1.1 and Figure 13, p. 14",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "V_{OUT}"
+      ],
+      "required": false,
+      "role": "R-C damper capacitor, in series with the 75 Ω resistor from output to ground",
+      "value": "0.2 µF or 1 µF"
+    },
+    {
+      "cite": "LM35 datasheet SNIS159H, Full-Range Centigrade Temperature Sensor, p. 1",
+      "kind": "resistor",
+      "otherEnd": null,
+      "pins": [
+        "V_{OUT}"
+      ],
+      "required": false,
+      "role": "Pull-down from VOUT to a negative supply (−VS), needed only to read temperatures below about 2 °C",
+      "value": "R1 = −VS / 50 µA"
+    }
+  ],
+  "symbols": [
+    "Sensor_Temperature:LM35-LP",
+    "Sensor_Temperature:LM35-NEB",
+    "Sensor_Temperature:LM35-D"
+  ]
+}

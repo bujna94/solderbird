@@ -1,0 +1,160 @@
+{
+  "layout": [
+    {
+      "cite": "MT6701 datasheet v1.9, §1.2 Fig. 2, p. 4; §6, p. 9",
+      "kind": "placement",
+      "pins": [],
+      "rule": "Put the magnet's axis over the geometric centre of the package, because that is where the sensing point is. Keep the centre offset (DISP) at 0.3 mm or less."
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §6, p. 9",
+      "kind": "placement",
+      "pins": [],
+      "rule": "Keep the air gap between the chip surface and the magnet between 0.5 and 2.0 mm (1.0 mm typical). Use a diametrically magnetised 1-pole-pair magnet, about 6 mm across and 2.5 mm thick, so the field at the chip is 200–1000 Gauss."
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §7.2 Fig. 7, p. 11",
+      "kind": "placement",
+      "pins": [
+        "VDD",
+        "GND"
+      ],
+      "rule": "Place the 0.1 µF capacitor and the optional 6 V TVS between VDD and GND, as in the reference circuit."
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §5, p. 7",
+      "kind": "routing",
+      "pins": [
+        "OUT"
+      ],
+      "rule": "Keep the load on OUT within limits: at least 10 kΩ pull-up or pull-down, and no more than 1 nF."
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §1.2, p. 4; §7.2 Fig. 7, p. 11",
+      "kind": "other",
+      "pins": [
+        "NC"
+      ],
+      "rule": "Leave pins 1–4 and 10 (NC) unconnected."
+    }
+  ],
+  "mistakes": [
+    "Trying to program the EEPROM with VDD at 3.3 V. Programming needs 4.5–5.5 V and a wait of more than 600 ms without touching the chip; after that, power-cycle it and check the data.",
+    "Overwriting bits reserved for MagnTek during register writes. Read the register first, OR in the new bits, then write it back.",
+    "Expecting output right after power-up. Power-up takes up to 32 ms, and ABZ output starts only after about 50 ms.",
+    "Reading the I²C angle in the wrong order. Register 0x03 must be read before 0x04. The default 7-bit address is 0b0000110.",
+    "Placing the magnet off-centre or outside the 0.5–2.0 mm gap. This pushes accuracy past the specified ±1.5° INL."
+  ],
+  "part": "MT6701QT",
+  "pinNotes": [
+    {
+      "cite": "MT6701 datasheet v1.9, §4 p. 6; §5 p. 7; §8.2 p. 32",
+      "note": "Runs on 3.0–5.5 V (3.3–5.0 V typical). Absolute maximum is 7 V. EEPROM programming needs 4.5 V < VDD < 5.5 V.",
+      "pin": "VDD"
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §1.2, p. 4",
+      "note": "Digital input with an internal 200 kΩ pull-up. Selects ABZ output or the I²C/SSI interface, and floats high if left open. The datasheet does not give which logic level picks which mode.",
+      "pin": "MODE"
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §1.2 p. 4; §7.1 p. 10",
+      "note": "Has an internal 200 kΩ pull-up. Gives the Z pulse in ABZ mode and is the CSN input in SSI mode.",
+      "pin": "Z"
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §7.1, p. 10",
+      "note": "Shared pin: A output in ABZ mode, SDA in I²C mode, DO in SSI mode.",
+      "pin": "A"
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §7.1, p. 10",
+      "note": "Shared pin: B output in ABZ mode, SCL in I²C mode, CLK in SSI mode.",
+      "pin": "B"
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §7.1 p. 10; §8.1 p. 28",
+      "note": "U output, or −A for differential ABZ (set by UVW_MUX). Pins V and W work the same way, giving −B and −Z.",
+      "pin": "U"
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §5 p. 7; §7.5 p. 18",
+      "note": "Ratiometric analog output (rail-to-rail 12-bit DAC) or PWM output, set by OUT_MODE. Needs RL ≥ 10 kΩ and CL ≤ 1 nF.",
+      "pin": "OUT"
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §7.9, p. 27",
+      "note": "Push-pull digital output that goes high when it detects a fast rise in magnetic field (a press).",
+      "pin": "PUSH"
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §1.2, p. 4",
+      "note": "Pins 1–4 and 10 have no internal connection.",
+      "pin": "NC"
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §1.2 p. 4; §10.2 p. 35",
+      "note": "Pin 16 is ground. The datasheet's pin table has no pin 17, but the package table gives a centre pad (D1/E1, 1.6–1.8 mm).",
+      "pin": "GND"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "1.9 (2024.05)",
+      "title": "MT6701 基于差分霍尔的磁性角度传感器芯片 (MagnTek datasheet)",
+      "url": "https://atta.szlcsc.com/upload/public/pdf/source/20260616/FEB700C1922508565884FF0A90656B50.pdf"
+    }
+  ],
+  "summary": "The MT6701QT is a 3.0–5.5 V Hall-effect angle sensor. It needs a 0.1 µF capacitor from VDD to GND, and the datasheet recommends a 6 V TVS on VDD. The magnet must sit centred over the middle of the package: 0.5–2.0 mm air gap and no more than 0.3 mm off-centre. A, B and Z do different jobs depending on the interface (ABZ, I²C or SSI), and MODE chooses between them. To program the EEPROM, VDD must be 4.5–5.5 V, so a board that only has 3.3 V can't save settings.",
+  "supportParts": [
+    {
+      "cite": "MT6701 datasheet v1.9, §7.2 Fig. 7, p. 11",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VDD"
+      ],
+      "placement": "Across VDD and GND at the chip",
+      "required": true,
+      "role": "VDD decoupling",
+      "value": "0.1 µF"
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §7.2 Fig. 7, p. 11; §7.7 Fig. 18, p. 20",
+      "kind": "diode",
+      "otherEnd": "GND",
+      "pins": [
+        "VDD"
+      ],
+      "placement": "From VDD to GND",
+      "required": false,
+      "role": "Supply transient protection (marked 'Recommended for Better Reliability')",
+      "value": "TVS, 6 V"
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §7.7 Fig. 18, p. 20",
+      "kind": "resistor",
+      "otherEnd": "supply",
+      "pins": [
+        "A"
+      ],
+      "required": false,
+      "role": "I²C SDA pull-up (I²C mode only; A pin = SDA)",
+      "value": "4.7 kΩ"
+    },
+    {
+      "cite": "MT6701 datasheet v1.9, §7.7, p. 20",
+      "kind": "resistor",
+      "otherEnd": "supply",
+      "pins": [
+        "B"
+      ],
+      "required": false,
+      "role": "I²C SCL pull-up (I²C mode only; B pin = SCL). The datasheet says whether you need it depends on the MCU",
+      "value": "4.7 kΩ"
+    }
+  ],
+  "symbols": [
+    "Sensor_Magnetic:MT6701QT"
+  ]
+}

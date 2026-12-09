@@ -1,0 +1,59 @@
+{
+  "symbols": [
+    "Transistor_BJT:PN2222A"
+  ],
+  "part": "PN2222A NPN (TO-92)",
+  "sources": [
+    {
+      "title": "onsemi (Fairchild) PN2222A NPN General-Purpose Amplifier",
+      "url": "https://www.onsemi.com/pdf/datasheet/pn2222a-d.pdf",
+      "revision": "PN2222A Rev. 1.1.0, July 2014"
+    }
+  ],
+  "summary": "The PN2222A is a TO-92 NPN for medium-power amplifiers and switches with collector currents up to 500 mA. Its pinout is E-B-C (pin 1 = emitter, 2 = base, 3 = collector). Its limits are 40 V collector-emitter, 6 V reverse emitter-base and 1.0 A absolute-maximum collector current, with 625 mW dissipation at 25 °C that derates at 5 mW/°C. For a hard switch, drive the base at about one tenth of the collector current, the condition used for its saturation specs.",
+  "supportParts": [],
+  "layout": [
+    {
+      "rule": "Use the TO-92 outline with the EBC pin order: pin 1 = emitter, pin 2 = base, pin 3 = collector.",
+      "kind": "placement",
+      "pins": [
+        "E",
+        "B",
+        "C"
+      ],
+      "cite": "PN2222A datasheet Rev. 1.1.0, package drawing (EBC), p. 2"
+    },
+    {
+      "rule": "The 625 mW rating and 200 °C/W junction-to-ambient figure were measured on a 76 mm × 114 mm FR-4 board with the minimum land pattern. Derate by 5 mW/°C above 25 °C.",
+      "kind": "thermal",
+      "pins": [
+        "C",
+        "E"
+      ],
+      "cite": "PN2222A datasheet Rev. 1.1.0, Thermal Characteristics and Note 3, p. 3"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "E",
+      "note": "Pin 1 is the emitter.",
+      "cite": "PN2222A datasheet Rev. 1.1.0, package drawing (EBC), p. 2"
+    },
+    {
+      "pin": "B",
+      "note": "Pin 2 is the base. Reverse emitter-base voltage is limited to 6.0 V. VBE(sat) is 0.6–1.2 V at IC = 150 mA, IB = 15 mA and up to 2.0 V at IC = 500 mA, IB = 50 mA.",
+      "cite": "PN2222A datasheet Rev. 1.1.0, Absolute Maximum Ratings, p. 2; Electrical Characteristics, p. 4"
+    },
+    {
+      "pin": "C",
+      "note": "Pin 3 is the collector. Limits are 40 V collector-emitter (VCEO), 75 V collector-base (VCBO) and 1.0 A collector current as an absolute maximum (steady-state). The device is intended for collector currents up to 500 mA. VCE(sat) is at most 0.3 V at 150 mA (IB = 15 mA) and 1.0 V at 500 mA (IB = 50 mA).",
+      "cite": "PN2222A datasheet Rev. 1.1.0, Features and Absolute Maximum Ratings, p. 2; Electrical Characteristics, p. 4"
+    }
+  ],
+  "mistakes": [
+    "Treating 1.0 A as a working current. It is an absolute maximum, and the part is intended for up to 500 mA (PN2222A datasheet Rev. 1.1.0, Features and Absolute Maximum Ratings, p. 2).",
+    "Under-driving the base at high current: hFE is only 40 minimum at 500 mA, and saturation is specified at IB = IC/10 (PN2222A datasheet Rev. 1.1.0, Electrical Characteristics, p. 4).",
+    "Exceeding 625 mW, or not derating it by 5 mW/°C above 25 °C. At 500 mA, VCE(sat) of up to 1.0 V alone dissipates 0.5 W (PN2222A datasheet Rev. 1.1.0, Thermal Characteristics, p. 3; Electrical Characteristics, p. 4).",
+    "Using a CBE footprint (as for BC547). The PN2222A is EBC (PN2222A datasheet Rev. 1.1.0, p. 2)."
+  ]
+}

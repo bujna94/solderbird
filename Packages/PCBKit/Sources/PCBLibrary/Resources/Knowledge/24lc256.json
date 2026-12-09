@@ -1,0 +1,79 @@
+{
+  "layout" : [
+
+  ],
+  "mistakes" : [
+    "Leaving out the SDA pull-up resistor. SDA is open-drain and cannot drive the line high by itself (DS21203M, §2.2, p. 5).",
+    "Giving two EEPROMs on one bus the same A2/A1/A0 levels. Each device needs a unique combination, and a bus holds at most eight (DS21203M, §2.1, p. 5; §5.0, p. 8).",
+    "Using the MSOP package and expecting A0 and A1 to work. They are not connected in that package, so only two devices can share a bus (DS21203M, §2.1, p. 5; §5.0, p. 8).",
+    "Tying WP to VCC by mistake. Writes are then silently ignored even though the device still acknowledges them (DS21203M, §6.1, p. 9; §6.3, p. 9).",
+    "Pulling the I²C lines up to a voltage above VCC+1.0 V, for example a 5 V bus with the EEPROM on 3.3 V. This exceeds the absolute maximum rating (DS21203M, Absolute Maximum Ratings, p. 2)."
+  ],
+  "part" : "24LC256 EEPROM",
+  "pinNotes" : [
+    {
+      "cite" : "24AA256/24LC256/24FC256 datasheet DS21203M, Table 2-1, p. 5; §1.0 Absolute Maximum Ratings, p. 2",
+      "note" : "The 24LC256 needs a 2.5 V to 5.5 V supply. The absolute maximum is 6.5 V.",
+      "pin" : "VCC"
+    },
+    {
+      "cite" : "24AA256/24LC256/24FC256 datasheet DS21203M, §2.1, p. 5",
+      "note" : "Chip-select address bit. An internal pull-down holds it at VSS if it is left unconnected. Usually tied hard to VSS or VCC. If a microcontroller drives it, set it to a valid 0 or 1 before talking to the device.",
+      "pin" : "A0"
+    },
+    {
+      "cite" : "24AA256/24LC256/24FC256 datasheet DS21203M, §2.1, p. 5",
+      "note" : "Chip-select address bit. An internal pull-down holds it at VSS if it is left unconnected. Usually tied hard to VSS or VCC. If a microcontroller drives it, set it to a valid 0 or 1 before talking to the device.",
+      "pin" : "A1"
+    },
+    {
+      "cite" : "24AA256/24LC256/24FC256 datasheet DS21203M, §2.1, p. 5",
+      "note" : "Chip-select address bit. An internal pull-down holds it at VSS if it is left unconnected. Usually tied hard to VSS or VCC. If a microcontroller drives it, set it to a valid 0 or 1 before talking to the device.",
+      "pin" : "A2"
+    },
+    {
+      "cite" : "24AA256/24LC256/24FC256 datasheet DS21203M, §2.4, p. 5; §6.3, p. 9",
+      "note" : "Write protect. An internal pull-down keeps the memory writable if the pin floats or is tied to VSS. Tying it to VCC blocks all writes but still allows reads. The pin is sampled at the Stop bit of each write.",
+      "pin" : "WP"
+    },
+    {
+      "cite" : "24AA256/24LC256/24FC256 datasheet DS21203M, §2.2, p. 5; Table 1-1 D2/D3, p. 2; Absolute Maximum Ratings, p. 2",
+      "note" : "Bidirectional open-drain pin that needs an external pull-up to VCC. A high must reach at least 0.7 VCC and a low must stay below 0.3 VCC. The voltage must stay within -0.6 V to VCC+1.0 V.",
+      "pin" : "SDA"
+    },
+    {
+      "cite" : "24AA256/24LC256/24FC256 datasheet DS21203M, Table 1-2 params 1 and 4, p. 3; Absolute Maximum Ratings, p. 2",
+      "note" : "Schmitt-trigger clock input, 400 kHz maximum at 2.5 V to 5.5 V. Rise time must be 300 ns or less. The voltage must stay within -0.6 V to VCC+1.0 V.",
+      "pin" : "SCL"
+    },
+    {
+      "cite" : "24AA256/24LC256/24FC256 datasheet DS21203M, Table 2-1, p. 5",
+      "note" : "Device ground (the datasheet's VSS).",
+      "pin" : "GND"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "DS21203M",
+      "title" : "24AA256/24LC256/24FC256 256K I2C CMOS Serial EEPROM",
+      "url" : "http://ww1.microchip.com/downloads/en/devicedoc/21203m.pdf"
+    }
+  ],
+  "summary" : "The 24LC256 runs from 2.5 V to 5.5 V. SDA is open-drain and needs a pull-up to VCC: 10 kΩ is typical at 100 kHz and 2 kΩ at 400 kHz, which is the 24LC256's maximum clock. Tie A0–A2 to fixed levels so that each EEPROM on the bus has its own address. Tie WP to VSS, or leave it floating, to allow writes; tie it to VCC to block them. Keep every I/O pin within -0.6 V to VCC+1.0 V.",
+  "supportParts" : [
+    {
+      "cite" : "24AA256/24LC256/24FC256 datasheet DS21203M, §2.2, p. 5",
+      "kind" : "resistor",
+      "otherEnd" : "VCC",
+      "pins" : [
+        "SDA"
+      ],
+      "required" : true,
+      "role" : "SDA pull-up resistor (open-drain data line)",
+      "value" : "10 kΩ typical for 100 kHz; 2 kΩ typical for 400 kHz"
+    }
+  ],
+  "symbols" : [
+    "Memory_EEPROM:24LC256"
+  ]
+}

@@ -1,0 +1,400 @@
+{
+  "layout" : [
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.4.7, p. 33",
+      "kind" : "keepout",
+      "pins" : [
+
+      ],
+      "rule" : "Place the PCB antenna beyond the base-board edge, with its feed point close to the edge."
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.4.7, p. 33",
+      "kind" : "keepout",
+      "pins" : [
+
+      ],
+      "rule" : "If the antenna can't overhang the edge, keep the feed point near the edge and cut away the board on both sides of and below the antenna. Don't center the module in a cut-out that is open on all four sides."
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §3.1 Fig. 3-1, p. 10; §11.1 Fig. 11-1, p. 45",
+      "kind" : "keepout",
+      "pins" : [
+
+      ],
+      "rule" : "Keep the antenna area of the land pattern free of copper."
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.4.7, p. 33",
+      "kind" : "grounding",
+      "pins" : [
+
+      ],
+      "rule" : "Put plenty of ground copper and dense ground vias on the base board near the antenna."
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.4.7, p. 33",
+      "kind" : "keepout",
+      "pins" : [
+
+      ],
+      "rule" : "Leave at least 15 mm of clearance around the antenna inside the product enclosure, in all directions."
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.4.4, p. 30–31; §1.4.6, p. 31",
+      "kind" : "placement",
+      "pins" : [
+        "TXD0",
+        "RXD0",
+        "USB_D-",
+        "USB_D+"
+      ],
+      "rule" : "Keep the USB connector, USB-to-serial chip, UART traces, test points and headers, crystals and high-frequency clocks as far from the antenna as possible. Surround UART traces with ground copper and vias."
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.4.1, p. 23",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Prefer a four-layer board with an unbroken GND plane on layer 2 and no components on the bottom layer."
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.4.2, p. 25",
+      "kind" : "routing",
+      "pins" : [
+        "3V3"
+      ],
+      "rule" : "Route the main 3.3 V trace at least 25 mil wide and other power traces at 10 mil, surrounded by ground copper. Use at least two vias wherever the main power trace changes layer."
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.4.2, p. 25",
+      "kind" : "placement",
+      "pins" : [
+        "3V3"
+      ],
+      "rule" : "Place the 10 µF bulk capacitor before power enters the module, and put ground vias right at each capacitor's ground pad."
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.3.3, p. 11",
+      "kind" : "routing",
+      "pins" : [
+        "EN"
+      ],
+      "rule" : "Keep the EN trace as short as possible so interference doesn't cause reboots."
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §9, p. 41; ESP32-S3 Hardware Design Guidelines (Release master), §1.4.2, p. 25",
+      "kind" : "thermal",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Soldering the EPAD to ground is optional but improves heat dissipation. If you solder it, avoid excess paste: use a gridded paste pattern with ground vias in the gaps, and tie it to a large ground area."
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.4.8, p. 33",
+      "kind" : "routing",
+      "pins" : [
+        "USB_D-",
+        "USB_D+"
+      ],
+      "rule" : "Route USB_D-/USB_D+ as a parallel, equal-length differential pair at 90 Ω ±10% over a continuous ground reference, surrounded by ground copper. Avoid vias; where one is unavoidable, add a pair of ground return vias."
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.4.10, p. 35–36",
+      "kind" : "routing",
+      "pins" : [
+        "IO1",
+        "IO2",
+        "IO3",
+        "IO4",
+        "IO5",
+        "IO6",
+        "IO7",
+        "IO8",
+        "IO9",
+        "IO10",
+        "IO11",
+        "IO12",
+        "IO13",
+        "IO14"
+      ],
+      "rule" : "Keep touch traces under 300 mm and no wider than 0.18 mm, with 0.5–1 mm gap to ground. Use 8–15 mm electrodes with hatched ground around them, and route them away from the antenna."
+    }
+  ],
+  "mistakes" : [
+    "Leaving EN floating or omitting the RC delay, so the chip starts before the supply is stable. With a slow or unstable supply, add a supervisor.",
+    "Pulling IO45 high at power-up on a module without PSRAM. That sets the flash supply to 1.8 V.",
+    "Putting a large capacitor on IO0, which can make the chip start in download mode.",
+    "Running copper under the antenna, centering the module in the board, or placing USB, UART or crystal circuitry near the antenna. Each of these degrades RF performance.",
+    "Using IO35–IO37 on octal-PSRAM variants (R8/R16V), where they are taken by the PSRAM."
+  ],
+  "part" : "ESP32-S3-WROOM-1",
+  "pinNotes" : [
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §3.2 Table 3-1, p. 11; §4.5 Table 4-6, p. 16",
+      "note" : "Chip enable: high runs the chip, low powers it off. It must not float. Bring it high at least 50 µs after the supply is stable; to reset, hold it below 0.25 × VDD for at least 50 µs.",
+      "pin" : "EN"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §4 Table 4-1, p. 13; Table 4-2 and §4.1 Table 4-3, p. 14; ESP32-S3 Hardware Design Guidelines (Release master), §1.3.9, p. 18",
+      "note" : "Boot strap with an internal weak pull-up (reads 1 by default). High at reset boots from flash; low together with IO46 low enters download mode. No large capacitors on this pin. Strap levels must hold for 3 ms after EN goes high.",
+      "pin" : "IO0"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §4 Table 4-1, p. 13; §4.1 Table 4-3, p. 14",
+      "note" : "Strap with an internal weak pull-down (reads 0). Must be low for download mode; ignored for flash boot. Also controls ROM message printing.",
+      "pin" : "IO46"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §4.2 Table 4-4, p. 15; §8, p. 39",
+      "note" : "Strap with an internal weak pull-down that sets the VDD_SPI voltage (0 = 3.3 V). On modules without PSRAM, it must not be pulled high at power-up. PSRAM variants fix VDD_SPI by eFuse and ignore this pin.",
+      "pin" : "IO45"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §4 Table 4-1, p. 13; §4.4 Table 4-5, p. 15–16",
+      "note" : "JTAG-source strap with no internal pull. It is read only when EFUSE_STRAP_JTAG_SEL is burnt; in that case the external circuit must drive a defined level, not high impedance.",
+      "pin" : "IO3"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §3.2 Table 3-1 note b, p. 12",
+      "note" : "Not usable on octal-PSRAM modules (R8, R16V): connected internally to the PSRAM.",
+      "pin" : "IO35"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §3.2 Table 3-1 note b, p. 12",
+      "note" : "Not usable on octal-PSRAM modules (R8, R16V): connected internally to the PSRAM.",
+      "pin" : "IO36"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §3.2 Table 3-1 note b, p. 12",
+      "note" : "Not usable on octal-PSRAM modules (R8, R16V): connected internally to the PSRAM.",
+      "pin" : "IO37"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §3.2 Table 3-1 note c, p. 12",
+      "note" : "Runs at 1.8 V, not 3.3 V, on N16R16VA modules.",
+      "pin" : "IO47"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §3.2 Table 3-1 note c, p. 12",
+      "note" : "Runs at 1.8 V, not 3.3 V, on N16R16VA modules.",
+      "pin" : "IO48"
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.3.13, p. 22; §1.3.10 Table 10, p. 20",
+      "note" : "This is GPIO20. It toggles during power-up; add an external pull-up if you need a stable initial level.",
+      "pin" : "USB_D+"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §3.2 Table 3-1, p. 11; ESP32-S3 Hardware Design Guidelines (Release master), §1.3.10 Table 10, p. 20",
+      "note" : "This is GPIO19, the USB D- line. It shows high-level glitches during power-up.",
+      "pin" : "USB_D-"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §8 Fig. 8-1 (R3), p. 39; ESP32-S3 Hardware Design Guidelines (Release master), §1.5, p. 39",
+      "note" : "This is GPIO43, the UART0 TX used for download and logs. The module already has a 499 Ω series resistor on it internally. Keep a UART download header, because RF test firmware supports only UART.",
+      "pin" : "TXD0"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §3.2 Table 3-1, p. 12",
+      "note" : "This is GPIO44, the UART0 RX used for download and logs.",
+      "pin" : "RXD0"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §6.1–6.2 Tables 6-1, 6-2, p. 27",
+      "note" : "Operating range 3.0–3.6 V (absolute maximum 3.6 V). The supply must deliver at least 0.5 A.",
+      "pin" : "3V3"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "v1.8",
+      "title" : "ESP32-S3-WROOM-1 / ESP32-S3-WROOM-1U Datasheet",
+      "url" : "https://www.espressif.com/sites/default/files/documentation/esp32-s3-wroom-1_wroom-1u_datasheet_en.pdf"
+    },
+    {
+      "revision" : "Release master (Nov 03, 2026)",
+      "title" : "ESP32-S3 Hardware Design Guidelines",
+      "url" : "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/esp-hardware-design-guidelines-en-master-esp32s3.pdf"
+    }
+  ],
+  "summary" : "The module needs a 3.0–3.6 V supply that can deliver at least 500 mA, with 22 µF and 0.1 µF capacitors at 3V3, because Wi-Fi TX peaks reach about 355 mA. EN must never float: pull it up and add an RC delay (10 kΩ / 1 µF) so it rises only after the supply is stable. The strapping pins need correct levels at reset: IO0 high to boot, IO0 and IO46 low for download, and IO45 not high at power-up. Put the PCB antenna at or beyond the board edge, with no copper under it and away from USB, UART and clock sources.",
+  "supportParts" : [
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §9 Fig. 9-1 (C3), p. 41",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "3V3"
+      ],
+      "placement" : "At the module's 3V3 pin",
+      "required" : true,
+      "role" : "3V3 decoupling capacitor",
+      "value" : "0.1 µF"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §9 Fig. 9-1 (C1), p. 41",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "3V3"
+      ],
+      "placement" : "On the 3V3 rail feeding the module",
+      "required" : true,
+      "role" : "3V3 bulk capacitor",
+      "value" : "22 µF"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §3.2 Table 3-1, p. 11; §9 Fig. 9-1 (R1) and notes, p. 41",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "EN"
+      ],
+      "placement" : "Close to EN; keep the EN trace short",
+      "required" : true,
+      "role" : "EN pull-up (part of the EN RC delay; EN must not float)",
+      "value" : "10 kΩ"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §9 notes, p. 41; ESP32-S3 Hardware Design Guidelines (Release master), §1.3.3, p. 11",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "EN"
+      ],
+      "placement" : "Close to EN",
+      "required" : false,
+      "role" : "EN delay capacitor (RC power-up delay)",
+      "value" : "1 µF (tune to the supply's power-up timing)"
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.3.3, p. 11–12",
+      "kind" : "other",
+      "pins" : [
+        "EN"
+      ],
+      "required" : false,
+      "role" : "Supply monitor (reset IC) driving EN, for slow-ramping, frequently cycled or unstable supplies",
+      "value" : "Voltage supervisor, threshold about 3.0 V"
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.3.9, p. 18",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "IO0"
+      ],
+      "required" : false,
+      "role" : "IO0 boot strap pull-up",
+      "value" : "not specified"
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.3.13, p. 21; ESP32-S3-WROOM-1 datasheet v1.8, §9 Fig. 9-1 (R4, R6), p. 41",
+      "kind" : "resistor",
+      "pins" : [
+        "USB_D-",
+        "USB_D+"
+      ],
+      "placement" : "Close to the module pins",
+      "required" : false,
+      "role" : "USB series resistors (reserved footprints)",
+      "value" : "22 Ω or 33 Ω initially (0 Ω in the reference schematic)"
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.3.13, p. 21; ESP32-S3-WROOM-1 datasheet v1.8, §9 Fig. 9-1 (C5, C6), p. 41",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "USB_D-",
+        "USB_D+"
+      ],
+      "placement" : "Close to the module pins",
+      "required" : false,
+      "role" : "USB capacitors to ground (reserved footprints, initially not fitted)",
+      "value" : "TBD (not fitted initially)"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §9 Fig. 9-1 (X1, NC), p. 41; ESP32-S3 Hardware Design Guidelines (Release master), §1.3.5, p. 14",
+      "kind" : "crystal",
+      "pins" : [
+        "IO15",
+        "IO16"
+      ],
+      "required" : false,
+      "role" : "Optional 32.768 kHz RTC crystal",
+      "value" : "32.768 kHz, ESR ≤ 70 kΩ"
+    },
+    {
+      "cite" : "ESP32-S3-WROOM-1 datasheet v1.8, §9 Fig. 9-1 (C4, C7, NC), p. 41; ESP32-S3 Hardware Design Guidelines (Release master), §1.3.5, p. 14",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "IO15",
+        "IO16"
+      ],
+      "required" : false,
+      "role" : "32.768 kHz crystal load capacitors (one per side)",
+      "value" : "12 pF in the reference schematic; set to the crystal's specification"
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.3.11, p. 21",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "IO1",
+        "IO2",
+        "IO3",
+        "IO4",
+        "IO5",
+        "IO6",
+        "IO7",
+        "IO8",
+        "IO9",
+        "IO10",
+        "IO11",
+        "IO12",
+        "IO13",
+        "IO14",
+        "IO15",
+        "IO16",
+        "IO17",
+        "IO18",
+        "USB_D-",
+        "USB_D+"
+      ],
+      "required" : false,
+      "role" : "ADC input filter capacitor, on each pin used as an ADC input",
+      "value" : "0.1 µF"
+    },
+    {
+      "cite" : "ESP32-S3 Hardware Design Guidelines (Release master), §1.3.14, p. 23",
+      "kind" : "resistor",
+      "pins" : [
+        "IO1",
+        "IO2",
+        "IO3",
+        "IO4",
+        "IO5",
+        "IO6",
+        "IO7",
+        "IO8",
+        "IO9",
+        "IO10",
+        "IO11",
+        "IO12",
+        "IO13",
+        "IO14"
+      ],
+      "placement" : "At the module side of the trace",
+      "required" : false,
+      "role" : "Touch-pad series resistor, on each pin used for touch sensing",
+      "value" : "510 Ω preferred (470 Ω to 2 kΩ)"
+    }
+  ],
+  "symbols" : [
+    "RF_Module:ESP32-S3-WROOM-1",
+    "RF_Module:ESP32-S3-WROOM-1U"
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "layout": [
+    {
+      "cite": "L78 datasheet DocID2143 Rev 32, §6.1, p. 25",
+      "kind": "placement",
+      "pins": [
+        "IN",
+        "GND"
+      ],
+      "rule": "Mount the input bypass capacitor with the shortest possible leads, directly across the regulator's input terminals (IN to GND)."
+    },
+    {
+      "cite": "L78 datasheet DocID2143 Rev 32, §6.1, p. 25",
+      "kind": "grounding",
+      "pins": [
+        "GND",
+        "OUT"
+      ],
+      "rule": "Keep ground loops and lead-resistance drops small. The regulator has no sense lead, so drops in the output or ground wiring appear at the load."
+    },
+    {
+      "cite": "L78 datasheet DocID2143 Rev 32, Fig. 2, p. 6; Table 2, p. 7",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "rule": "The tab is GND on TO-220, D²PAK and DPAK. Size the copper or heatsink for (VI − VO) × IO. RthJA is 50 °C/W for TO-220, 60 °C/W for TO-220FP, 62.5 °C/W for D²PAK and 100 °C/W for DPAK."
+    }
+  ],
+  "mistakes": [
+    "Running the input too close to the output: dropout is 2 V typical at 1 A, and the L7805C is specified from 7 V in (DocID2143 Rev 32, Table 10, p. 16).",
+    "Exceeding the absolute-maximum input: 35 V for 5–18 V types and 40 V for 20–24 V types (DocID2143 Rev 32, Table 1, p. 7).",
+    "Leaving out the input bypass when the regulator sits far from the supply filter or drives a large load capacitance (DocID2143 Rev 32, §6.1 and Fig. 8 note 2, p. 25).",
+    "Driving a large load capacitance with an output above 6 V and no protection diode from OUT to IN. If the input is shorted, the capacitor discharges through the pass transistor and can destroy it (DocID2143 Rev 32, Fig. 27 note, p. 34).",
+    "Expecting over 1 A without adequate heatsinking. The device protects itself with thermal shutdown (DocID2143 Rev 32, p. 1; §6.1, p. 25)."
+  ],
+  "part": "L78xx Fixed Positive Regulator (ST)",
+  "pinNotes": [
+    {
+      "cite": "L78 datasheet DocID2143 Rev 32, Table 1, p. 7; Tables 10–18, pp. 16–24",
+      "note": "Absolute maximum is 35 V for VO = 5–18 V and 40 V for 20–24 V. The C-version input ranges in the output-voltage spec are 7–18 V (L7805C), 8–19 V (L7806C), 10.5–21 V (L7808C), 11–21.5 V (L7885C), 11.5–22 V (L7809C), 14.5–25 V (L7812C), 17.5–28 V (L7815C), 21–31 V (L7818C) and 27–37 V (L7824C).",
+      "pin": "IN"
+    },
+    {
+      "cite": "L78 datasheet DocID2143 Rev 32, p. 1; Table 3, p. 9",
+      "note": "Up to 1.5 A output, and over 1 A with adequate heatsinking. Dropout is 2 V typical at 1 A. Short-circuit current is 0.2 A typical at 35 V in, and the peak is 2.2 A.",
+      "pin": "OUT"
+    },
+    {
+      "cite": "L78 datasheet DocID2143 Rev 32, Fig. 2, p. 6",
+      "note": "Ground is the middle pin on TO-220 and TO-220FP and the tab on TO-220, D²PAK and DPAK.",
+      "pin": "GND"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "DocID2143 Rev 32 (March 2014)",
+      "title": "ST L78 Positive voltage regulator ICs datasheet (copy hosted by LCSC)",
+      "url": "https://datasheet.lcsc.com/datasheet/pdf/1ef248e96ee84859b0ff2584b399cfd9.pdf?productCode=C2914"
+    }
+  ],
+  "summary": "ST's 1.5 A fixed positive linear regulators (5, 6, 8, 8.5, 9, 12, 15, 18 and 24 V). Keep the input at least about 2 V above the output and no higher than 35 V (40 V for 24 V types). ST's fixed-output circuit uses 0.33 µF on the input, required when the regulator is far from the supply filter, and 0.1 µF on the output, which isn't needed for stability but improves transient response. Add a protection diode from OUT to IN when an output above 6 V drives a large capacitance. The tab is ground, so plan the heatsinking.",
+  "supportParts": [
+    {
+      "cite": "L78 datasheet DocID2143 Rev 32, §6.1 and Fig. 8 note 2, p. 25",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "IN"
+      ],
+      "placement": "Shortest possible leads, directly across the input terminals",
+      "required": false,
+      "role": "Input bypass capacitor (CI), required if the regulator is an appreciable distance from the power-supply filter",
+      "value": "0.33 µF or larger, tantalum, mylar or other low-impedance-at-high-frequency type"
+    },
+    {
+      "cite": "L78 datasheet DocID2143 Rev 32, Fig. 8 note 1, p. 25",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "OUT"
+      ],
+      "required": false,
+      "role": "Output capacitor (CO); not needed for stability, improves transient response",
+      "value": "0.1 µF"
+    },
+    {
+      "cite": "L78 datasheet DocID2143 Rev 32, Fig. 27 and note, p. 34",
+      "kind": "diode",
+      "otherEnd": "IN",
+      "pins": [
+        "OUT"
+      ],
+      "required": false,
+      "role": "Protection diode (anode to OUT, cathode to IN) for outputs above 6 V with high-capacitance loads, so a shorted input doesn't discharge the load capacitance through the regulator",
+      "value": "Rectifier diode (type not given in the datasheet)"
+    }
+  ],
+  "symbols": [
+    "Regulator_Linear:L7805",
+    "Regulator_Linear:L7806",
+    "Regulator_Linear:L7808",
+    "Regulator_Linear:L7809",
+    "Regulator_Linear:L7812",
+    "Regulator_Linear:L7815",
+    "Regulator_Linear:L7818",
+    "Regulator_Linear:L7824",
+    "Regulator_Linear:L7885"
+  ]
+}

@@ -1,0 +1,72 @@
+revision 0 unrouted 13
+problems 18
+  2 error C3 pad 1 (+3V3) touches Track (GND) on the top layer, shorting different nets. (×2) parts [C3#15] at (13162500,8576250)
+  4 error C1 pad 2 (GND) touches Track (VBUS) on the top layer, shorting different nets. (×2) parts [C1#9] at (30630000,10735000)
+  6 error U3 pad 1 (GND) touches Track (+3V3) on the top layer, shorting different nets. (×3) parts [U3#3] at (51885000,5800000)
+  8 error C8 pad 1 (+3V3) touches Track (GND) on the top layer, shorting different nets. (×2) parts [C8#27] at (52040000,9035000)
+  11 error C8 pad 1 (+3V3) touches Via (GND) on the top layer, shorting different nets. parts [C8#27] at (52087500,9117500)
+  12 error U3 pad 1 (GND) touches Track (SDA) on the top layer, shorting different nets. (×2) parts [U3#3] at (52341250,6216250)
+  14 error U3 pad 2 (+3V3) touches Track (SDA) on the top layer, shorting different nets. (×2) parts [U3#3] at (52970000,6197500)
+  16 error C8 pad 2 (GND) touches Track (SDA) on the top layer, shorting different nets. parts [C8#27] at (53507500,8695000)
+  0 warning U3 covers a mounting hole's keepout. parts [U3#3] at -
+  1 warning C1 and R1 overlap. parts [C1#9 R1#10] at -
+  17 warning C1 pad 1 (VBUS) is 0.086732 mm from R1 pad 2 (GND) on the top layer; they need 0.15 mm. parts [C1#9 R1#10] at (29530599,10210876)
+  18 warning U3 pad 2 (+3V3) is 0.095057 mm from Track (SDA) on the top layer; they need 0.15 mm. parts [U3#3] at (52572484,6196080)
+  19 warning C8 pad 1 (+3V3) is 0.005 mm from Track (SCL) on the top layer; they need 0.15 mm. parts [C8#27] at (52597500,8695000)
+  20 warning C8 pad 2 (GND) is 0.145 mm from Track (SCL) on the top layer; they need 0.15 mm. parts [C8#27] at (52922500,9035000)
+  21 warning U3 pad 6 (+3V3) is 1.283648 mm from a mounting hole, inside its 6.4 mm keepout. parts [U3#3] at (53620000,3645000)
+  22 warning U3 pad 5 (GND) is 0.634709 mm from a mounting hole, inside its 6.4 mm keepout. parts [U3#3] at (54270000,3645000)
+  23 warning U3 pad 4 (SCL) is 1.529045 mm from a mounting hole, inside its 6.4 mm keepout. parts [U3#3] at (54270000,5695000)
+  24 todo 13 connections aren't routed yet. parts [] at -
+problemParts [C1#9 C3#15 C8#27 R1#10 U3#3]
+drc 27
+  short C3 pad 1 (+3V3) touches Track (GND) on the top layer, shorting different nets. at (13162500,8576250) parts [C3#15] pins [C3#15.1] tracks [46] vias [] holes [] nets [+3V3#3 GND#4] layer 0 measured 0 required 150000 missing -
+  short C3 pad 1 (+3V3) touches Track (GND) on the top layer, shorting different nets. at (13162500,8620000) parts [C3#15] pins [C3#15.1] tracks [47] vias [] holes [] nets [+3V3#3 GND#4] layer 0 measured 0 required 150000 missing -
+  short C1 pad 2 (GND) touches Track (VBUS) on the top layer, shorting different nets. at (30630000,10735000) parts [C1#9] pins [C1#9.2] tracks [105] vias [] holes [] nets [GND#4 VBUS#0] layer 0 measured 0 required 150000 missing -
+  short C1 pad 2 (GND) touches Track (VBUS) on the top layer, shorting different nets. at (30972500,10732500) parts [C1#9] pins [C1#9.2] tracks [106] vias [] holes [] nets [GND#4 VBUS#0] layer 0 measured 0 required 150000 missing -
+  short U3 pad 1 (GND) touches Track (+3V3) on the top layer, shorting different nets. at (51885000,5800000) parts [U3#3] pins [U3#3.1] tracks [143] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U3 pad 1 (GND) touches Track (+3V3) on the top layer, shorting different nets. at (51953750,5678750) parts [U3#3] pins [U3#3.1] tracks [144] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short C8 pad 1 (+3V3) touches Track (GND) on the top layer, shorting different nets. at (52040000,9035000) parts [C8#27] pins [C8#27.1] tracks [79] vias [] holes [] nets [+3V3#3 GND#4] layer 0 measured 0 required 150000 missing -
+  short U3 pad 1 (GND) touches Track (+3V3) on the top layer, shorting different nets. at (52075000,5610000) parts [U3#3] pins [U3#3.1] tracks [145] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short C8 pad 1 (+3V3) touches Track (GND) on the top layer, shorting different nets. at (52087500,9117500) parts [C8#27] pins [C8#27.1] tracks [78] vias [] holes [] nets [+3V3#3 GND#4] layer 0 measured 0 required 150000 missing -
+  short C8 pad 1 (+3V3) touches Via (GND) on the top layer, shorting different nets. at (52087500,9117500) parts [C8#27] pins [C8#27.1] tracks [] vias [11] holes [] nets [+3V3#3 GND#4] layer 0 measured 0 required 150000 missing -
+  short U3 pad 1 (GND) touches Track (SDA) on the top layer, shorting different nets. at (52341250,6216250) parts [U3#3] pins [U3#3.1] tracks [270] vias [] holes [] nets [GND#4 SDA#17] layer 0 measured 0 required 150000 missing -
+  short U3 pad 1 (GND) touches Track (SDA) on the top layer, shorting different nets. at (52360000,6197500) parts [U3#3] pins [U3#3.1] tracks [269] vias [] holes [] nets [GND#4 SDA#17] layer 0 measured 0 required 150000 missing -
+  short U3 pad 2 (+3V3) touches Track (SDA) on the top layer, shorting different nets. at (52970000,6197500) parts [U3#3] pins [U3#3.2] tracks [269] vias [] holes [] nets [+3V3#3 SDA#17] layer 0 measured 0 required 150000 missing -
+  short U3 pad 2 (+3V3) touches Track (SDA) on the top layer, shorting different nets. at (52985000,6197500) parts [U3#3] pins [U3#3.2] tracks [268] vias [] holes [] nets [+3V3#3 SDA#17] layer 0 measured 0 required 150000 missing -
+  short C8 pad 2 (GND) touches Track (SDA) on the top layer, shorting different nets. at (53507500,8695000) parts [C8#27] pins [C8#27.2] tracks [267] vias [] holes [] nets [GND#4 SDA#17] layer 0 measured 0 required 150000 missing -
+  clearance C1 pad 1 (VBUS) is 0.086732 mm from R1 pad 2 (GND) on the top layer; they need 0.15 mm. at (29530599,10210876) parts [C1#9 R1#10] pins [C1#9.1 R1#10.2] tracks [] vias [] holes [] nets [VBUS#0 GND#4] layer 0 measured 86732 required 150000 missing -
+  clearance U3 pad 2 (+3V3) is 0.095057 mm from Track (SDA) on the top layer; they need 0.15 mm. at (52572484,6196080) parts [U3#3] pins [U3#3.2] tracks [270] vias [] holes [] nets [+3V3#3 SDA#17] layer 0 measured 95057 required 150000 missing -
+  clearance C8 pad 1 (+3V3) is 0.005 mm from Track (SCL) on the top layer; they need 0.15 mm. at (52597500,8695000) parts [C8#27] pins [C8#27.1] tracks [261] vias [] holes [] nets [+3V3#3 SCL#18] layer 0 measured 5000 required 150000 missing -
+  clearance C8 pad 2 (GND) is 0.145 mm from Track (SCL) on the top layer; they need 0.15 mm. at (52922500,9035000) parts [C8#27] pins [C8#27.2] tracks [261] vias [] holes [] nets [GND#4 SCL#18] layer 0 measured 145000 required 150000 missing -
+  unrouted IO8_STRAP has 1 unrouted connection. at (21250000,18600000) parts [U1#0 R5#21] pins [U1#0.7 R5#21.2] tracks [] vias [] holes [] nets [IO8_STRAP#13] layer - measured - required - missing 1
+  unrouted SCL has 1 unrouted connection. at (50560000,20000000) parts [J2#7 U3#3] pins [J2#7.4 U3#3.4] tracks [] vias [] holes [] nets [SCL#18] layer - measured - required - missing 1
+  unrouted +3V3 has 5 unrouted connections. at (52145000,3895000) parts [U3#3 R4#20 R5#21 C8#27 U2#2 C3#15] pins [U3#3.8 U3#3.6 U3#3.2 R4#20.1 R5#21.1 C8#27.1 U2#2.5 C3#15.1] tracks [] vias [] holes [] nets [+3V3#3] layer - measured - required - missing 5
+  unrouted GND has 5 unrouted connections. at (52795000,3895000) parts [U3#3 R1#10 C1#9 C8#27 SW2#6 C3#15] pins [U3#3.7 U3#3.5 R1#10.2 C1#9.2 U3#3.1 C8#27.2 SW2#6.2 C3#15.2] tracks [] vias [] holes [] nets [GND#4] layer - measured - required - missing 5
+  unrouted SDA has 1 unrouted connection. at (53100000,20000000) parts [J2#7 U3#3] pins [J2#7.3 U3#3.3] tracks [] vias [] holes [] nets [SDA#17] layer - measured - required - missing 1
+  keepout U3 pad 6 (+3V3) is 1.283648 mm from a mounting hole, inside its 6.4 mm keepout. at (53620000,3645000) parts [U3#3] pins [U3#3.6] tracks [] vias [] holes [1] nets [+3V3#3] layer 0 measured 1283648 required 1600000 missing -
+  keepout U3 pad 5 (GND) is 0.634709 mm from a mounting hole, inside its 6.4 mm keepout. at (54270000,3645000) parts [U3#3] pins [U3#3.5] tracks [] vias [] holes [1] nets [GND#4] layer 0 measured 634709 required 1600000 missing -
+  keepout U3 pad 4 (SCL) is 1.529045 mm from a mounting hole, inside its 6.4 mm keepout. at (54270000,5695000) parts [U3#3] pins [U3#3.4] tracks [] vias [] holes [1] nets [SCL#18] layer 0 measured 1529045 required 1600000 missing -
+ratsnest 13
+  +3V3#3 U3#3.8 U3#3.6 (52145000,3895000) (53445000,3895000)
+  +3V3#3 U3#3.8 U3#3.2 (52145000,3895000) (52795000,5945000)
+  +3V3#3 R4#20.1 R5#21.1 (18240000,17100000) (16130000,17770000)
+  +3V3#3 U3#3.2 C8#27.1 (52795000,5945000) (52315000,8865000)
+  +3V3#3 U2#2.5 C3#15.1 (10387500,6700000) (12982500,9040000)
+  GND#4 U3#3.7 U3#3.5 (52795000,3895000) (54095000,3895000)
+  GND#4 R1#10.2 C1#9.2 (29260000,9910000) (30770000,10500000)
+  GND#4 U3#3.7 U3#3.1 (52795000,3895000) (52145000,5945000)
+  GND#4 U3#3.1 C8#27.2 (52145000,5945000) (53275000,8865000)
+  GND#4 SW2#6.2 C3#15.2 (18100000,7700000) (14532500,9040000)
+  IO8_STRAP#13 U1#0.7 R5#21.2 (21250000,18600000) (17150000,17770000)
+  SDA#17 J2#7.3 U3#3.3 (53100000,20000000) (53445000,5945000)
+  SCL#18 J2#7.4 U3#3.4 (50560000,20000000) (54095000,5945000)
+deadCopper tracks [46 47 68 69 78 79 83 85 86 126 127 154 155 182 260 261 267 268 269 270 271]
+deadCopper vias []
+deadCopper nets [+3V3#3 GND#4 IO8_STRAP#13 SCL#18 SDA#17]
+placement 2
+  U3 covers a mounting hole's keepout. [U3#3]
+  C1 and R1 overlap. [C1#9 R1#10]
+broken nets [+3V3#3 GND#4 IO8_STRAP#13 SCL#18 SDA#17] connections 13 parts [D1#4 J1#1 SW1#5 U1#0 U2#2 U3#3]
+fills 1
+  zone 0 polygons 1 points 3156 digest 2b791d703bd653d5

@@ -1,0 +1,110 @@
+revision 0 unrouted 19
+problems 30
+  6 error U1 pad 19 (GND) touches U2 pad 3 (+5V) on the top layer, shorting different nets. (×3) parts [U1#0 U2#2] at (29510000,20500000)
+  7 error U1 pad 19 (GND) touches U2 pad 1 (+5V) on the top layer, shorting different nets. (×3) parts [U1#0 U2#2] at (29510000,22400000)
+  10 error U1 pad 19 (GND) touches U3 pad 8 (+3V3) on the top layer, shorting different nets. (×3) parts [U1#0 U3#3] at (29955000,20837500)
+  11 error U2 pad 3 (+5V) touches U3 pad 8 (+3V3) on the top layer, shorting different nets. parts [U2#2 U3#3] at (30050000,20500000)
+  12 error U2 pad 1 (+5V) touches U3 pad 1 (GND) on the top layer, shorting different nets. parts [U2#2 U3#3] at (30050000,22400000)
+  17 error U1 pad 19 (GND) touches U3 pad 2 (+3V3) on the top layer, shorting different nets. (×2) parts [U1#0 U3#3] at (30555000,22500000)
+  19 error U1 pad 19 (GND) touches U2 pad 4 (no net) on the top layer, shorting different nets. (×3) parts [U1#0 U2#2] at (31425000,20500000)
+  20 error U2 pad 4 (no net) touches U3 pad 6 (+3V3) on the top layer, shorting different nets. parts [U2#2 U3#3] at (31425000,20500000)
+  21 error U1 pad 19 (GND) touches U2 pad 5 (+3V3) on the top layer, shorting different nets. (×3) parts [U1#0 U2#2] at (31425000,22400000)
+  22 error U2 pad 5 (+3V3) touches U3 pad 3 (SDA) on the top layer, shorting different nets. parts [U2#2 U3#3] at (31425000,22400000)
+  23 error U1 pad 19 (GND) touches U3 pad 6 (+3V3) on the top layer, shorting different nets. (×2) parts [U1#0 U3#3] at (31510000,20312500)
+  26 error U1 pad 19 (GND) touches U3 pad 3 (SDA) on the top layer, shorting different nets. (×2) parts [U1#0 U3#3] at (31510000,22500000)
+  31 error U2 pad 4 (no net) touches U3 pad 5 (GND) on the top layer, shorting different nets. parts [U2#2 U3#3] at (32350000,20500000)
+  32 error U1 pad 19 (GND) touches U3 pad 4 (SCL) on the top layer, shorting different nets. parts [U1#0 U3#3] at (32350000,22375000)
+  33 error U2 pad 5 (+3V3) touches U3 pad 4 (SCL) on the top layer, shorting different nets. parts [U2#2 U3#3] at (32350000,22400000)
+  0 warning U1 and J1 overlap. parts [J1#1 U1#0] at -
+  1 warning U1 and U2 overlap. parts [U1#0 U2#2] at -
+  2 warning J1 and U2 overlap. parts [J1#1 U2#2] at -
+  3 warning U1 and U3 overlap. parts [U1#0 U3#3] at -
+  4 warning J1 and U3 overlap. parts [J1#1 U3#3] at -
+  5 warning U2 and U3 overlap. parts [U2#2 U3#3] at -
+  34 warning U1 pad 19 (GND) is 0.125 mm from U3 pad 2 (+3V3) on the top layer; they need 0.15 mm. parts [U1#0 U3#3] at (30960000,22312500)
+  35 warning U1 pad 19 (GND) is 0.01768 mm from U2 pad 4 (no net) on the top layer; they need 0.15 mm. parts [U1#0 U2#2] at (31267070,20816982)
+  36 warning U1 pad 19 (GND) is 0.0908 mm from U3 pad 6 (+3V3) on the top layer; they need 0.15 mm. parts [U1#0 U3#3] at (31304693,20827904)
+  37 warning U1 pad 19 (GND) is 0.060867 mm from U3 pad 6 (+3V3) on the top layer; they need 0.15 mm. parts [U1#0 U3#3] at (31730360,20827108)
+  38 warning U1 pad 19 (GND) is 0.125 mm from U3 pad 4 (SCL) on the top layer; they need 0.15 mm. parts [U1#0 U3#3] at (32060000,22312500)
+  39 warning U2 VIN (+5V)'s decoupling capacitor is too far away: the nearest, C2, is 28.2 mm from the pin. Move it within 5 mm. (the chip's datasheet; common practice) parts [C2#14 U2#2] at (29662500,22550000)
+  40 warning U3 VDDIO (+3V3)'s decoupling capacitor is too far away: the nearest, C5, is 12.0 mm from the pin. Move it within 5 mm. (the chip's datasheet; common practice) parts [C5#17 U3#3] at (31525000,20575000)
+  41 warning J1 takes its cable from the side but sits 13.6 mm in from the nearest (top) edge, so a plug or wire can't reach it past the parts in front. Move it to an edge with its opening facing out. (connector access) parts [J1#1] at (30400000,21600000)
+  42 todo 19 connections aren't routed yet. parts [] at -
+problemParts [J1#1 U1#0 U2#2 U3#3]
+drc 43
+  short U1 pad 19 (GND) touches U2 pad 3 (+5V) on the top layer, shorting different nets. at (29510000,20500000) parts [U1#0 U2#2] pins [U1#0.19 U2#2.3] tracks [] vias [] holes [] nets [GND#4 +5V#2] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U2 pad 1 (+5V) on the top layer, shorting different nets. at (29510000,22400000) parts [U1#0 U2#2] pins [U1#0.19 U2#2.1] tracks [] vias [] holes [] nets [GND#4 +5V#2] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U2 pad 3 (+5V) on the top layer, shorting different nets. at (29860000,20825000) parts [U1#0 U2#2] pins [U1#0.19 U2#2.3] tracks [] vias [] holes [] nets [GND#4 +5V#2] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U2 pad 1 (+5V) on the top layer, shorting different nets. at (29860000,22175000) parts [U1#0 U2#2] pins [U1#0.19 U2#2.1] tracks [] vias [] holes [] nets [GND#4 +5V#2] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U3 pad 8 (+3V3) on the top layer, shorting different nets. at (29955000,20837500) parts [U1#0 U3#3] pins [U1#0.19 U3#3.8] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U2 pad 3 (+5V) touches U3 pad 8 (+3V3) on the top layer, shorting different nets. at (30050000,20500000) parts [U2#2 U3#3] pins [U2#2.3 U3#3.8] tracks [] vias [] holes [] nets [+5V#2 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U2 pad 1 (+5V) touches U3 pad 1 (GND) on the top layer, shorting different nets. at (30050000,22400000) parts [U2#2 U3#3] pins [U2#2.1 U3#3.1] tracks [] vias [] holes [] nets [+5V#2 GND#4] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U2 pad 3 (+5V) on the top layer, shorting different nets. at (30292500,20400000) parts [U1#0 U2#2] pins [U1#0.19 U2#2.3] tracks [] vias [] holes [] nets [GND#4 +5V#2] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U2 pad 1 (+5V) on the top layer, shorting different nets. at (30292500,22500000) parts [U1#0 U2#2] pins [U1#0.19 U2#2.1] tracks [] vias [] holes [] nets [GND#4 +5V#2] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U3 pad 8 (+3V3) on the top layer, shorting different nets. at (30400000,20325000) parts [U1#0 U3#3] pins [U1#0.19 U3#3.8] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U3 pad 8 (+3V3) on the top layer, shorting different nets. at (30405000,20312500) parts [U1#0 U3#3] pins [U1#0.19 U3#3.8] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U3 pad 2 (+3V3) on the top layer, shorting different nets. at (30555000,22500000) parts [U1#0 U3#3] pins [U1#0.19 U3#3.2] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U3 pad 2 (+3V3) on the top layer, shorting different nets. at (31050000,22375000) parts [U1#0 U3#3] pins [U1#0.19 U3#3.2] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U2 pad 4 (no net) on the top layer, shorting different nets. at (31425000,20500000) parts [U1#0 U2#2] pins [U1#0.19 U2#2.4] tracks [] vias [] holes [] nets [GND#4] layer 0 measured 0 required 150000 missing -
+  short U2 pad 4 (no net) touches U3 pad 6 (+3V3) on the top layer, shorting different nets. at (31425000,20500000) parts [U2#2 U3#3] pins [U2#2.4 U3#3.6] tracks [] vias [] holes [] nets [+3V3#3] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U2 pad 5 (+3V3) on the top layer, shorting different nets. at (31425000,22400000) parts [U1#0 U2#2] pins [U1#0.19 U2#2.5] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U2 pad 5 (+3V3) touches U3 pad 3 (SDA) on the top layer, shorting different nets. at (31425000,22400000) parts [U2#2 U3#3] pins [U2#2.5 U3#3.3] tracks [] vias [] holes [] nets [+3V3#3 SDA#17] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U3 pad 6 (+3V3) on the top layer, shorting different nets. at (31510000,20312500) parts [U1#0 U3#3] pins [U1#0.19 U3#3.6] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U2 pad 4 (no net) on the top layer, shorting different nets. at (31510000,20400000) parts [U1#0 U2#2] pins [U1#0.19 U2#2.4] tracks [] vias [] holes [] nets [GND#4] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U2 pad 5 (+3V3) on the top layer, shorting different nets. at (31510000,22500000) parts [U1#0 U2#2] pins [U1#0.19 U2#2.5] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U3 pad 3 (SDA) on the top layer, shorting different nets. at (31510000,22500000) parts [U1#0 U3#3] pins [U1#0.19 U3#3.3] tracks [] vias [] holes [] nets [GND#4 SDA#17] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U3 pad 6 (+3V3) on the top layer, shorting different nets. at (31700000,20325000) parts [U1#0 U3#3] pins [U1#0.19 U3#3.6] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U3 pad 3 (SDA) on the top layer, shorting different nets. at (31700000,22375000) parts [U1#0 U3#3] pins [U1#0.19 U3#3.3] tracks [] vias [] holes [] nets [GND#4 SDA#17] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U2 pad 4 (no net) on the top layer, shorting different nets. at (32060000,20825000) parts [U1#0 U2#2] pins [U1#0.19 U2#2.4] tracks [] vias [] holes [] nets [GND#4] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U2 pad 5 (+3V3) on the top layer, shorting different nets. at (32060000,22175000) parts [U1#0 U2#2] pins [U1#0.19 U2#2.5] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 0 required 150000 missing -
+  short U2 pad 4 (no net) touches U3 pad 5 (GND) on the top layer, shorting different nets. at (32350000,20500000) parts [U2#2 U3#3] pins [U2#2.4 U3#3.5] tracks [] vias [] holes [] nets [GND#4] layer 0 measured 0 required 150000 missing -
+  short U1 pad 19 (GND) touches U3 pad 4 (SCL) on the top layer, shorting different nets. at (32350000,22375000) parts [U1#0 U3#3] pins [U1#0.19 U3#3.4] tracks [] vias [] holes [] nets [GND#4 SCL#18] layer 0 measured 0 required 150000 missing -
+  short U2 pad 5 (+3V3) touches U3 pad 4 (SCL) on the top layer, shorting different nets. at (32350000,22400000) parts [U2#2 U3#3] pins [U2#2.5 U3#3.4] tracks [] vias [] holes [] nets [+3V3#3 SCL#18] layer 0 measured 0 required 150000 missing -
+  clearance U1 pad 19 (GND) is 0.125 mm from U3 pad 2 (+3V3) on the top layer; they need 0.15 mm. at (30960000,22312500) parts [U1#0 U3#3] pins [U1#0.19 U3#3.2] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 125000 required 150000 missing -
+  clearance U1 pad 19 (GND) is 0.01768 mm from U2 pad 4 (no net) on the top layer; they need 0.15 mm. at (31267070,20816982) parts [U1#0 U2#2] pins [U1#0.19 U2#2.4] tracks [] vias [] holes [] nets [GND#4] layer 0 measured 17680 required 150000 missing -
+  clearance U1 pad 19 (GND) is 0.0908 mm from U3 pad 6 (+3V3) on the top layer; they need 0.15 mm. at (31304693,20827904) parts [U1#0 U3#3] pins [U1#0.19 U3#3.6] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 90800 required 150000 missing -
+  clearance U1 pad 19 (GND) is 0.060867 mm from U3 pad 6 (+3V3) on the top layer; they need 0.15 mm. at (31730360,20827108) parts [U1#0 U3#3] pins [U1#0.19 U3#3.6] tracks [] vias [] holes [] nets [GND#4 +3V3#3] layer 0 measured 60867 required 150000 missing -
+  clearance U1 pad 19 (GND) is 0.125 mm from U3 pad 4 (SCL) on the top layer; they need 0.15 mm. at (32060000,22312500) parts [U1#0 U3#3] pins [U1#0.19 U3#3.4] tracks [] vias [] holes [] nets [GND#4 SCL#18] layer 0 measured 125000 required 150000 missing -
+  unrouted GND has 3 unrouted connections. at (26080000,24705000) parts [J1#1 R1#10 C1#9] pins [J1#1.SH J1#1.A1 J1#1.A12 R1#10.2 C1#9.2] tracks [] vias [] holes [] nets [GND#4] layer - measured - required - missing 3
+  unrouted VBUS has 2 unrouted connections. at (28000000,25280000) parts [J1#1 C1#9] pins [J1#1.A4 J1#1.A9 C1#9.1] tracks [] vias [] holes [] nets [VBUS#0] layer - measured - required - missing 2
+  unrouted CC1 has 1 unrouted connection. at (29150000,25280000) parts [J1#1 R1#10] pins [J1#1.A5 R1#10.1] tracks [] vias [] holes [] nets [CC1#5] layer - measured - required - missing 1
+  unrouted +5V has 2 unrouted connections. at (29662500,22550000) parts [U2#2 D2#13] pins [U2#2.1 U2#2.3 D2#13.1] tracks [] vias [] holes [] nets [+5V#2] layer - measured - required - missing 2
+  unrouted USB_D+ has 2 unrouted connections. at (30150000,25280000) parts [J1#1 R8#24] pins [J1#1.A6 J1#1.B6 R8#24.2] tracks [] vias [] holes [] nets [USB_D+#7] layer - measured - required - missing 2
+  unrouted USB_D- has 2 unrouted connections. at (30650000,25280000) parts [J1#1 R7#23] pins [J1#1.A7 J1#1.B7 R7#23.2] tracks [] vias [] holes [] nets [USB_D-#8] layer - measured - required - missing 2
+  unrouted CC2 has 1 unrouted connection. at (32150000,25280000) parts [J1#1 R2#11] pins [J1#1.B5 R2#11.1] tracks [] vias [] holes [] nets [CC2#6] layer - measured - required - missing 1
+  unrouted SDA has 1 unrouted connection. at (38750000,23100000) parts [U1#0 U3#3] pins [U1#0.15 U3#3.3] tracks [] vias [] holes [] nets [SDA#17] layer - measured - required - missing 1
+  unrouted SCL has 1 unrouted connection. at (38750000,26100000) parts [U1#0 U3#3] pins [U1#0.17 U3#3.4] tracks [] vias [] holes [] nets [SCL#18] layer - measured - required - missing 1
+  unrouted +3V3 has 4 unrouted connections. at (41760000,24600000) parts [R6#22 U2#2 U3#3] pins [R6#22.2 U2#2.5 U3#3.2 U3#3.6 U3#3.8] tracks [] vias [] holes [] nets [+3V3#3] layer - measured - required - missing 4
+ratsnest 19
+  VBUS#0 J1#1.A4 J1#1.A9 (28000000,25280000) (32800000,25280000)
+  VBUS#0 J1#1.A9 C1#9.1 (32800000,25280000) (31920000,9910000)
+  +5V#2 U2#2.1 U2#2.3 (29662500,22550000) (29662500,20650000)
+  +5V#2 U2#2.3 D2#13.1 (29662500,20650000) (6462500,10700000)
+  +3V3#3 R6#22.2 U2#2.5 (41760000,24600000) (31937500,22550000)
+  +3V3#3 U2#2.5 U3#3.2 (31937500,22550000) (30875000,22625000)
+  +3V3#3 U2#2.5 U3#3.6 (31937500,22550000) (31525000,20575000)
+  +3V3#3 U3#3.6 U3#3.8 (31525000,20575000) (30225000,20575000)
+  GND#4 J1#1.SH J1#1.A1 (26080000,24705000) (27200000,25280000)
+  GND#4 J1#1.SH J1#1.A12 (34720000,24705000) (33600000,25280000)
+  GND#4 R1#10.2 C1#9.2 (29260000,9910000) (32880000,9910000)
+  CC1#5 J1#1.A5 R1#10.1 (29150000,25280000) (28240000,9910000)
+  CC2#6 J1#1.B5 R2#11.1 (32150000,25280000) (34240000,9910000)
+  USB_D+#7 J1#1.A6 J1#1.B6 (30150000,25280000) (31150000,25280000)
+  USB_D+#7 J1#1.B6 R8#24.2 (31150000,25280000) (41760000,21600000)
+  USB_D-#8 J1#1.A7 J1#1.B7 (30650000,25280000) (29650000,25280000)
+  USB_D-#8 J1#1.A7 R7#23.2 (30650000,25280000) (41760000,20100000)
+  SDA#17 U1#0.15 U3#3.3 (38750000,23100000) (31525000,22625000)
+  SCL#18 U1#0.17 U3#3.4 (38750000,26100000) (32175000,22625000)
+deadCopper tracks [4 5 6 7 8 9 10 11 12 13 14 32 33 34 35 36 37 65 66 67 76 77 81 82 83 85 86 94 102 103 104 128 129 154 155 184 185 186 189 190 198 199 200 201 208 209 210 211 212 214 215 216 217 218 219 220 221 222 223 260 261 267 268 269 270 271]
+deadCopper vias [24 25 26]
+deadCopper nets [+3V3#3 +5V#2 CC1#5 CC2#6 GND#4 SCL#18 SDA#17 USB_D+#7 USB_D-#8 VBUS#0]
+placement 6
+  U1 and J1 overlap. [U1#0 J1#1]
+  U1 and U2 overlap. [U1#0 U2#2]
+  J1 and U2 overlap. [J1#1 U2#2]
+  U1 and U3 overlap. [U1#0 U3#3]
+  J1 and U3 overlap. [J1#1 U3#3]
+  U2 and U3 overlap. [U2#2 U3#3]
+broken nets [+3V3#3 +5V#2 CC1#5 CC2#6 GND#4 SCL#18 SDA#17 USB_D+#7 USB_D-#8 VBUS#0] connections 19 parts [D1#4 J1#1 SW1#5 U1#0 U2#2 U3#3]
+fills 1
+  zone 0 polygons 1 points 3144 digest 830eaa4f1fc04839

@@ -1,0 +1,16 @@
+{
+  "name": "esp32-sensor",
+  "description": "A small board, about 60 × 40 mm, with an ESP32-C3 module, USB-C for power and programming, a 3.3 V regulator, a BME280 temperature and humidity sensor, a status LED, BOOT and RESET buttons, and a 4-pin header for I²C.",
+  "plan": {
+    "boardWidthMM": [40, 70], "boardHeightMM": [25, 50], "copperLayers": [2],
+    "requiredParts": ["esp32-c3-wroom-02", "usb-c-16p", "bme280"],
+    "requiredAnyOf": [["led-0603", "led-0805", "led-ws2812b"], ["sw-tl3342", "sw-6mm"], ["header-1x04"]],
+    "maxDecisions": 4, "maxMissingParts": 0
+  },
+  "start": {
+    "requiredNets": ["GND"],
+    "requiredNetAnyOf": [["+3V3", "3V3", "+3.3V", "VCC"]],
+    "connectedPins": [["esp32-c3-wroom-02", ["1", "2"]]],
+    "minAddedParts": 5
+  }
+}

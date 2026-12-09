@@ -1,0 +1,118 @@
+{
+  "layout": [
+    {
+      "cite": "TL431/TL432 datasheet SLVS543S, §9.5.1, p. 31",
+      "kind": "placement",
+      "pins": [
+        "K",
+        "A"
+      ],
+      "rule": "Place bypass capacitors as close to the part as possible."
+    },
+    {
+      "cite": "TL431/TL432 datasheet SLVS543S, §9.4, p. 31",
+      "kind": "routing",
+      "pins": [
+        "K",
+        "A"
+      ],
+      "rule": "When it shunts high currents, keep the cathode and anode traces short and wide enough for the current density."
+    }
+  ],
+  "mistakes": [
+    "Leaving REF floating. The reference pin needs bias current (up to 4 µA), so it must be driven by a divider or another source (SLVS543S, §8.3, p. 22; §6.5, p. 6).",
+    "Starving the cathode: below the 1 mA maximum Imin the part has low gain, so it regulates poorly and responds slowly. Size the supply resistor to give at least 1 mA at the lowest supply voltage (SLVS543S, §8.1, p. 21; §9.2.1.2.1, p. 24; Fig. 9-5 note A, p. 28).",
+    "Feeding the cathode from a supply that isn't current-limited: cathode current is 100 mA recommended and 150 mA absolute maximum, and REF current is 10 mA absolute maximum (SLVS543S, §6.1 and §6.4, p. 5; §9.4, p. 31).",
+    "Putting a capacitor across cathode and anode without checking the stability-boundary charts. Some combinations of load capacitance and cathode current oscillate (SLVS543S, Figs. 6-16 and 6-18, pp. 17–18; §9.2.2.2.3, p. 27).",
+    "Mixing up pinouts between packages. They differ, for example SOT-23-3 has cathode 1, REF 2, anode 3 while SOT-89 has REF 1, anode 2, cathode 3 (SLVS543S, Table 5-1, p. 4)."
+  ],
+  "part": "TL431 Shunt Reference",
+  "pinNotes": [
+    {
+      "cite": "TL431/TL432 datasheet SLVS543S, §6.1 and §6.4, p. 5; §6.5, p. 6",
+      "note": "Recommended cathode voltage is Vref to 36 V (37 V absolute maximum, relative to anode). Recommended cathode current is 1–100 mA (−100 to 150 mA absolute maximum). Minimum current for regulation is 0.4 mA typical and 1 mA maximum.",
+      "pin": "K"
+    },
+    {
+      "cite": "TL431/TL432 datasheet SLVS543S, §8.3, p. 22; §6.1, p. 5; §6.5, p. 6",
+      "note": "Regulates to Vref of 2.495 V typical (2.44–2.55 V for the standard grade). It must not float, because it draws 2 µA typical and 4 µA maximum. Reference input current is limited to 10 mA absolute maximum.",
+      "pin": "REF"
+    },
+    {
+      "cite": "TL431/TL432 datasheet SLVS543S, §5 and Table 5-1, p. 4",
+      "note": "Common pin, normally ground. The SOIC-8 has four anode pins (2, 3, 6, 7). On SOT-23-5 (DBV) pin 2 is the substrate and must go to ANODE or be left open, and the same applies to SC-70 (DCK) pin 2.",
+      "pin": "A"
+    },
+    {
+      "cite": "TL431/TL432 datasheet SLVS543S, §5 and Table 5-1, p. 4",
+      "note": "TO-92 (LP): TI's pin table numbers the leads cathode 1, anode 2, REF 3. The KiCad TL431LP symbol numbers them REF 1, anode 2, cathode 3. Check the footprint lead positions against TI's top-view drawing before ordering boards.",
+      "pin": "REF"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "SLVS543S (August 2004, revised May 2024)",
+      "title": "TL431, TL432 Precision Programmable Reference",
+      "url": "https://www.ti.com/lit/ds/symlink/tl431.pdf"
+    }
+  ],
+  "summary": "An adjustable shunt reference that regulates the cathode so that REF sits at 2.495 V. A divider from cathode to REF to anode sets VKA = (1 + R1/R2) × Vref, anywhere up to 36 V. The cathode must be fed at least 1 mA, normally through a series resistor, and no more than 100 mA, so the supply must be current-limited. REF must never float. The part is stable with no capacitor, but any capacitor across cathode and anode has to fall in the stable region of the datasheet's stability charts. Pinouts differ between packages.",
+  "supportParts": [
+    {
+      "cite": "TL431/TL432 datasheet SLVS543S, Fig. 9-3, p. 26; §9.4, p. 31; Fig. 9-5 note A, p. 28",
+      "kind": "resistor",
+      "otherEnd": "supply",
+      "pins": [
+        "K"
+      ],
+      "required": false,
+      "role": "Supply resistor (RSUP) that sets and limits the cathode current in shunt-reference and comparator use",
+      "value": "Sized for at least 1 mA at the minimum supply and no more than 100 mA (5 mA in the design examples)"
+    },
+    {
+      "cite": "TL431/TL432 datasheet SLVS543S, Fig. 9-3 and §9.2.2.2.1, p. 26",
+      "kind": "resistor",
+      "otherEnd": "REF",
+      "pins": [
+        "K"
+      ],
+      "required": false,
+      "role": "Upper feedback resistor R1 (cathode to REF) for an output above Vref; VO = (1 + R1/R2) × Vref − IREF × R1",
+      "value": "0.1% in the shunt-regulator example (10 kΩ in the design parameters)"
+    },
+    {
+      "cite": "TL431/TL432 datasheet SLVS543S, Fig. 9-3 and §9.2.2.2.1, p. 26",
+      "kind": "resistor",
+      "otherEnd": "A",
+      "pins": [
+        "REF"
+      ],
+      "required": false,
+      "role": "Lower feedback resistor R2 (REF to anode) for an output above Vref",
+      "value": "0.1% in the shunt-regulator example (10 kΩ in the design parameters)"
+    },
+    {
+      "cite": "TL431/TL432 datasheet SLVS543S, §8.3, p. 22; §9.2.2.2.3, p. 27; Figs. 6-16 and 6-18, pp. 17–18",
+      "kind": "capacitor",
+      "otherEnd": "A",
+      "pins": [
+        "K"
+      ],
+      "placement": "As close to the part as possible",
+      "required": false,
+      "role": "Load or bypass capacitor across cathode and anode; not needed for stability",
+      "value": "Must fall in the stable region of the stability-boundary charts for the chosen cathode voltage and current"
+    }
+  ],
+  "symbols": [
+    "Reference_Voltage:TL431D",
+    "Reference_Voltage:TL431DBV",
+    "Reference_Voltage:TL431DBZ",
+    "Reference_Voltage:TL431DCK",
+    "Reference_Voltage:TL431LP",
+    "Reference_Voltage:TL431P",
+    "Reference_Voltage:TL431PK",
+    "Reference_Voltage:TL431PS",
+    "Reference_Voltage:TL431PW"
+  ]
+}

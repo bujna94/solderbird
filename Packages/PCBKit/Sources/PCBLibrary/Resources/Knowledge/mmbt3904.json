@@ -1,0 +1,62 @@
+{
+  "layout" : [
+    {
+      "cite" : "JSCJ MMBT3904 datasheet Rev. - 2.1, SOT-23 Suggested Pad Layout, p. 3",
+      "kind" : "placement",
+      "pins" : [
+        "B",
+        "E",
+        "C"
+      ],
+      "rule" : "Use the SOT-23 suggested pad layout from the datasheet for the footprint."
+    },
+    {
+      "cite" : "JSCJ MMBT3904 datasheet Rev. - 2.1, Maximum Ratings, p. 1; PC–Ta curve, p. 2",
+      "kind" : "thermal",
+      "pins" : [
+        "C",
+        "E"
+      ],
+      "rule" : "Allow for the 625 °C/W junction-to-ambient thermal resistance. Keep dissipation well below 200 mW, especially when the board runs warm."
+    }
+  ],
+  "mistakes" : [
+    "Switching more than 200 mA, or a load with more than 40 V across collector-emitter, exceeds the absolute maximum ratings (JSCJ MMBT3904 datasheet Rev. - 2.1, Maximum Ratings, p. 1).",
+    "Driving the base more than 6 V negative relative to the emitter breaks down the emitter-base junction (JSCJ MMBT3904 datasheet Rev. - 2.1, VEBO, p. 1).",
+    "Assuming high gain at high current: hFE can be as low as 30 at 100 mA. For full saturation, size the base current to about IC/10, the condition under which VCE(sat) ≤ 0.3 V is specified (JSCJ MMBT3904 datasheet Rev. - 2.1, Electrical Characteristics, p. 1).",
+    "Ignoring dissipation: 200 mW is the limit at 25 °C and it falls to zero at 150 °C (JSCJ MMBT3904 datasheet Rev. - 2.1, PC–Ta curve, p. 2).",
+    "Mixing up the pinout: on this SOT-23 part, 1 is base, 2 is emitter and 3 is collector (JSCJ MMBT3904 datasheet Rev. - 2.1, p. 1)."
+  ],
+  "part" : "MMBT3904 NPN",
+  "pinNotes" : [
+    {
+      "cite" : "JSCJ MMBT3904 datasheet Rev. - 2.1, pinout and Maximum Ratings, p. 1",
+      "note" : "Pin 1 is the base. Reverse emitter-base voltage must not exceed 6 V (VEBO).",
+      "pin" : "B"
+    },
+    {
+      "cite" : "JSCJ MMBT3904 datasheet Rev. - 2.1, pinout, p. 1",
+      "note" : "Pin 2 is the emitter. In a low-side switch, connect it to the return or ground.",
+      "pin" : "E"
+    },
+    {
+      "cite" : "JSCJ MMBT3904 datasheet Rev. - 2.1, pinout and Maximum Ratings, p. 1",
+      "note" : "Pin 3 is the collector. Limits are 40 V collector-emitter (VCEO), 60 V collector-base (VCBO) and 200 mA continuous collector current.",
+      "pin" : "C"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "Rev. - 2.1",
+      "title" : "JSCJ MMBT3904 SOT-23 Plastic-Encapsulate Transistors (NPN) datasheet",
+      "url" : "https://datasheet.lcsc.com/datasheet/pdf/9335632bcfa83df8351353eab379720e.pdf?productCode=C20526"
+    }
+  ],
+  "summary" : "The MMBT3904 is a small-signal NPN in SOT-23 with pin 1 = base, pin 2 = emitter, pin 3 = collector. Keep it within its limits: 40 V collector-emitter, 6 V reverse emitter-base, 200 mA collector current and 200 mW dissipation at 25 °C (625 °C/W, and the allowed dissipation falls as temperature rises). Size the base drive for gain at your actual collector current. Gain is at least 100 at 10 mA but only 30 at 100 mA, and saturation is specified with base current at one tenth of collector current.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "Transistor_BJT:MMBT3904"
+  ]
+}

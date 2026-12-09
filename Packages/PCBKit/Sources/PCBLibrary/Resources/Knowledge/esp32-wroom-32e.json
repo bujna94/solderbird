@@ -1,0 +1,267 @@
+{
+  "layout" : [
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §3.1, Figure 3 and Note A, p. 10",
+      "kind" : "keepout",
+      "pins" : [
+
+      ],
+      "rule" : "Place the module so the antenna sits over the antenna keepout zone at the top edge. Keep copper, traces and components out of that zone."
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §11.2, p. 45",
+      "kind" : "placement",
+      "pins" : [
+
+      ],
+      "rule" : "Position the module so the base board interferes as little as possible with the antenna."
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §11.1, Figure 13, p. 43",
+      "kind" : "other",
+      "pins" : [
+
+      ],
+      "rule" : "Use the recommended land pattern: 38 pads of 1.5 × 0.9 mm at 1.27 mm pitch, plus the center ground pad with thermal vias."
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §9, note 1, p. 39",
+      "kind" : "thermal",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Soldering the EPAD (pin 39) to base-board ground is optional but improves thermal performance. If you solder it, use a moderate amount of paste so the module does not lift off its edge pads."
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §3.2, Table 3, pp. 11–12",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Connect all GND pins (1, 15, 38) to the ground plane."
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §10.2, p. 42",
+      "kind" : "other",
+      "pins" : [
+
+      ],
+      "rule" : "For the -32UE variant (no keepout zone), use a 2.4 GHz, 50 Ω antenna with no more than 2.33 dBi gain and a U.FL/MHF I-compatible connector."
+    }
+  ],
+  "mistakes" : [
+    "Leaving EN floating, or omitting the EN RC delay, so the chip starts before 3V3 is stable.",
+    "Pulling IO12 high at power-up. That switches VDD_SDIO to 1.8 V.",
+    "Using the NC pins (GPIO6–11, on-module flash) or IO16 on PSRAM variants, or using SENSOR_VP/SENSOR_VN/IO34/IO35 as outputs.",
+    "Undersizing the 3V3 supply. It must deliver at least 0.5 A, and Wi-Fi TX peaks reach about 380 mA.",
+    "Placing copper, ground pour or components under the antenna keepout zone, or using too much paste on the EPAD so the module lifts off its edge pads."
+  ],
+  "part" : "ESP32-WROOM-32E",
+  "pinNotes" : [
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §3.2 Table 3, p. 11; §4.6 Table 9, p. 17; Table 15, p. 29",
+      "note" : "Chip enable: high runs the chip, low shuts it down. Never leave it floating. Below 0.6 V counts as reset, and the pin must stay low for at least 50 µs. Release it at least 50 µs after 3V3 is stable.",
+      "pin" : "EN"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §6.1 Table 13, §6.2 Table 14, p. 28; Table 16, p. 29",
+      "note" : "3V3 supply: 3.0–3.6 V (absolute maximum 3.6 V). The supply must deliver at least 0.5 A. Wi-Fi TX peaks reach about 379 mA.",
+      "pin" : "VDD"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §4 Table 4, p. 13; §4.1 Table 6, p. 14",
+      "note" : "Strapping pin (GPIO0) with an internal pull-up. High at reset boots from flash. Low at reset, with IO2 also low, enters download mode (UART/SDIO).",
+      "pin" : "IO0"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §4 Table 4, p. 13; §4.1 Table 6, p. 14",
+      "note" : "Strapping pin (GPIO2) with an internal pull-down. It must be low at reset to enter download mode. In flash boot its level does not matter.",
+      "pin" : "IO2"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §4.2, p. 15; §9 Figure 9 note, p. 39",
+      "note" : "Strapping pin MTDI with an internal pull-down. It selects the VDD_SDIO voltage at reset (low = 3.3 V, high = internal 1.8 V LDO). Keep it low at power-up.",
+      "pin" : "IO12"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §4 Table 4, p. 13; §4.3 Table 7, §4.4 Table 8, p. 16",
+      "note" : "Strapping pin MTDO with an internal pull-up. High (default) enables boot-log output on U0TXD; low disables it. Together with IO5 it also sets SDIO slave timing.",
+      "pin" : "IO15"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §4 Table 4, p. 13; §4.4 Table 8, p. 16",
+      "note" : "Strapping pin (GPIO5) with an internal pull-up. Together with IO15 it sets SDIO slave edge timing.",
+      "pin" : "IO5"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §4 Table 5, p. 14; Table 15, p. 29",
+      "note" : "All strapping levels are latched at reset. They must be stable from when the rails settle until at least 1 ms after EN goes high (hold time). The internal pull resistors are about 45 kΩ.",
+      "pin" : "IO0"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §3.2 Table 3, p. 11",
+      "note" : "GPIO36 is input-only (ADC1_CH0). The same applies to SENSOR_VN (GPIO39), IO34 and IO35. Do not use any of them as outputs.",
+      "pin" : "SENSOR_VP"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, Table 3 note 3, p. 12; §9 Figure 9 note, p. 39",
+      "note" : "On PSRAM variants (ESP32-D0WDR2-V3), IO16 is wired to the internal PSRAM. Pull it up and do not use it for anything else.",
+      "pin" : "IO16"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, Table 3 note 2, p. 12",
+      "note" : "Pins 17–22 sit where GPIO6–11 would be. Those GPIOs drive the on-module flash and are not brought out. Leave these pins and pin 32 unconnected.",
+      "pin" : "NC"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §9 note 3 and Figure 9 JP1, p. 39",
+      "note" : "RXD0 and TXD0 (UART0) are used for firmware download and log output. Make them reachable, for example on a UART header.",
+      "pin" : "RXD0/IO3"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §3.2 Table 3, p. 11",
+      "note" : "IO32 and IO33 can take an optional 32.768 kHz crystal (XTAL_32K_P/N).",
+      "pin" : "IO32"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §6.3 Table 15, p. 28",
+      "note" : "I/O input levels: high ≥ 0.75 × VDD, low ≤ 0.25 × VDD, absolute maximum VDD + 0.3 V. Do not drive pins from a 5 V source.",
+      "pin" : "IO25"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "v2.1 (2026-08-05)",
+      "title" : "ESP32-WROOM-32E & ESP32-WROOM-32UE Datasheet",
+      "url" : "https://www.espressif.com/sites/default/files/documentation/esp32-wroom-32e_esp32-wroom-32ue_datasheet_en.pdf"
+    }
+  ],
+  "summary" : "The module needs a clean 3.0–3.6 V supply that can deliver at least 0.5 A, with 22 µF bulk and 0.1 µF decoupling on 3V3. EN must never float. Fit an RC delay on EN (10 kΩ to 3V3, 1 µF to GND) so the chip starts only after the rail is stable. Respect the strapping pins: IO0 sets boot mode (high = flash, low together with IO2 = download), and IO12 must be low at power-up. Keep the antenna end of the module over the keepout zone, with no copper or parts under it.",
+  "supportParts" : [
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §9, Figure 9 (C1), p. 39",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VDD"
+      ],
+      "placement" : "On the 3V3 pin",
+      "required" : true,
+      "role" : "Bulk capacitor on the 3.3 V supply",
+      "value" : "22 µF"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §9, Figure 9 (C2), p. 39",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VDD"
+      ],
+      "placement" : "Next to the 3V3 pin",
+      "required" : true,
+      "role" : "Decoupling capacitor on the 3.3 V supply",
+      "value" : "0.1 µF"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §9, Figure 9 (R1) and note 2, p. 39",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "EN"
+      ],
+      "placement" : "On the EN pin, to 3V3",
+      "required" : false,
+      "role" : "EN pull-up resistor (R of the power-up RC delay)",
+      "value" : "10 kΩ (typical; tune to the supply's power-up timing)"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §9, Figure 9 (C3) and note 2, p. 39",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "EN"
+      ],
+      "placement" : "On the EN pin",
+      "required" : false,
+      "role" : "EN delay capacitor (C of the power-up RC delay)",
+      "value" : "1 µF (typical; tune to the supply's power-up timing)"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §9, Figure 9 (SW1, R2, C4), p. 39",
+      "kind" : "other",
+      "otherEnd" : "GND",
+      "pins" : [
+        "EN"
+      ],
+      "placement" : "On EN",
+      "required" : false,
+      "role" : "Reset button network: switch SW1 through a 0 Ω resistor to EN, with 0.1 µF to GND",
+      "value" : "Pushbutton + 0 Ω + 0.1 µF"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §9, Figure 9 (R6 and note), p. 39",
+      "kind" : "resistor",
+      "otherEnd" : "supply",
+      "pins" : [
+        "IO16"
+      ],
+      "placement" : "On IO16, to 3V3",
+      "required" : false,
+      "role" : "IO16 pull-up, needed only on PSRAM variants (-N4R2/-N8R2/-N16R2)",
+      "value" : "10 kΩ"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §9, Figure 9 (X1, R3, R5), p. 39",
+      "kind" : "crystal",
+      "pins" : [
+        "IO32",
+        "IO33"
+      ],
+      "placement" : "Between IO32 and IO33, through 0 Ω resistors (R3, R5, also not fitted)",
+      "required" : false,
+      "role" : "Optional 32.768 kHz crystal for the RTC (not fitted in the reference design)",
+      "value" : "32.768 kHz, ESR max 70 kΩ"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §9, Figure 9 (C4, C7), p. 39",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "IO32",
+        "IO33"
+      ],
+      "placement" : "One on each crystal terminal",
+      "required" : false,
+      "role" : "Load capacitors for the 32.768 kHz crystal (not fitted)",
+      "value" : "12 pF each"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §9, Figure 9 (R4), p. 39",
+      "kind" : "resistor",
+      "otherEnd" : "IO33",
+      "pins" : [
+        "IO32",
+        "IO33"
+      ],
+      "placement" : "In parallel with X1",
+      "required" : false,
+      "role" : "Bias resistor across the 32.768 kHz crystal",
+      "value" : "5 MΩ – 10 MΩ"
+    },
+    {
+      "cite" : "ESP32-WROOM-32E & WROOM-32UE Datasheet v2.1, §9, Figure 9 (JP2 Boot Option), p. 39",
+      "kind" : "other",
+      "otherEnd" : "GND",
+      "pins" : [
+        "IO0"
+      ],
+      "placement" : "On IO0",
+      "required" : false,
+      "role" : "Boot-option jumper that pulls IO0 to GND for download mode",
+      "value" : "2-pin jumper"
+    }
+  ],
+  "symbols" : [
+    "RF_Module:ESP32-WROOM-32E"
+  ]
+}

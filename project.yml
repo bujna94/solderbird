@@ -1,0 +1,193 @@
+# Xcode project definition. Generate the project with `make project`.
+#
+# The product name and identifiers live only in `settings` below. Renaming the
+# app means changing them here (and the repository name), nothing else.
+name: simplePCB
+
+options:
+  deploymentTarget:
+    macOS: "26.0"
+    iOS: "26.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    PRODUCT_NAME: Solderbird
+    PRODUCT_BUNDLE_IDENTIFIER: org.simplepcb.app
+    DESIGN_TYPE_IDENTIFIER: org.simplepcb.design
+    DESIGN_FILE_EXTENSION: spcb
+    MARKETING_VERSION: 0.1.0
+    CURRENT_PROJECT_VERSION: 1
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    ENABLE_HARDENED_RUNTIME: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEAD_CODE_STRIPPING: YES
+    CODE_SIGN_IDENTITY: "-"
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+
+packages:
+  PCBKit:
+    path: Packages/PCBKit
+
+targets:
+  simplePCB:
+    type: application
+    platform: macOS
+    sources:
+      - path: App/Sources
+        excludes:
+          - "Platform/iOS/**"
+      - App/Resources
+    dependencies:
+      - package: PCBKit
+        product: PCBCore
+      - package: PCBKit
+        product: PCBLibrary
+      - package: PCBKit
+        product: PCBImport
+      - package: PCBKit
+        product: PCBRules
+      - package: PCBKit
+        product: PCBExport
+      - package: PCBKit
+        product: PCBAI
+      - package: PCBKit
+        product: PCBSchematic
+      - package: PCBKit
+        product: PCBRoute
+    # The hardened runtime keeps the microphone off unless this asks for it.
+    entitlements:
+      path: App/Solderbird.entitlements
+      properties:
+        com.apple.security.device.audio-input: true
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: $(PRODUCT_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.developer-tools
+        NSHumanReadableCopyright: Licensed under the GNU GPL v3.
+        # Talk: what's said is turned into text on this Mac, then sent to
+        # the AI as if it had been typed.
+        NSMicrophoneUsageDescription: $(PRODUCT_NAME) listens while Talk is on, so you can say what to change on your board.
+        NSSpeechRecognitionUsageDescription: $(PRODUCT_NAME) turns what you say into text on this Mac while Talk is on, then sends it to the AI as if you had typed it.
+        PCBDesignTypeIdentifier: $(DESIGN_TYPE_IDENTIFIER)
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: $(PRODUCT_NAME) Design
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSTypeIsPackage: true
+            LSItemContentTypes:
+              - $(DESIGN_TYPE_IDENTIFIER)
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: $(DESIGN_TYPE_IDENTIFIER)
+            UTTypeDescription: $(PRODUCT_NAME) Design
+            UTTypeConformsTo:
+              - com.apple.package
+              - public.composite-content
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - $(DESIGN_FILE_EXTENSION)
+
+  # The iPad and iPhone app: the same editor and engine, with touch input.
+  SolderbirdTouch:
+    type: application
+    platform: iOS
+    sources:
+      - path: App/Sources
+        excludes:
+          - "Platform/macOS/**"
+      - App/Resources
+    settings:
+      base:
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIconTouch
+        ENABLE_HARDENED_RUNTIME: NO
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGN_STYLE: Automatic
+    dependencies:
+      - package: PCBKit
+        product: PCBCore
+      - package: PCBKit
+        product: PCBLibrary
+      - package: PCBKit
+        product: PCBImport
+      - package: PCBKit
+        product: PCBRules
+      - package: PCBKit
+        product: PCBExport
+      - package: PCBKit
+        product: PCBAI
+      - package: PCBKit
+        product: PCBSchematic
+      - package: PCBKit
+        product: PCBRoute
+    info:
+      path: App/iOS-Info.plist
+      properties:
+        CFBundleDisplayName: $(PRODUCT_NAME)
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.developer-tools
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSMicrophoneUsageDescription: $(PRODUCT_NAME) listens while Talk is on, so you can say what to change on your board.
+        NSSpeechRecognitionUsageDescription: $(PRODUCT_NAME) turns what you say into text on this device while Talk is on, then sends it to the AI as if you had typed it.
+        PCBDesignTypeIdentifier: $(DESIGN_TYPE_IDENTIFIER)
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: $(PRODUCT_NAME) Design
+            CFBundleTypeRole: Editor
+            LSHandlerRank: Owner
+            LSTypeIsPackage: true
+            LSItemContentTypes:
+              - $(DESIGN_TYPE_IDENTIFIER)
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: $(DESIGN_TYPE_IDENTIFIER)
+            UTTypeDescription: $(PRODUCT_NAME) Design
+            UTTypeConformsTo:
+              - com.apple.package
+              - public.composite-content
+            UTTypeTagSpecification:
+              public.filename-extension:
+                - $(DESIGN_FILE_EXTENSION)
+
+schemes:
+  simplePCB:
+    build:
+      targets:
+        simplePCB: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - package: PCBKit/PCBCoreTests
+        - package: PCBKit/PCBLibraryTests
+        - package: PCBKit/PCBImportTests
+        - package: PCBKit/PCBRulesTests
+        - package: PCBKit/PCBExportTests
+        - package: PCBKit/PCBAITests
+        - package: PCBKit/PCBSchematicTests
+        - package: PCBKit/PCBRouteTests
+  SolderbirdTouch:
+    build:
+      targets:
+        SolderbirdTouch: all
+    run:
+      config: Debug

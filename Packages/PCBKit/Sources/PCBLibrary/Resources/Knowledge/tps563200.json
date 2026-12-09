@@ -1,0 +1,248 @@
+{
+  "layout" : [
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.4.1 item 2, p. 26; Figure 8-31, p. 27",
+      "kind" : "placement",
+      "pins" : [
+        "VIN",
+        "GND"
+      ],
+      "rule" : "Place the input and output capacitors as close to the device as possible, with the small high-frequency input bypass capacitor closest to the VIN pin."
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.4.1 item 3, p. 26; Figure 8-31, p. 27",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Use enough vias on the input and output capacitors, plus extra vias from GND to the ground plane."
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.4.1 item 1, p. 26",
+      "kind" : "thermal",
+      "pins" : [
+        "VIN",
+        "GND"
+      ],
+      "rule" : "Make the VIN and GND traces as wide as possible; the copper also spreads heat."
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.4.1 item 4, p. 26; Figure 8-31, p. 27",
+      "kind" : "routing",
+      "pins" : [
+        "SW"
+      ],
+      "rule" : "Keep the SW trace short and wide to limit radiated emissions. The SW node can continue as a copper pour on an internal or bottom layer through vias."
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.4.1 item 5, p. 26",
+      "kind" : "keepout",
+      "pins" : [
+        "SW",
+        "GND"
+      ],
+      "rule" : "Don't let switching current flow under the device."
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.4.1 item 6, p. 26",
+      "kind" : "routing",
+      "pins" : [
+        "VFB"
+      ],
+      "rule" : "Run a separate VOUT sense trace to the upper feedback resistor."
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.4.1 item 7, p. 26; Table 5-1, p. 4",
+      "kind" : "grounding",
+      "pins" : [
+        "VFB",
+        "GND"
+      ],
+      "rule" : "Kelvin-connect the feedback ground to the GND pin at a single point."
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.4.1 items 8–9, p. 26",
+      "kind" : "keepout",
+      "pins" : [
+        "VFB",
+        "SW"
+      ],
+      "rule" : "Route the feedback network away from the SW trace, preferably with a ground shield, and keep the VFB node as small as possible."
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.4.1 item 10, p. 26",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Make the GND trace from the output capacitor to the GND pin as wide as possible."
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, Figure 8-31, p. 27",
+      "kind" : "placement",
+      "pins" : [
+        "VBST",
+        "SW",
+        "VFB"
+      ],
+      "rule" : "Place the bootstrap capacitor beside the VBST and SW pins and the feedback resistors beside VFB, on the side away from the inductor."
+    }
+  ],
+  "mistakes" : [
+    "Leaving EN floating: the internal pull-down keeps the converter off, so EN needs a pull-up.",
+    "Choosing an inductor or total output capacitance outside Table 8-4 (1.0–4.7 µH by VOUT, 20–68 µF): there is no external compensation, so the LC double pole must sit where the D-CAP2 loop expects it or the loop can go unstable.",
+    "Choosing an inductor whose saturation current is below the calculated peak current (load plus half the ripple) or whose RMS rating is below the calculated RMS current.",
+    "Running VIN below VOUT / 0.65: the recommended maximum duty cycle is 65%.",
+    "Routing the VFB node or feedback divider near SW, or using very large divider resistors: they pick up noise, and VFB input-current errors grow."
+  ],
+  "part" : "TPS563200 Buck Converter",
+  "pinNotes" : [
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, Table 5-1, p. 4; §6.3, p. 5; §6.5, p. 7",
+      "note" : "Active high and must be pulled up to enable the device. An internal resistance of about 450 kΩ (225–900 kΩ) to GND keeps a floating EN off. High is at least 1.6 V and low is at most 0.6 V. Recommended maximum is 17 V (absolute 19 V), so EN can be tied to VIN through a pull-up.",
+      "pin" : "EN"
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §6.1, §6.3, p. 5; §6.5, p. 7; §8.3, p. 26",
+      "note" : "Recommended range is 4.5–17 V (absolute maximum 19 V); UVLO wake-up is typically 3.75 V. Maximum duty cycle is 65%, so VIN must be at least VOUT / 0.65.",
+      "pin" : "VIN"
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, Table 5-1, p. 4; §6.3, p. 5; §8.2.1.2.2, pp. 15–16",
+      "note" : "Connect to the output through a resistor divider; the reference is 0.765 V. Recommended maximum is 5.5 V (absolute 6.5 V), so never wire VFB straight to an output above that.",
+      "pin" : "VFB"
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, Table 5-1, p. 4; §6.3, p. 5",
+      "note" : "Gate-drive supply for the high-side FET. Needs a 0.1 µF capacitor to SW, and VBST−SW must stay at or below 6 V (recommended).",
+      "pin" : "VBST"
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, Table 5-1, p. 4",
+      "note" : "Ground for both the power stage and the controller. Return the VFB divider to this pin at a single point.",
+      "pin" : "GND"
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, Table 5-1, p. 4; §6.3, p. 5",
+      "note" : "Switch node, recommended −1.8 V to 17 V. Connect only the inductor and the bootstrap capacitor to it.",
+      "pin" : "SW"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "SLVSCB0E – January 2014 – Revised May 2023",
+      "title" : "TPS562200, TPS563200 4.5-V to 17-V Input, 2-A, 3-A Synchronous Step-down Voltage Regulator in 6-Pin SOT-23",
+      "url" : "http://www.ti.com/lit/ds/symlink/tps563200.pdf"
+    }
+  ],
+  "summary" : "The TPS563200 is a 3-A, 650-kHz D-CAP2 buck converter in SOT-23-6. It runs from 4.5 V to 17 V and has no external compensation, so the inductor and the 20–68 µF of low-ESR output capacitance must fall in the datasheet's table ranges for the loop to stay stable. Fit a 0.1 µF ceramic bootstrap capacitor from VBST to SW, put at least 10 µF of ceramic input capacitance right at VIN and GND, pull EN high, and keep the feedback divider and VFB trace small, away from SW, and Kelvin-connected to the GND pin.",
+  "supportParts" : [
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.2.1.2.4, p. 18; Figure 8-16, p. 22; §8.4.1, p. 26",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VIN"
+      ],
+      "placement" : "As close to the VIN and GND pins as possible, with enough vias",
+      "required" : true,
+      "role" : "Input decoupling capacitor",
+      "value" : "Ceramic, more than 10 µF in total (reference design: 2 × 10 µF); voltage rating above the maximum input voltage"
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.2.1.2.4, p. 18; Figure 8-31, p. 27",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VIN"
+      ],
+      "placement" : "Right at pin 3 (VIN), closest to the chip (Figure 8-31: high-frequency input bypass capacitor)",
+      "required" : false,
+      "role" : "High-frequency input bypass capacitor",
+      "value" : "0.1 µF (C3), voltage rating above the maximum input voltage"
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.2.1.2.4, p. 18",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VIN"
+      ],
+      "required" : false,
+      "role" : "Input bulk capacitor",
+      "value" : "Value depends on the application; voltage rating above the maximum input voltage"
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, Table 5-1, p. 4; §8.2.1.2.5, p. 18",
+      "kind" : "capacitor",
+      "otherEnd" : "SW",
+      "pins" : [
+        "VBST"
+      ],
+      "placement" : "Next to the VBST and SW pins (Figure 8-31)",
+      "required" : true,
+      "role" : "Bootstrap capacitor",
+      "value" : "0.1 µF ceramic"
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.2.2.2.1, Table 8-4, p. 22; p. 23",
+      "kind" : "inductor",
+      "pins" : [
+        "SW"
+      ],
+      "placement" : "Series from SW to VOUT; keep the SW trace short and wide",
+      "required" : true,
+      "role" : "Output inductor",
+      "value" : "Use Table 8-4 by VOUT: 1.0–4.7 µH (typ 1.5 µH for 1–1.5 V, 2.2 µH for 1.8–3.3 V, 3.3 µH for 5–6.5 V). Saturation current must exceed the calculated peak current and the RMS rating must exceed the calculated RMS current, with fSW = 650 kHz. Reference design uses TDK CLF7045T-1R5N, 1.5 µH, 7.3 A peak, 4.9 A RMS."
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, Table 8-4, p. 22; p. 23; §8.4.1, p. 26",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+
+      ],
+      "placement" : "On VOUT as close to the device as possible, with enough vias and a wide GND trace back to the GND pin",
+      "required" : true,
+      "role" : "Output capacitors",
+      "value" : "20–68 µF in total, ceramic or other low-ESR. Reference design uses 3 × 22 µF TDK C3216X5R0J226M, about 2 mΩ ESR each; the RMS current rating must cover Equation 7."
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.2.1.2.2, pp. 15–16; Table 8-4, p. 22",
+      "kind" : "resistor",
+      "pins" : [
+        "VFB"
+      ],
+      "placement" : "Between a separate VOUT sense trace and VFB, near the VFB pin",
+      "required" : true,
+      "role" : "Upper feedback resistor (R2)",
+      "value" : "1% or better; VOUT = 0.765 × (1 + R2/R3), e.g. 3.74 kΩ for 1.05 V, 13.7 kΩ for 1.8 V, 33.2 kΩ for 3.3 V, 54.9 kΩ for 5 V"
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, §8.2.1.2.2, p. 15; Table 8-4, p. 22; Table 5-1, p. 4",
+      "kind" : "resistor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VFB"
+      ],
+      "placement" : "Near the VFB pin, with a Kelvin, single-point return to the GND pin",
+      "required" : true,
+      "role" : "Lower feedback resistor (R3)",
+      "value" : "10.0 kΩ, 1% or better"
+    },
+    {
+      "cite" : "TPS563200 datasheet SLVSCB0E, Table 5-1, p. 4; Figure 8-16, p. 22",
+      "kind" : "resistor",
+      "otherEnd" : "VIN",
+      "pins" : [
+        "EN"
+      ],
+      "required" : true,
+      "role" : "EN pull-up resistor",
+      "value" : "10.0 kΩ (R1 in the reference design)"
+    }
+  ],
+  "symbols" : [
+    "Regulator_Switching:TPS563200"
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "layout" : [
+    {
+      "cite" : "SS32–SS36 datasheet rev 23-Apr-2020, Thermal Characteristics note 1, p. 2; Fig. 1, p. 2",
+      "kind" : "thermal",
+      "pins" : [
+        "K",
+        "A"
+      ],
+      "rule" : "Put about 14 mm × 14 mm (0.55 in × 0.55 in) of copper on each pad. The 55 °C/W junction-to-ambient and 17 °C/W junction-to-lead figures, and the 3 A derating curve, are measured that way."
+    },
+    {
+      "cite" : "SS32–SS36 datasheet rev 23-Apr-2020, Package Outline Dimensions – Mounting Pad Layout, p. 3",
+      "kind" : "placement",
+      "pins" : [
+        "K",
+        "A"
+      ],
+      "rule" : "Use the SMC mounting pad layout: each pad at least 3.20 mm long and 1.52 mm wide, 4.69 mm max between the pads' inner edges, 8.13 mm reference outer span."
+    }
+  ],
+  "mistakes" : [
+    "Using it where the reverse voltage can exceed 40 V. The SS34 is rated 40 V VRRM and VDC, 28 V RMS; the SS35 and SS36 cover 50 V and 60 V.",
+    "Running 3 A continuously on minimal pads. The 3 A rating depends on lead temperature (Fig. 1) and was measured with 14 mm × 14 mm copper pads.",
+    "Ignoring reverse leakage when hot. It is up to 0.5 mA at 25 °C but up to 20 mA at 100 °C at rated voltage.",
+    "Reversing the polarity. The color band marks the cathode (K).",
+    "Exceeding the surge ratings: 100 A for one 8.3 ms half-sine, falling with repeated cycles (Fig. 2), and 20 mJ non-repetitive avalanche energy."
+  ],
+  "part" : "SS34 Schottky Diode",
+  "pinNotes" : [
+    {
+      "cite" : "SS32–SS36 datasheet rev 23-Apr-2020, Mechanical Data – Polarity, p. 1",
+      "note" : "Cathode. The color band on the body marks this end, so orient the footprint so the band matches pin K.",
+      "pin" : "K"
+    },
+    {
+      "cite" : "SS32–SS36 datasheet rev 23-Apr-2020, Electrical Characteristics, p. 2",
+      "note" : "Anode. The SS34 drops at most 0.5 V forward at 3 A (pulse test, 25 °C).",
+      "pin" : "A"
+    },
+    {
+      "cite" : "SS32–SS36 datasheet rev 23-Apr-2020, Maximum Ratings, p. 1",
+      "note" : "With K positive relative to A, reverse voltage must stay at or below 40 V repetitive peak, 40 V DC and 28 V RMS (SS34).",
+      "pin" : "K"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "23-Apr-2020",
+      "title" : "SS32, SS33, SS34, SS35, SS36 Surface-Mount Schottky Barrier Rectifier (Vishay General Semiconductor, Document Number 88751)",
+      "url" : "https://www.vishay.com/docs/88751/ss32.pdf"
+    }
+  ],
+  "summary" : "The SS34 is a 40 V, 3 A Schottky rectifier in an SMC (DO-214AB) package. It is used for freewheeling in DC/DC converters, reverse-polarity protection and low-voltage inverters. Keep the reverse voltage within 40 V and check the cathode (K, the band end) orientation. The 3 A and 55 °C/W ratings assume 14 mm × 14 mm copper pads, so give each pad enough copper or derate the current. At high temperature, reverse leakage rises to tens of mA.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "Diode:SS34"
+  ]
+}

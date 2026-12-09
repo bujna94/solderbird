@@ -1,0 +1,66 @@
+{
+  "symbols": [
+    "Transistor_BJT:BC547",
+    "Transistor_BJT:BC548",
+    "Transistor_BJT:BC546"
+  ],
+  "part": "BC546/BC547/BC548 NPN (TO-92)",
+  "sources": [
+    {
+      "title": "onsemi Amplifier Transistors NPN Silicon BC546B, BC547A, B, C, BC548B, C",
+      "url": "https://www.onsemi.com/pdf/datasheet/bc546-d.pdf",
+      "revision": "Rev. 8, August 2021 (BC546/D)"
+    }
+  ],
+  "summary": "The BC546, BC547 and BC548 are small-signal TO-92 NPN amplifier transistors with the CBE pinout: pin 1 = collector, 2 = base, 3 = emitter. That is the reverse of the 2N3904 and PN2222A. Collector current is limited to 100 mA continuous. Collector-emitter voltage is 65 V for the BC546, 45 V for the BC547 and 30 V for the BC548. Dissipation is 625 mW at 25 °C, derating at 5 mW/°C. The A/B/C suffix sets the gain group.",
+  "supportParts": [],
+  "layout": [
+    {
+      "rule": "Use the TO-92 (case 29, style 17) outline with pin 1 = collector, pin 2 = base, pin 3 = emitter.",
+      "kind": "placement",
+      "pins": [
+        "C",
+        "B",
+        "E"
+      ],
+      "cite": "BC546/D datasheet (onsemi, Rev. 8), pinout and Case 29 Style 17, p. 1; Style 17 table, p. 7"
+    },
+    {
+      "rule": "Plan dissipation from 200 °C/W junction-to-ambient: 625 mW at 25 °C, falling by 5 mW per °C above that.",
+      "kind": "thermal",
+      "pins": [
+        "C",
+        "E"
+      ],
+      "cite": "BC546/D datasheet (onsemi, Rev. 8), Maximum Ratings and Thermal Characteristics, p. 1"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "C",
+      "note": "Pin 1 is the collector. Continuous current is limited to 100 mA. VCEO is 65 V (BC546), 45 V (BC547) or 30 V (BC548), and VCBO is 80, 50 or 30 V respectively. VCE(sat) is at most 0.25 V at 10 mA (IB = 0.5 mA) and 0.6 V at 100 mA (IB = 5 mA).",
+      "cite": "BC546/D datasheet (onsemi, Rev. 8), Maximum Ratings, p. 1; Electrical Characteristics, p. 2"
+    },
+    {
+      "pin": "B",
+      "note": "Pin 2 is the base. Reverse emitter-base voltage is limited to 6.0 V. VBE(on) is 0.55–0.7 V at 2 mA, and VBE(sat) is about 0.7 V typical at 10 mA.",
+      "cite": "BC546/D datasheet (onsemi, Rev. 8), Maximum Ratings, p. 1; Electrical Characteristics, p. 2"
+    },
+    {
+      "pin": "E",
+      "note": "Pin 3 is the emitter.",
+      "cite": "BC546/D datasheet (onsemi, Rev. 8), pinout, p. 1"
+    },
+    {
+      "pin": "B",
+      "note": "Gain groups at IC = 2 mA, VCE = 5 V: BC547A 110–220, B types 200–450, C types 420–800. The ungrouped BC547 and BC548 are 110–800.",
+      "cite": "BC546/D datasheet (onsemi, Rev. 8), Electrical Characteristics (hFE), p. 2"
+    }
+  ],
+  "mistakes": [
+    "Using a 2N3904-style EBC footprint. The BC546/547/548 are CBE, with pin 1 the collector (BC546/D datasheet (onsemi, Rev. 8), p. 1).",
+    "Switching more than 100 mA, such as a relay coil or motor that needs more current (BC546/D datasheet (onsemi, Rev. 8), Maximum Ratings, p. 1).",
+    "Putting a BC548 across more than 30 V collector-emitter. Only the BC546 is rated 65 V (BC546/D datasheet (onsemi, Rev. 8), Maximum Ratings, p. 1).",
+    "Driving the base more than 6 V negative relative to the emitter (BC546/D datasheet (onsemi, Rev. 8), Maximum Ratings, p. 1)."
+  ]
+}

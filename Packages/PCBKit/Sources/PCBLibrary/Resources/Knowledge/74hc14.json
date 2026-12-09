@@ -1,0 +1,79 @@
+{
+  "symbols": [
+    "74xx:74HC14"
+  ],
+  "part": "74HC14 Schmitt Inverter",
+  "sources": [
+    {
+      "title": "SNx4HC14 Hex Inverters with Schmitt-Trigger Inputs",
+      "url": "https://www.ti.com/lit/ds/symlink/sn74hc14.pdf",
+      "revision": "SCLS085L (December 1982, revised February 2025)"
+    }
+  ],
+  "summary": "Six inverters with Schmitt-trigger inputs for 2–6 V supplies. They suit slow or noisy signals such as switch debouncing. Decouple VCC with 0.1 µF close to the VCC and GND pins. Tie the inputs of unused gates to VCC or GND, but leave unused outputs open and never short an output to a rail. At VCC = 4.5 V the input switches high between 1.55 V and 3.13 V and low between 0.9 V and 2.45 V, with at least 0.4 V of hysteresis.",
+  "supportParts": [
+    {
+      "role": "VCC decoupling capacitor",
+      "kind": "capacitor",
+      "value": "0.1 µF (0.1 µF and 1 µF in parallel is also common)",
+      "pins": [
+        "VCC"
+      ],
+      "otherEnd": "GND",
+      "placement": "Physically close to the chip and electrically close to both VCC and GND",
+      "maxDistanceMM": null,
+      "required": true,
+      "cite": "SN74HC14 datasheet SCLS085L, §8.2.2 step 1, p. 12; §8.3 and Fig. 8-3, p. 13"
+    }
+  ],
+  "layout": [
+    {
+      "rule": "Place the 0.1 µF bypass capacitor right at the VCC pin, returning to GND.",
+      "kind": "placement",
+      "pins": [
+        "VCC",
+        "GND"
+      ],
+      "cite": "SN74HC14 datasheet SCLS085L, §8.3 and Fig. 8-3, p. 13"
+    },
+    {
+      "rule": "Use a ground flood fill around the chip for signal isolation, lower noise and heat spreading.",
+      "kind": "grounding",
+      "pins": [
+        "GND"
+      ],
+      "cite": "SN74HC14 datasheet SCLS085L, Fig. 8-3, p. 13"
+    },
+    {
+      "rule": "Tie each unused gate's input to VCC or GND and leave its output unconnected.",
+      "kind": "other",
+      "pins": [],
+      "cite": "SN74HC14 datasheet SCLS085L, §8.1, p. 11; §8.4.1 and Fig. 8-3, p. 13"
+    },
+    {
+      "rule": "Keep output traces short so the capacitive load stays at or below 70 pF, and avoid 90° corners on signal lines.",
+      "kind": "routing",
+      "pins": [],
+      "cite": "SN74HC14 datasheet SCLS085L, §8.2.2 step 2, p. 12; Fig. 8-3, p. 13"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "VCC",
+      "note": "Recommended supply is 2 V to 6 V; absolute maximum is 7 V. Inputs and outputs should stay between 0 V and VCC. Continuous current through VCC or GND is limited to ±50 mA, and to ±25 mA per output.",
+      "cite": "SN74HC14 datasheet SCLS085L, §5.1 and §5.3, p. 4"
+    },
+    {
+      "pin": "GND",
+      "note": "All six outputs sink through this pin. Keep the total within the ±50 mA continuous rating.",
+      "cite": "SN74HC14 datasheet SCLS085L, §5.1, p. 4; §8.2.1.1, p. 11"
+    }
+  ],
+  "mistakes": [
+    "Leaving the inputs of unused gates floating. They must go to VCC or GND, directly, or through a pull-up or pull-down (10 kΩ is common) if the input is only used sometimes (SCLS085L §8.2.1.2, p. 12; §8.4.1, p. 13).",
+    "Connecting an output straight to VCC or GND (SCLS085L §8.2.1.3, p. 12).",
+    "Driving a large capacitor directly from an output. Add a series resistor to keep the output current within the absolute maximum ratings (SCLS085L §7.3.1, p. 9).",
+    "Assuming 3.3 V logic will always switch a 5 V-powered gate. The positive threshold can be as high as 3.13 V at VCC = 4.5 V and 4.2 V at 6 V (SCLS085L §5.5, p. 5).",
+    "Letting an RC network or other input go below 0 V or above VCC. If it does, the input clamp current must stay within ±20 mA (SCLS085L §5.1, p. 4; §7.3.3, p. 10)."
+  ]
+}

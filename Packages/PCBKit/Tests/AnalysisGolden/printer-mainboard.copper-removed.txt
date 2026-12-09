@@ -1,0 +1,239 @@
+revision 0 unrouted 150
+problems 1
+  0 todo 150 connections aren't routed yet. parts [] at -
+problemParts []
+drc 75
+  unrouted USB_CC2 has 1 unrouted connection. at (7910000,38250000) parts [J2#5 R9#67] pins [J2#5.B5 R9#67.1] tracks [] vias [] holes [] nets [USB_CC2#27] layer - measured - required - missing 1
+  unrouted USB_D- has 2 unrouted connections. at (7910000,39750000) parts [J2#5 U9#65 R7#64] pins [J2#5.A7 J2#5.B7 U9#65.4 R7#64.2] tracks [] vias [] holes [] nets [USB_D-#24] layer - measured - required - missing 2
+  unrouted USB_CC1 has 1 unrouted connection. at (7910000,41250000) parts [J2#5 R8#66] pins [J2#5.A5 R8#66.1] tracks [] vias [] holes [] nets [USB_CC1#26] layer - measured - required - missing 1
+  unrouted VBUS has 2 unrouted connections. at (7910000,42400000) parts [J2#5 U9#65] pins [J2#5.A4 J2#5.A9 U9#65.5] tracks [] vias [] holes [] nets [VBUS#25] layer - measured - required - missing 2
+  unrouted +24V_AUX has 2 unrouted connections. at (10825000,36250000) parts [C4#33 R1#27 C3#32 D4#107] pins [C4#33.1 R1#27.1 C3#32.1 D4#107.1] tracks [] vias [] holes [] nets [+24V_AUX#82] layer - measured - required - missing 2
+  unrouted +5V has 3 unrouted connections. at (11975000,48600000) parts [C10#43 D3#68 D2#42 U10#97 C52#98] pins [C10#43.1 D3#68.1 D2#42.1 U10#97.1 C52#98.1] tracks [] vias [] holes [] nets [+5V#7] layer - measured - required - missing 3
+  unrouted USB_D+ has 1 unrouted connection. at (14047500,30200000) parts [U9#65 R6#63] pins [U9#65.6 R6#63.2] tracks [] vias [] holes [] nets [USB_D+#23] layer - measured - required - missing 1
+  unrouted +3V3 has 18 unrouted connections. at (14387500,46950000) parts [U2#2 C12#45 C11#44 R32#112 R33#114 R34#116 C13#46 U3#3 C14#47 C17#50 C18#51 C23#56 C16#49 R21#96 C21#54 C24#57 R11#70 R31#110 U8#11 J13#23 J12#22 R30#108 U5#8 C31#74 U7#10] pins [U2#2.5 C12#45.1 C11#44.1 R32#112.1 R33#114.1 R34#116.1 C13#46.1 U3#3.1 U3#3.10 C14#47.1 U3#3.49 U3#3.48 U3#3.44 U3#3.42 C17#50.1 C18#51.1 C23#56.1 C16#49.1 R21#96.2 C21#54.1 C24#57.1 R11#70.1 R31#110.1 U8#11.9 U8#11.15 J13#23.3 J12#22.3 R30#108.1 U5#8.10 C31#74.1 U7#10.15] tracks [] vias [] holes [] nets [+3V3#8] layer - measured - required - missing 18
+  unrouted BUCK_SW has 1 unrouted connection. at (20725000,40635000) parts [C5#34 L1#36] pins [C5#34.2 L1#36.1] tracks [] vias [] holes [] nets [BUCK_SW#3] layer - measured - required - missing 1
+  unrouted +5V_BUCK has 3 unrouted connections. at (24475000,41905000) parts [C8#38 R3#40 D2#42 C7#37] pins [C8#38.1 R3#40.1 D2#42.2 C7#37.1] tracks [] vias [] holes [] nets [+5V_BUCK#5] layer - measured - required - missing 3
+  unrouted +24V_MOT has 4 unrouted connections. at (32920000,17160000) parts [F3#132 L4#136 L2#134 L5#137 L3#135] pins [F3#132.2 L4#136.1 L2#134.1 L5#137.1 L3#135.1] tracks [] vias [] holes [] nets [+24V_MOT#83] layer - measured - required - missing 4
+  unrouted HE1_DRV has 1 unrouted connection. at (40475000,24750000) parts [U10#97 R26#103] pins [U10#97.11 R26#103.1] tracks [] vias [] holes [] nets [HE1_DRV#70] layer - measured - required - missing 1
+  unrouted XOUT_XTAL has 1 unrouted connection. at (44300000,31712500) parts [Y1#59 C27#61] pins [Y1#59.1 C27#61.1] tracks [] vias [] holes [] nets [XOUT_XTAL#12] layer - measured - required - missing 1
+  unrouted ENDSTOP3 has 3 unrouted connections. at (46562500,40600000) parts [U3#3 R34#116 C57#117 J12#22] pins [U3#3.6 R34#116.2 C57#117.1 J12#22.1] tracks [] vias [] holes [] nets [ENDSTOP3#79] layer - measured - required - missing 3
+  unrouted ENDSTOP2 has 2 unrouted connections. at (46562500,41000000) parts [U3#3 R33#114 C56#115] pins [U3#3.5 R33#114.2 C56#115.1] tracks [] vias [] holes [] nets [ENDSTOP2#78] layer - measured - required - missing 2
+  unrouted ENDSTOP1 has 2 unrouted connections. at (46562500,41400000) parts [U3#3 C55#113 J13#23] pins [U3#3.4 C55#113.1 J13#23.1] tracks [] vias [] holes [] nets [ENDSTOP1#77] layer - measured - required - missing 2
+  unrouted QSPI_SS has 1 unrouted connection. at (47400000,43437500) parts [U3#3 U4#4] pins [U3#3.56 U4#4.1] tracks [] vias [] holes [] nets [QSPI_SS#13] layer - measured - required - missing 1
+  unrouted HE1_PWM has 2 unrouted connections. at (47800000,36562500) parts [U3#3 R23#100 U10#97] pins [U3#3.16 R23#100.1 U10#97.12] tracks [] vias [] holes [] nets [HE1_PWM#69] layer - measured - required - missing 2
+  unrouted QSPI_SD1 has 1 unrouted connection. at (47800000,43437500) parts [U3#3 U4#4] pins [U3#3.55 U4#4.2] tracks [] vias [] holes [] nets [QSPI_SD1#16] layer - measured - required - missing 1
+  unrouted QSPI_SD2 has 1 unrouted connection. at (48200000,43437500) parts [U3#3 U4#4] pins [U3#3.54 U4#4.3] tracks [] vias [] holes [] nets [QSPI_SD2#17] layer - measured - required - missing 1
+  unrouted QSPI_SD0 has 1 unrouted connection. at (48600000,43437500) parts [U3#3 U4#4] pins [U3#3.53 U4#4.5] tracks [] vias [] holes [] nets [QSPI_SD0#15] layer - measured - required - missing 1
+  unrouted QSPI_SCLK has 1 unrouted connection. at (49000000,43437500) parts [U3#3 U4#4] pins [U3#3.52 U4#4.6] tracks [] vias [] holes [] nets [QSPI_SCLK#19] layer - measured - required - missing 1
+  unrouted XIN has 1 unrouted connection. at (49400000,36562500) parts [U3#3 C26#60] pins [U3#3.20 C26#60.1] tracks [] vias [] holes [] nets [XIN#10] layer - measured - required - missing 1
+  unrouted QSPI_SD3 has 1 unrouted connection. at (49400000,43437500) parts [U3#3 U4#4] pins [U3#3.51 U4#4.7] tracks [] vias [] holes [] nets [QSPI_SD3#18] layer - measured - required - missing 1
+  unrouted XOUT has 1 unrouted connection. at (49800000,36562500) parts [U3#3 R5#62] pins [U3#3.21 R5#62.1] tracks [] vias [] holes [] nets [XOUT#11] layer - measured - required - missing 1
+  unrouted SWCLK has 1 unrouted connection. at (51000000,36562500) parts [U3#3 J15#118] pins [U3#3.24 J15#118.1] tracks [] vias [] holes [] nets [SWCLK#80] layer - measured - required - missing 1
+  unrouted USB_DP_MCU has 1 unrouted connection. at (51000000,43437500) parts [U3#3 R6#63] pins [U3#3.47 R6#63.1] tracks [] vias [] holes [] nets [USB_DP_MCU#21] layer - measured - required - missing 1
+  unrouted USB_DM_MCU has 1 unrouted connection. at (51400000,43437500) parts [U3#3 R7#64] pins [U3#3.46 R7#64.1] tracks [] vias [] holes [] nets [USB_DM_MCU#22] layer - measured - required - missing 1
+  unrouted RUN has 2 unrouted connections. at (51800000,36562500) parts [U3#3 R11#70 SW2#7] pins [U3#3.26 R11#70.2 SW2#7.1] tracks [] vias [] holes [] nets [RUN#20] layer - measured - required - missing 2
+  unrouted TMC_UART has 4 unrouted connections. at (52600000,36562500) parts [U3#3 R20#95 U8#11 U6#9 U5#8 U7#10] pins [U3#3.28 R20#95.2 U8#11.14 U6#9.14 U5#8.14 U7#10.14] tracks [] vias [] holes [] nets [TMC_UART#28] layer - measured - required - missing 4
+  unrouted M1_STEP has 1 unrouted connection. at (53437500,37400000) parts [U3#3 U7#10] pins [U3#3.29 U7#10.16] tracks [] vias [] holes [] nets [M1_STEP#37] layer - measured - required - missing 1
+  unrouted M1_DIR has 1 unrouted connection. at (53437500,37800000) parts [U3#3 U7#10] pins [U3#3.30 U7#10.19] tracks [] vias [] holes [] nets [M1_DIR#38] layer - measured - required - missing 1
+  unrouted M2_STEP has 1 unrouted connection. at (53437500,38200000) parts [U3#3 U8#11] pins [U3#3.31 U8#11.16] tracks [] vias [] holes [] nets [M2_STEP#45] layer - measured - required - missing 1
+  unrouted M2_DIR has 1 unrouted connection. at (53437500,38600000) parts [U3#3 U8#11] pins [U3#3.32 U8#11.19] tracks [] vias [] holes [] nets [M2_DIR#46] layer - measured - required - missing 1
+  unrouted M3_STEP has 1 unrouted connection. at (53437500,39400000) parts [U3#3 U5#8] pins [U3#3.34 U5#8.16] tracks [] vias [] holes [] nets [M3_STEP#54] layer - measured - required - missing 1
+  unrouted M3_DIR has 1 unrouted connection. at (53437500,39800000) parts [U3#3 U5#8] pins [U3#3.35 U5#8.19] tracks [] vias [] holes [] nets [M3_DIR#55] layer - measured - required - missing 1
+  unrouted M4_STEP has 1 unrouted connection. at (53437500,40200000) parts [U3#3 U6#9] pins [U3#3.36 U6#9.16] tracks [] vias [] holes [] nets [M4_STEP#63] layer - measured - required - missing 1
+  unrouted M4_DIR has 1 unrouted connection. at (53437500,40600000) parts [U3#3 U6#9] pins [U3#3.37 U6#9.19] tracks [] vias [] holes [] nets [M4_DIR#64] layer - measured - required - missing 1
+  unrouted TH0 has 3 unrouted connections. at (53437500,41000000) parts [U3#3 C53#109 R30#108 J9#19] pins [U3#3.38 C53#109.1 R30#108.2 J9#19.1] tracks [] vias [] holes [] nets [TH0#75] layer - measured - required - missing 3
+  unrouted DRV_EN has 4 unrouted connections. at (53437500,42200000) parts [U3#3 R21#96 U8#11 U6#9 U5#8 U7#10] pins [U3#3.41 R21#96.1 U8#11.2 U6#9.2 U5#8.2 U7#10.2] tracks [] vias [] holes [] nets [DRV_EN#29] layer - measured - required - missing 4
+  unrouted +1V1 has 3 unrouted connections. at (54320000,45187500) parts [C22#55 U3#3 C20#53] pins [C22#55.1 U3#3.45 U3#3.50 C20#53.1] tracks [] vias [] holes [] nets [+1V1#9] layer - measured - required - missing 3
+  unrouted HE0_GATE has 1 unrouted connection. at (57425000,13850000) parts [R25#102 R24#101] pins [R25#102.1 R24#101.2] tracks [] vias [] holes [] nets [HE0_GATE#68] layer - measured - required - missing 1
+  unrouted TH1 has 2 unrouted connections. at (61012500,43900000) parts [R31#110 C54#111 J10#20] pins [R31#110.2 C54#111.1 J10#20.1] tracks [] vias [] holes [] nets [TH1#76] layer - measured - required - missing 2
+  unrouted +24V has 1 unrouted connection. at (62535000,5150000) parts [J7#18 C1#30] pins [J7#18.2 C1#30.1] tracks [] vias [] holes [] nets [+24V#94] layer - measured - required - missing 1
+  unrouted HOTEND_OUT has 1 unrouted connection. at (63050000,15750000) parts [Q1#16 J7#18] pins [Q1#16.5 J7#18.1] tracks [] vias [] holes [] nets [HOTEND_OUT#92] layer - measured - required - missing 1
+  unrouted M3_B2 has 1 unrouted connection. at (65550000,27500000) parts [U5#8 J3#12] pins [U5#8.1 J3#12.4] tracks [] vias [] holes [] nets [M3_B2#53] layer - measured - required - missing 1
+  unrouted M2_VCP has 1 unrouted connection. at (65550000,49700000) parts [U8#11 C47#90] pins [U8#11.6 C47#90.1] tracks [] vias [] holes [] nets [M2_VCP#41] layer - measured - required - missing 1
+  unrouted M2_CPI has 1 unrouted connection. at (65550000,50200000) parts [U8#11 C46#89] pins [U8#11.5 C46#89.2] tracks [] vias [] holes [] nets [M2_CPI#40] layer - measured - required - missing 1
+  unrouted M2_B2 has 1 unrouted connection. at (65550000,52200000) parts [U8#11 J6#15] pins [U8#11.1 J6#15.4] tracks [] vias [] holes [] nets [M2_B2#103] layer - measured - required - missing 1
+  unrouted M3_5VOUT has 1 unrouted connection. at (66500000,23550000) parts [U5#8 C30#73] pins [U5#8.8 C30#73.1] tracks [] vias [] holes [] nets [M3_5VOUT#50] layer - measured - required - missing 1
+  unrouted VS_M3 has 2 unrouted connections. at (66500000,28450000) parts [U5#8 C29#72 L4#136 C33#76] pins [U5#8.28 C29#72.2 L4#136.2 C33#76.1] tracks [] vias [] holes [] nets [VS_M3#86] layer - measured - required - missing 2
+  unrouted M3_BRB has 1 unrouted connection. at (67000000,28450000) parts [U5#8 R13#125] pins [U5#8.27 R13#125.1] tracks [] vias [] holes [] nets [M3_BRB#105] layer - measured - required - missing 1
+  unrouted M2_BRB has 1 unrouted connection. at (67000000,53150000) parts [U8#11 R19#131] pins [U8#11.27 R19#131.1] tracks [] vias [] holes [] nets [M2_BRB#43] layer - measured - required - missing 1
+  unrouted M3_B1 has 1 unrouted connection. at (67500000,28450000) parts [U5#8 J3#12] pins [U5#8.26 J3#12.3] tracks [] vias [] holes [] nets [M3_B1#52] layer - measured - required - missing 1
+  unrouted M2_B1 has 1 unrouted connection. at (67500000,53150000) parts [U8#11 J6#15] pins [U8#11.26 J6#15.3] tracks [] vias [] holes [] nets [M2_B1#44] layer - measured - required - missing 1
+  unrouted M3_A1 has 1 unrouted connection. at (68500000,28450000) parts [U5#8 J3#12] pins [U5#8.24 J3#12.1] tracks [] vias [] holes [] nets [M3_A1#51] layer - measured - required - missing 1
+  unrouted M2_A1 has 1 unrouted connection. at (68500000,53150000) parts [U8#11 J6#15] pins [U8#11.24 J6#15.1] tracks [] vias [] holes [] nets [M2_A1#101] layer - measured - required - missing 1
+  unrouted VS_M2 has 1 unrouted connection. at (69500000,53150000) parts [U8#11] pins [U8#11.22 U8#11.28] tracks [] vias [] holes [] nets [VS_M2#85] layer - measured - required - missing 1
+  unrouted GND has 29 unrouted connections. at (70450000,25500000) parts [U5#8 U6#9 U7#10 U8#11 C16#49 C23#56 C18#51 C21#54 C55#113 C56#115 C22#55 C14#47 R22#99 C37#80 Y1#59 C27#61 R16#128 C44#87 Q3#24 R29#106 Q5#121 R36#123 R25#102 Q1#16 C24#57 C54#111 C30#73 J2#5 SW2#7 R14#126 R15#127 R17#129 U10#97 C10#43 SW1#6 C36#79 C6#35 C11#44 C3#32 C7#37 U9#65 C25#58 D1#29 C1#30] pins [U5#8.17 U5#8.18 U6#9.29 U6#9.3 U7#10.29 U7#10.3 U8#11.29 U8#11.7 U5#8.29 U5#8.9 C16#49.2 C23#56.2 C18#51.2 C21#54.2 C55#113.2 C56#115.2 C22#55.2 C14#47.2 R22#99.2 U6#9.17 C37#80.2 Y1#59.2 C27#61.2 R16#128.2 C44#87.2 Q3#24.2 R29#106.2 Q5#121.3 R36#123.2 R25#102.2 Q1#16.3 C24#57.2 C54#111.2 C30#73.2 J2#5.SH SW2#7.2 R14#126.2 R15#127.2 R17#129.2 U10#97.5 U10#97.2 C10#43.2 SW1#6.2 U6#9.7 C36#79.2 C6#35.2 C11#44.2 C3#32.2 C7#37.2 U9#65.2 C25#58.2 D1#29.2 C1#30.2] tracks [] vias [] holes [] nets [GND#0] layer - measured - required - missing 29
+  unrouted M3_A2 has 1 unrouted connection. at (70450000,27500000) parts [U5#8 J3#12] pins [U5#8.21 J3#12.2] tracks [] vias [] holes [] nets [M3_A2#106] layer - measured - required - missing 1
+  unrouted M2_A2 has 1 unrouted connection. at (70450000,52200000) parts [U8#11 J6#15] pins [U8#11.21 J6#15.2] tracks [] vias [] holes [] nets [M2_A2#102] layer - measured - required - missing 1
+  unrouted GND_IN has 1 unrouted connection. at (75785000,5150000) parts [J1#0 Q4#26] pins [J1#0.2 Q4#26.5] tracks [] vias [] holes [] nets [GND_IN#95] layer - measured - required - missing 1
+  unrouted M1_B2 has 1 unrouted connection. at (79050000,27500000) parts [U7#10 J5#14] pins [U7#10.1 J5#14.4] tracks [] vias [] holes [] nets [M1_B2#99] layer - measured - required - missing 1
+  unrouted M4_VCP has 1 unrouted connection. at (79050000,49700000) parts [U6#9 C35#78] pins [U6#9.6 C35#78.1] tracks [] vias [] holes [] nets [M4_VCP#58] layer - measured - required - missing 1
+  unrouted M4_CPI has 1 unrouted connection. at (79050000,50200000) parts [U6#9 C34#77] pins [U6#9.5 C34#77.2] tracks [] vias [] holes [] nets [M4_CPI#57] layer - measured - required - missing 1
+  unrouted M4_CPO has 1 unrouted connection. at (79050000,50700000) parts [U6#9 C34#77] pins [U6#9.4 C34#77.1] tracks [] vias [] holes [] nets [M4_CPO#56] layer - measured - required - missing 1
+  unrouted M4_B2 has 1 unrouted connection. at (79050000,52200000) parts [U6#9 J4#13] pins [U6#9.1 J4#13.4] tracks [] vias [] holes [] nets [M4_B2#62] layer - measured - required - missing 1
+  unrouted M1_5VOUT has 1 unrouted connection. at (80000000,23550000) parts [U7#10 C42#85] pins [U7#10.8 C42#85.1] tracks [] vias [] holes [] nets [M1_5VOUT#33] layer - measured - required - missing 1
+  unrouted M1_B1 has 1 unrouted connection. at (81000000,28450000) parts [U7#10 J5#14] pins [U7#10.26 J5#14.3] tracks [] vias [] holes [] nets [M1_B1#36] layer - measured - required - missing 1
+  unrouted M1_A1 has 1 unrouted connection. at (82000000,28450000) parts [U7#10 J5#14] pins [U7#10.24 J5#14.1] tracks [] vias [] holes [] nets [M1_A1#97] layer - measured - required - missing 1
+  unrouted VS_M1 has 2 unrouted connections. at (83000000,28450000) parts [U7#10 C44#87 C45#88] pins [U7#10.22 U7#10.28 C44#87.1 C45#88.1] tracks [] vias [] holes [] nets [VS_M1#84] layer - measured - required - missing 2
+  unrouted VS_M4 has 2 unrouted connections. at (83000000,53150000) parts [U6#9 C35#78] pins [U6#9.22 U6#9.28 C35#78.2] tracks [] vias [] holes [] nets [VS_M4#87] layer - measured - required - missing 2
+  unrouted M4_A2 has 1 unrouted connection. at (83950000,52200000) parts [U6#9 J4#13] pins [U6#9.21 J4#13.2] tracks [] vias [] holes [] nets [M4_A2#108] layer - measured - required - missing 1
+  unrouted FAN_GATE has 1 unrouted connection. at (84110000,70200000) parts [R29#106 R28#105] pins [R29#106.1 R28#105.2] tracks [] vias [] holes [] nets [FAN_GATE#73] layer - measured - required - missing 1
+  unrouted FAN_OUT has 1 unrouted connection. at (87687500,69250000) parts [Q3#24 D4#107] pins [Q3#24.3 D4#107.2] tracks [] vias [] holes [] nets [FAN_OUT#74] layer - measured - required - missing 1
+ratsnest 150
+  GND#0 U5#8.17 U5#8.18 (70450000,25500000) (70450000,26000000)
+  GND#0 U6#9.29 U6#9.3 (80000000,51200000) (79050000,51200000)
+  GND#0 U7#10.29 U7#10.3 (80000000,26500000) (79050000,26500000)
+  GND#0 U8#11.29 U8#11.7 (66500000,49200000) (65550000,49200000)
+  GND#0 U5#8.29 U5#8.9 (66500000,24500000) (67000000,23550000)
+  GND#0 C16#49.2 C23#56.2 (56167500,39000000) (56080000,41187500)
+  GND#0 C18#51.2 C21#54.2 (50680000,45187500) (52930000,45187500)
+  GND#0 C55#113.2 C56#115.2 (44292500,45650000) (42042500,46250000)
+  GND#0 C21#54.2 C22#55.2 (52930000,45187500) (55280000,45187500)
+  GND#0 C14#47.2 R22#99.2 (44792500,39000000) (44910000,36562500)
+  GND#0 U6#9.17 C37#80.2 (83950000,50200000) (85400000,48020000)
+  GND#0 Y1#59.2 C27#61.2 (46500000,31712500) (44780000,29712500)
+  GND#0 R16#128.2 C44#87.2 (83400000,33762500) (85300000,31075000)
+  GND#0 Q3#24.2 R29#106.2 (85812500,68300000) (83090000,70200000)
+  GND#0 Q5#121.3 R36#123.2 (107100000,25115000) (103875000,23850000)
+  GND#0 R25#102.2 Q1#16.3 (55775000,13850000) (59100000,15115000)
+  GND#0 C24#57.2 C54#111.2 (56580000,46687500) (60137500,47150000)
+  GND#0 U5#8.9 C30#73.2 (67000000,23550000) (65900000,20050000)
+  GND#0 J2#5.SH SW2#7.2 (7335000,35680000) (7700000,31900000)
+  GND#0 R14#126.2 R15#127.2 (83400000,58462500) (79600000,58462500)
+  GND#0 R16#128.2 R17#129.2 (83400000,33762500) (79600000,33762500)
+  GND#0 U10#97.5 U10#97.2 (35525000,23480000) (35525000,27290000)
+  GND#0 C10#43.2 SW1#6.2 (10425000,48600000) (7700000,51900000)
+  GND#0 U6#9.7 C36#79.2 (79050000,49200000) (79400000,44750000)
+  GND#0 C6#35.2 C11#44.2 (20725000,38615000) (20662500,43200000)
+  GND#0 C3#32.2 C7#37.2 (21025000,45635000) (21425000,49905000)
+  GND#0 SW2#7.2 U9#65.2 (7700000,31900000) (11772500,29250000)
+  GND#0 C24#57.2 C25#58.2 (56580000,46687500) (54067500,52905000)
+  GND#0 D1#29.2 C1#30.2 (41200000,9760000) (47800000,13160000)
+  BUCK_SW#3 C5#34.2 L1#36.1 (20725000,40635000) (22540000,31905000)
+  +5V_BUCK#5 C8#38.1 R3#40.1 (24475000,41905000) (20125000,36000000)
+  +5V_BUCK#5 C8#38.1 D2#42.2 (24475000,41905000) (29950000,46905000)
+  +5V_BUCK#5 C8#38.1 C7#37.1 (24475000,41905000) (18475000,49905000)
+  +5V#7 C10#43.1 D3#68.1 (11975000,48600000) (4910000,56400000)
+  +5V#7 D2#42.1 U10#97.1 (25950000,46905000) (35525000,28560000)
+  +5V#7 U10#97.1 C52#98.1 (35525000,28560000) (39995000,30310000)
+  +3V3#8 U2#2.5 C12#45.1 (14387500,46950000) (12687500,53450000)
+  +3V3#8 C11#44.1 R32#112.1 (19112500,43200000) (41052500,44900000)
+  +3V3#8 R33#114.1 R34#116.1 (41302500,43500000) (43802500,44100000)
+  +3V3#8 C13#46.1 U3#3.1 (43832500,42600000) (46562500,42600000)
+  +3V3#8 U3#3.10 C14#47.1 (46562500,39000000) (43832500,39000000)
+  +3V3#8 U3#3.1 U3#3.49 (46562500,42600000) (50200000,43437500)
+  +3V3#8 U3#3.48 U3#3.44 (50600000,43437500) (52200000,43437500)
+  +3V3#8 U3#3.42 C17#50.1 (53437500,42600000) (55207500,42600000)
+  +3V3#8 U3#3.49 C18#51.1 (50200000,43437500) (49720000,45187500)
+  +3V3#8 C23#56.1 C16#49.1 (55120000,41187500) (55207500,39000000)
+  +3V3#8 C17#50.1 R21#96.2 (55207500,42600000) (58447500,42200000)
+  +3V3#8 C21#54.1 C24#57.1 (51970000,45187500) (55620000,46687500)
+  +3V3#8 C16#49.1 R11#70.1 (55207500,39000000) (54540000,34812500)
+  +3V3#8 R31#110.1 U8#11.9 (59362500,43900000) (67000000,48250000)
+  +3V3#8 U8#11.9 U8#11.15 (67000000,48250000) (70450000,49200000)
+  +3V3#8 J13#23.3 J12#22.3 (40000000,75050000) (54000000,75050000)
+  +3V3#8 R30#108.1 U5#8.10 (56112500,32500000) (67500000,23550000)
+  +3V3#8 C31#74.1 U7#10.15 (71900000,24280000) (83950000,24500000)
+  +1V1#9 C22#55.1 U3#3.45 (54320000,45187500) (51800000,43437500)
+  +1V1#9 U3#3.45 U3#3.50 (51800000,43437500) (49800000,43437500)
+  +1V1#9 U3#3.50 C20#53.1 (49800000,43437500) (47320000,45187500)
+  XIN#10 U3#3.20 C26#60.1 (49400000,36562500) (48920000,33312500)
+  XOUT#11 U3#3.21 R5#62.1 (49800000,36562500) (51290000,33312500)
+  XOUT_XTAL#12 Y1#59.1 C27#61.1 (44300000,31712500) (43820000,29712500)
+  QSPI_SS#13 U3#3.56 U4#4.1 (47400000,43437500) (46412500,50905000)
+  QSPI_SD0#15 U3#3.53 U4#4.5 (48600000,43437500) (53587500,47095000)
+  QSPI_SD1#16 U3#3.55 U4#4.2 (47800000,43437500) (46412500,49635000)
+  QSPI_SD2#17 U3#3.54 U4#4.3 (48200000,43437500) (46412500,48365000)
+  QSPI_SD3#18 U3#3.51 U4#4.7 (49400000,43437500) (53587500,49635000)
+  QSPI_SCLK#19 U3#3.52 U4#4.6 (49000000,43437500) (53587500,48365000)
+  RUN#20 U3#3.26 R11#70.2 (51800000,36562500) (55560000,34812500)
+  RUN#20 U3#3.26 SW2#7.1 (51800000,36562500) (7700000,28100000)
+  USB_DP_MCU#21 U3#3.47 R6#63.1 (51000000,43437500) (55490000,48187500)
+  USB_DM_MCU#22 U3#3.46 R7#64.1 (51400000,43437500) (56640000,43937500)
+  USB_D+#23 U9#65.6 R6#63.2 (14047500,30200000) (56510000,48187500)
+  USB_D-#24 J2#5.A7 J2#5.B7 (7910000,39750000) (7910000,40750000)
+  USB_D-#24 U9#65.4 R7#64.2 (14047500,28300000) (57660000,43937500)
+  VBUS#25 J2#5.A4 J2#5.A9 (7910000,42400000) (7910000,37600000)
+  VBUS#25 J2#5.A9 U9#65.5 (7910000,37600000) (14047500,29250000)
+  USB_CC1#26 J2#5.A5 R8#66.1 (7910000,41250000) (10300000,44090000)
+  USB_CC2#27 J2#5.B5 R9#67.1 (7910000,38250000) (15900000,31500000)
+  TMC_UART#28 U3#3.28 R20#95.2 (52600000,36562500) (56210000,36562500)
+  TMC_UART#28 U8#11.14 U6#9.14 (69500000,48250000) (83000000,48250000)
+  TMC_UART#28 R20#95.2 U5#8.14 (56210000,36562500) (69500000,23550000)
+  TMC_UART#28 U5#8.14 U7#10.14 (69500000,23550000) (83000000,23550000)
+  DRV_EN#29 U3#3.41 R21#96.1 (53437500,42200000) (57427500,42200000)
+  DRV_EN#29 R21#96.1 U8#11.2 (57427500,42200000) (65550000,51700000)
+  DRV_EN#29 U8#11.2 U6#9.2 (65550000,51700000) (79050000,51700000)
+  DRV_EN#29 U5#8.2 U7#10.2 (65550000,27000000) (79050000,27000000)
+  M1_5VOUT#33 U7#10.8 C42#85.1 (80000000,23550000) (79400000,21950000)
+  M1_B1#36 U7#10.26 J5#14.3 (81000000,28450000) (94500000,31000000)
+  M1_STEP#37 U3#3.29 U7#10.16 (53437500,37400000) (83950000,25000000)
+  M1_DIR#38 U3#3.30 U7#10.19 (53437500,37800000) (83950000,26500000)
+  M2_CPI#40 U8#11.5 C46#89.2 (65550000,50200000) (63500000,49425000)
+  M2_VCP#41 U8#11.6 C47#90.1 (65550000,49700000) (63500000,47975000)
+  M2_BRB#43 U8#11.27 R19#131.1 (67000000,53150000) (66100000,55537500)
+  M2_B1#44 U8#11.26 J6#15.3 (67500000,53150000) (94500000,58000000)
+  M2_STEP#45 U3#3.31 U8#11.16 (53437500,38200000) (70450000,49700000)
+  M2_DIR#46 U3#3.32 U8#11.19 (53437500,38600000) (70450000,51200000)
+  M3_5VOUT#50 U5#8.8 C30#73.1 (66500000,23550000) (65900000,21950000)
+  M3_A1#51 U5#8.24 J3#12.1 (68500000,28450000) (89500000,40000000)
+  M3_B1#52 U5#8.26 J3#12.3 (67500000,28450000) (94500000,40000000)
+  M3_B2#53 U5#8.1 J3#12.4 (65550000,27500000) (97000000,40000000)
+  M3_STEP#54 U3#3.34 U5#8.16 (53437500,39400000) (70450000,25000000)
+  M3_DIR#55 U3#3.35 U5#8.19 (53437500,39800000) (70450000,26500000)
+  M4_CPO#56 U6#9.4 C34#77.1 (79050000,50700000) (77000000,50975000)
+  M4_CPI#57 U6#9.5 C34#77.2 (79050000,50200000) (77000000,49425000)
+  M4_VCP#58 U6#9.6 C35#78.1 (79050000,49700000) (77000000,47975000)
+  M4_B2#62 U6#9.1 J4#13.4 (79050000,52200000) (97000000,49000000)
+  M4_STEP#63 U3#3.36 U6#9.16 (53437500,40200000) (83950000,49700000)
+  M4_DIR#64 U3#3.37 U6#9.19 (53437500,40600000) (83950000,51200000)
+  HE0_GATE#68 R25#102.1 R24#101.2 (57425000,13850000) (41300000,18940000)
+  HE1_PWM#69 U3#3.16 R23#100.1 (47800000,36562500) (43790000,40562500)
+  HE1_PWM#69 U3#3.16 U10#97.12 (47800000,36562500) (40475000,26020000)
+  HE1_DRV#70 U10#97.11 R26#103.1 (40475000,24750000) (103875000,31500000)
+  FAN_GATE#73 R29#106.1 R28#105.2 (84110000,70200000) (57697500,45300000)
+  FAN_OUT#74 Q3#24.3 D4#107.2 (87687500,69250000) (96250000,64450000)
+  TH0#75 U3#3.38 C53#109.1 (53437500,41000000) (57987500,34750000)
+  TH0#75 C53#109.1 R30#108.2 (57987500,34750000) (57762500,32500000)
+  TH0#75 U3#3.38 J9#19.1 (53437500,41000000) (70000000,75050000)
+  TH1#76 R31#110.2 C54#111.1 (61012500,43900000) (58237500,47150000)
+  TH1#76 C54#111.1 J10#20.1 (58237500,47150000) (32000000,75050000)
+  ENDSTOP1#77 U3#3.4 C55#113.1 (46562500,41400000) (43332500,45650000)
+  ENDSTOP1#77 C55#113.1 J13#23.1 (43332500,45650000) (45000000,75050000)
+  ENDSTOP2#78 U3#3.5 R33#114.2 (46562500,41000000) (42322500,43500000)
+  ENDSTOP2#78 R33#114.2 C56#115.1 (42322500,43500000) (41082500,46250000)
+  ENDSTOP3#79 U3#3.6 R34#116.2 (46562500,40600000) (44822500,44100000)
+  ENDSTOP3#79 R34#116.2 C57#117.1 (44822500,44100000) (41582500,42100000)
+  ENDSTOP3#79 R34#116.2 J12#22.1 (44822500,44100000) (59000000,75050000)
+  SWCLK#80 U3#3.24 J15#118.1 (51000000,36562500) (40000000,38562500)
+  +24V_AUX#82 C4#33.1 R1#27.1 (10825000,36250000) (4695000,13855000)
+  +24V_AUX#82 C3#32.1 D4#107.1 (18075000,45635000) (92250000,64450000)
+  +24V_MOT#83 F3#132.2 L4#136.1 (32920000,17160000) (63300000,31662500)
+  +24V_MOT#83 L4#136.1 L2#134.1 (63300000,31662500) (77400000,31662500)
+  +24V_MOT#83 L2#134.1 L5#137.1 (77400000,31662500) (77400000,56362500)
+  +24V_MOT#83 L5#137.1 L3#135.1 (77400000,56362500) (53737500,64000000)
+  VS_M1#84 U7#10.22 U7#10.28 (83000000,28450000) (80000000,28450000)
+  VS_M1#84 C44#87.1 C45#88.1 (85300000,29525000) (88500000,20450000)
+  VS_M2#85 U8#11.22 U8#11.28 (69500000,53150000) (66500000,53150000)
+  VS_M3#86 U5#8.28 C29#72.2 (66500000,28450000) (63500000,21725000)
+  VS_M3#86 L4#136.2 C33#76.1 (63300000,29537500) (64300000,39300000)
+  VS_M4#87 U6#9.22 U6#9.28 (83000000,53150000) (80000000,53150000)
+  VS_M4#87 U6#9.28 C35#78.2 (80000000,53150000) (77000000,46425000)
+  HOTEND_OUT#92 Q1#16.5 J7#18.1 (63050000,15750000) (57455000,5150000)
+  +24V#94 J7#18.2 C1#30.1 (62535000,5150000) (47800000,5760000)
+  GND_IN#95 J1#0.2 Q4#26.5 (75785000,5150000) (12220000,15760000)
+  M1_A1#97 U7#10.24 J5#14.1 (82000000,28450000) (89500000,31000000)
+  M1_B2#99 U7#10.1 J5#14.4 (79050000,27500000) (97000000,31000000)
+  M2_A1#101 U8#11.24 J6#15.1 (68500000,53150000) (89500000,58000000)
+  M2_A2#102 U8#11.21 J6#15.2 (70450000,52200000) (92000000,58000000)
+  M2_B2#103 U8#11.1 J6#15.4 (65550000,52200000) (97000000,58000000)
+  M3_BRB#105 U5#8.27 R13#125.1 (67000000,28450000) (66100000,30837500)
+  M3_A2#106 U5#8.21 J3#12.2 (70450000,27500000) (92000000,40000000)
+  M4_A2#108 U6#9.21 J4#13.2 (83950000,52200000) (92000000,49000000)
+deadCopper tracks [0 7 24 25 26 27 48 49 50 51 58 59 60 61 62 63 70 71 72 73 75 76 77 86 87 88 89 111 112 113 114 118 119 120 121 128 129 142 143 156 157 158 159 166 167 175 176 177 178 179 180 181 182 183 184 185 186 187 188 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 211 212 213 214 215 216 229 230 231 232 233 240 241 242 256 257 263 264 265 280 281 285 286 287 288 295 296 297 298 299 300 301 302 303 304 307 308 309 310 311 312 324 325 326 327 336 341 342 350 351 352 353 354 355 356 357 358 359 364 365 366 367 368 369 390 391 398 399 407 411 412 413 455 463 466 467 468 472 473 477 478 479 480 489 519 528 529 557 568 569 592 631 647 663 671 677 678 679 686 697 698 708 709 717 729 743 744 756 757 758 759 760 761 762 763 764 765 766 767 768 769 770 771 772 773 775 776 777 778 779 799 807 808 809 810 811 812 813 814 815 816 817 818 819 820 821 822 823 848 862 863 871 875 876 877 878 879 888 889 890 902 903 904 905 906 908 909 910 911 912 913 914 915 916 926 927 928 929 930 931 932 939 940 941 943 944 952 953 954 955 960 961 967 968 969 970 971 972 980 981 982 983 984 991 992 993 994 995 996 997 998 1007 1008 1009 1010 1011 1015 1028 1029 1030 1031 1038 1039 1040 1041 1046 1047 1048 1058 1059 1060 1061 1062 1063 1064 1065 1067 1068 1069 1070 1071 1092 1093 1094 1095 1096 1099 1100 1101 1102 1103 1104 1105 1112 1113 1114 1115 1117 1118 1119 1120 1121 1124 1125 1126 1127 1128 1129 1130 1131 1132 1133 1134 1135 1136 1137 1138 1140 1141 1142 1143 1144 1145 1146 1149 1150 1151 1152 1153 1154 1155 1159 1160 1161 1162 1163 1164 1168 1169 1174 1175 1176 1177 1178 1179 1180 1181 1182 1183 1184 1185 1186 1187 1188 1206 1207 1208 1209 1210 1211 1212 1213 1215 1216 1217 1218 1222 1223 1224 1225 1230 1231 1232 1233 1234 1235 1236 1237 1238 1239 1240 1241 1242 1243 1244 1245 1246 1247 1254 1255 1256 1257 1258 1267 1268 1269 1270 1271 1272 1273 1274 1275 1276 1277 1278 1279 1286 1287 1288 1289 1290 1291 1292 1293 1294 1295 1296 1297 1300 1301 1302 1303 1304 1305 1306 1307 1308 1309 1310 1311 1314 1315 1316 1317 1318 1319 1320 1321 1322 1323 1324 1325 1326 1327 1328 1331 1332 1333 1334 1335 1336 1342 1343 1344 1345 1346 1347 1348 1349 1350 1351 1355 1356 1357 1358 1359 1360 1361 1362 1365 1366 1367 1368 1369 1370 1372 1373 1374 1375 1376 1377 1378 1379 1380 1381 1383 1384 1385 1386 1387 1388 1389 1392 1397 1398 1399 1408 1409 1410 1411 1412 1413 1414 1415 1418 1419 1420 1421 1422 1423 1424 1431 1436 1437 1438 1439 1440 1442 1443 1444 1445 1446 1447 1448 1449 1450 1451 1452 1453 1454 1455 1470 1471 1472 1473 1474 1475 1476 1477 1478 1479 1480 1481 1482 1483 1484 1488 1489 1492 1493 1494 1495 1496 1497 1498 1499 1500 1501 1502 1503 1504 1505 1512 1513 1514 1515 1516 1517 1518 1525 1526 1527 1534 1535 1536 1537 1538 1539 1540 1541 1542 1543 1544 1548 1549 1550 1551 1552 1553 1555 1556 1557 1558 1559 1572 1573 1574 1575 1576 1577 1580 1581 1582 1583 1584 1585 1586 1591 1592 1593 1594 1595 1596 1597 1598]
+deadCopper vias [3 4 6 11 12 14 15 16 25 32 33 36 38 96 97 98 101 105 114 120 123 124 125 127 128 129 130 131 132 133 134 138 140 141 142 146 148 149 152 156 158 161 162 163 166 167 169 170 173 174 176 179 180 181 182 184]
+deadCopper nets [+1V1#9 +24V#94 +24V_AUX#82 +24V_MOT#83 +3V3#8 +5V#7 +5V_BUCK#5 BUCK_SW#3 DRV_EN#29 ENDSTOP1#77 ENDSTOP2#78 ENDSTOP3#79 FAN_GATE#73 FAN_OUT#74 GND#0 GND_IN#95 HE0_GATE#68 HE1_DRV#70 HE1_PWM#69 HOTEND_OUT#92 M1_5VOUT#33 M1_A1#97 M1_B1#36 M1_B2#99 M1_DIR#38 M1_STEP#37 M2_A1#101 M2_A2#102 M2_B1#44 M2_B2#103 M2_BRB#43 M2_CPI#40 M2_DIR#46 M2_STEP#45 M2_VCP#41 M3_5VOUT#50 M3_A1#51 M3_A2#106 M3_B1#52 M3_B2#53 M3_BRB#105 M3_DIR#55 M3_STEP#54 M4_A2#108 M4_B2#62 M4_CPI#57 M4_CPO#56 M4_DIR#64 M4_STEP#63 M4_VCP#58 QSPI_SCLK#19 QSPI_SD0#15 QSPI_SD1#16 QSPI_SD2#17 QSPI_SD3#18 QSPI_SS#13 RUN#20 SWCLK#80 TH0#75 TH1#76 TMC_UART#28 USB_CC1#26 USB_CC2#27 USB_D+#23 USB_D-#24 USB_DM_MCU#22 USB_DP_MCU#21 VBUS#25 VS_M1#84 VS_M2#85 VS_M3#86 VS_M4#87 XIN#10 XOUT#11 XOUT_XTAL#12]
+placement 0
+broken nets [+1V1#9 +24V#94 +24V_AUX#82 +24V_MOT#83 +3V3#8 +5V#7 +5V_BUCK#5 BUCK_SW#3 DRV_EN#29 ENDSTOP1#77 ENDSTOP2#78 ENDSTOP3#79 FAN_GATE#73 FAN_OUT#74 GND#0 GND_IN#95 HE0_GATE#68 HE1_DRV#70 HE1_PWM#69 HOTEND_OUT#92 M1_5VOUT#33 M1_A1#97 M1_B1#36 M1_B2#99 M1_DIR#38 M1_STEP#37 M2_A1#101 M2_A2#102 M2_B1#44 M2_B2#103 M2_BRB#43 M2_CPI#40 M2_DIR#46 M2_STEP#45 M2_VCP#41 M3_5VOUT#50 M3_A1#51 M3_A2#106 M3_B1#52 M3_B2#53 M3_BRB#105 M3_DIR#55 M3_STEP#54 M4_A2#108 M4_B2#62 M4_CPI#57 M4_CPO#56 M4_DIR#64 M4_STEP#63 M4_VCP#58 QSPI_SCLK#19 QSPI_SD0#15 QSPI_SD1#16 QSPI_SD2#17 QSPI_SD3#18 QSPI_SS#13 RUN#20 SWCLK#80 TH0#75 TH1#76 TMC_UART#28 USB_CC1#26 USB_CC2#27 USB_D+#23 USB_D-#24 USB_DM_MCU#22 USB_DP_MCU#21 VBUS#25 VS_M1#84 VS_M2#85 VS_M3#86 VS_M4#87 XIN#10 XOUT#11 XOUT_XTAL#12] connections 150 parts [J1#0 J2#5 U1#1 U2#2 U3#3 U4#4]
+fills 2
+  zone 0 polygons 1 points 23031 digest 8edd22337362f000
+  zone 1 polygons 2 points 23073 digest 663fab3cb379d24a

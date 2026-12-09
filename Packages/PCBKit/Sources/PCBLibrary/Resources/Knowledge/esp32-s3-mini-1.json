@@ -1,0 +1,454 @@
+{
+  "layout": [
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.4.7, p. 30; ESP32-S3-MINI-1 datasheet v1.7, §11.2, p. 46",
+      "kind": "placement",
+      "pins": [],
+      "rule": "Put the PCB antenna outside the base board, or put the antenna feed point right at the board edge. Don't place the module in the middle of the board."
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, §3.1, Fig. 3-1, p. 10; ESP32-S3 Hardware Design Guidelines, §1.4.7, p. 30",
+      "kind": "keepout",
+      "pins": [],
+      "rule": "Keep copper, traces and parts out of the antenna keepout zone. If the antenna can't overhang the edge, cut the base board away on both sides of the antenna and below it. Don't hollow out all four sides around a module in the middle of the board."
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.4.7, p. 30",
+      "kind": "grounding",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Put plenty of ground copper and dense ground vias on the base board near the antenna."
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.4.7, p. 30",
+      "kind": "keepout",
+      "pins": [],
+      "rule": "Leave at least 15 mm of clearance around the antenna in every direction inside the product housing."
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.4.4, p. 28; §1.4.6, p. 28",
+      "kind": "keepout",
+      "pins": [
+        "TXD0",
+        "RXD0",
+        "USB_D+",
+        "USB_D-"
+      ],
+      "rule": "Keep the USB connector, any USB-to-serial chip and the UART lines (traces, vias, test points, headers) as far from the antenna as possible. Surround UART lines with ground copper and ground vias."
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.4.8 USB, p. 30",
+      "kind": "routing",
+      "pins": [
+        "USB_D+",
+        "USB_D-"
+      ],
+      "rule": "Route USB_D+ and USB_D- as a parallel, length-matched differential pair at 90 Ω ±10%."
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.4.8 USB, p. 30",
+      "kind": "routing",
+      "pins": [
+        "USB_D+",
+        "USB_D-"
+      ],
+      "rule": "Keep USB vias to a minimum. Where the pair must change layers, add a pair of ground return vias at each transition. Give the pair a continuous ground reference and surround it with ground copper."
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.13, p. 18; §1.4.8, p. 30",
+      "kind": "placement",
+      "pins": [
+        "USB_D+",
+        "USB_D-"
+      ],
+      "rule": "Place the USB series resistors and capacitor footprints close to the module."
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.3, p. 8",
+      "kind": "routing",
+      "pins": [
+        "EN"
+      ],
+      "rule": "Keep the EN trace as short as possible so external interference can't cause resets."
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.4.2 Power Supply, p. 22",
+      "kind": "routing",
+      "pins": [
+        "3V3"
+      ],
+      "rule": "Make the main 3.3 V power trace at least 25 mil wide, run it surrounded by ground copper, and use at least two vias wherever it changes layers."
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.4.2, p. 22",
+      "kind": "placement",
+      "pins": [
+        "3V3"
+      ],
+      "rule": "Place a 10 µF capacitor (optionally with 0.1 µF or 1 µF in parallel) just before the supply reaches the module. Put a ground via close to each capacitor's ground pad."
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.4.1, p. 20; §1.4.2, p. 22",
+      "kind": "grounding",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Connect the ground pads to the ground pour directly, not through thin traces. Keep a complete ground plane under the module; on a two-layer board, put no components on the bottom layer."
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, §9, p. 41; ESP32-S3 Hardware Design Guidelines, §1.4.2, p. 22",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "rule": "Soldering the central GND pad (EPAD) is optional but helps with heat. If you solder it, use a square-grid paste pattern with ground vias in the gaps, and don't over-paste. Excess paste lifts the module and the other pins may not solder well."
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.4.10, pp. 32–33",
+      "kind": "routing",
+      "pins": [
+        "IO1",
+        "IO2",
+        "IO3",
+        "IO4",
+        "IO5",
+        "IO6",
+        "IO7",
+        "IO8",
+        "IO9",
+        "IO10",
+        "IO11",
+        "IO12",
+        "IO13",
+        "IO14"
+      ],
+      "rule": "Keep touch traces under 300 mm long and no wider than 0.18 mm. Keep them 0.5–1 mm from ground, make electrodes 8–15 mm in diameter, add hatched ground around them, and route them away from the antenna."
+    }
+  ],
+  "mistakes": [
+    "Leaving EN floating, or leaving out the RC delay. Slow, unstable or frequently cycled supplies may also need a 3.0 V supervisor to boot reliably and avoid failed flash erases.",
+    "Putting a large capacitor on IO0, which can make the chip start in download mode.",
+    "Placing the module so the PCB antenna sits over base-board copper or in the middle of the board, instead of at the edge with a cleared keepout.",
+    "Driving the strapping pins IO0, IO45 or IO46 from external circuits at the wrong level during reset. Pulling IO45 high switches VDD_SPI to 1.8 V.",
+    "Using a supply weaker than 500 mA; Wi-Fi TX peaks reach 355 mA. Also using IO26 on the -N4R2 variant, where it belongs to the PSRAM."
+  ],
+  "part": "ESP32-S3-MINI-1",
+  "pinNotes": [
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, Table 3-1, p. 12; §4.5, Table 4-6, p. 16; Table 6-3, pp. 27–28",
+      "note": "Never leave EN floating: high turns the chip on, low turns it off. Hold it low for at least 50 µs to reset, below 0.25 × VDD. Raise it only after 3V3 has been stable for at least 50 µs.",
+      "pin": "EN"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, Table 4-1, p. 13; Table 4-2 and Table 4-3, p. 14; Table 6-3, p. 27",
+      "note": "Boot-mode strap with an internal weak pull-up (about 45 kΩ). It must be 1 at reset for SPI (normal) boot. IO0 = 0 together with IO46 = 0 selects download mode. Strap levels must be held for at least 3 ms after EN rises.",
+      "pin": "IO0"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, Table 4-1, p. 13; Table 4-3, p. 14; §4.3, p. 15",
+      "note": "Strap with an internal weak pull-down. It must be 0 at reset for download mode (it's ignored in SPI boot) and it also controls ROM message printing. Don't pull it high when download mode is needed.",
+      "pin": "IO46"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, Table 4-1, p. 13; Table 4-4, p. 15",
+      "note": "VDD_SPI voltage strap with an internal weak pull-down. 0 (the default) gives 3.3 V VDD_SPI and 1 gives 1.8 V, unless an eFuse overrides it. Keep it low at reset.",
+      "pin": "IO45"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, Table 4-1, p. 13; §4.4 and Table 4-5, pp. 15–16",
+      "note": "JTAG-source strap with no internal pull. It is ignored with default eFuses. If EFUSE_STRAP_JTAG_SEL is burned, IO3 must be driven by an external circuit that isn't high-impedance.",
+      "pin": "IO3"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, Table 3-1 note b, p. 12",
+      "note": "On -N4R2 variants this pin connects to the in-package PSRAM. Don't use it for anything else on those variants.",
+      "pin": "IO26"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, Table 3-1, p. 11; ESP32-S3 Hardware Design Guidelines, Table 10, p. 17",
+      "note": "This is GPIO19, the USB D- line. It glitches high twice at power-up, about 60 µs each.",
+      "pin": "USB_D-"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, Table 3-1, p. 11; ESP32-S3 Hardware Design Guidelines, §1.3.13, p. 19",
+      "note": "This is GPIO20, the USB D+ line. It toggles at power-up; add an external pull-up if you need a stable initial level.",
+      "pin": "USB_D+"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.7, p. 13; §1.5 Note, p. 36; ESP32-S3-MINI-1 datasheet v1.7, Fig. 8-1, p. 39",
+      "note": "UART0 TX (GPIO43), used for download and logs, with an internal weak pull-up. Keep the UART0 download interface accessible because the RF test firmware only works over UART. The guidelines recommend a 499 Ω series resistor on U0TXD; the module schematic already shows R3 = 499 Ω on this line.",
+      "pin": "TXD0"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, Table 9, p. 16",
+      "note": "UART0 RX (GPIO44) with an internal weak pull-up.",
+      "pin": "RXD0"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, Tables 6-1, 6-2, 6-3, p. 27",
+      "note": "Supply 3.0–3.6 V (3.6 V absolute maximum) from a source rated for at least 0.5 A. Logic input levels: VIH ≥ 0.75 × VDD, VIL ≤ 0.25 × VDD, and inputs must stay at or below VDD + 0.3 V.",
+      "pin": "3V3"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, Table 3-1, p. 11",
+      "note": "Connect every GND pin (1, 2, 42, 43, 46–65) to the ground plane.",
+      "pin": "GND"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, Table 3-1, p. 11; ESP32-S3 Hardware Design Guidelines, §1.3.5, p. 11",
+      "note": "IO15 and IO16 double as the optional 32.768 kHz crystal pins (XTAL_32K_P/N). Without a crystal they are ordinary GPIOs.",
+      "pin": "IO15"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "v1.7 (2026-03-02)",
+      "title": "ESP32-S3-MINI-1 & MINI-1U Datasheet",
+      "url": "https://www.espressif.com/sites/default/files/documentation/esp32-s3-mini-1_mini-1u_datasheet_en.pdf"
+    },
+    {
+      "revision": "Release master, Nov 03, 2026 (latest revision-history entry v1.8)",
+      "title": "ESP32-S3 Hardware Design Guidelines",
+      "url": "https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32s3/esp-hardware-design-guidelines-en-master-esp32s3.pdf"
+    }
+  ],
+  "summary": "The module needs a 3.0–3.6 V supply that can deliver at least 500 mA, with 22 µF plus 0.1 µF at the 3V3 pin. Wi-Fi TX peaks reach 355 mA. EN must never float and needs a 10 kΩ / 1 µF RC delay. The strapping pins (IO0, IO3, IO45, IO46) must sit at valid levels during reset: IO0 high and IO46 low for normal boot, IO0 low and IO46 low for download, and IO45 low. Place the PCB antenna at or beyond the board edge, with no copper under it and the base board cut away around it. Route USB_D-/USB_D+ as a 90 Ω differential pair.",
+  "supportParts": [
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, §9 Peripheral Schematics, Fig. 9-1, p. 41",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "3V3"
+      ],
+      "placement": "At the 3V3 pin (C1 in the peripheral schematic)",
+      "required": true,
+      "role": "Bulk capacitor on the 3.3 V supply at the module",
+      "value": "22 µF"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, §9, Fig. 9-1, p. 41; ESP32-S3 Hardware Design Guidelines, §1.4.2, p. 22",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "3V3"
+      ],
+      "placement": "In parallel with the bulk capacitor at the 3V3 pin (C3), with a ground via next to its ground pad",
+      "required": true,
+      "role": "High-frequency decoupling on 3V3",
+      "value": "0.1 µF"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.2 Power Supply, p. 5; §1.4.2, p. 22",
+      "kind": "diode",
+      "otherEnd": "GND",
+      "pins": [
+        "3V3"
+      ],
+      "placement": "Where external power enters the PCB",
+      "required": false,
+      "role": "ESD protection diode plus at least 10 µF at the board's main power entrance",
+      "value": "ESD protection diode; at least 10 µF capacitor beside it"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, §9, p. 41; ESP32-S3 Hardware Design Guidelines, §1.3.3, p. 8",
+      "kind": "resistor",
+      "otherEnd": "supply",
+      "pins": [
+        "EN"
+      ],
+      "placement": "Close to EN",
+      "required": true,
+      "role": "EN pull-up, the R of the power-up RC delay",
+      "value": "10 kΩ (typical; adjust to the supply's power-up timing)"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, §9, p. 41; ESP32-S3 Hardware Design Guidelines, §1.3.3, p. 8",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "EN"
+      ],
+      "placement": "Close to EN",
+      "required": true,
+      "role": "EN delay capacitor, the C of the power-up RC delay",
+      "value": "1 µF (typical; adjust to the supply's power-up timing)"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, §9, Fig. 9-1, p. 41",
+      "kind": "other",
+      "otherEnd": "GND",
+      "pins": [
+        "EN"
+      ],
+      "required": false,
+      "role": "Reset button pulling EN to ground (SW1 through R7)",
+      "value": "Push button with 0 Ω series resistor"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.3, Attention, pp. 8–9",
+      "kind": "other",
+      "pins": [
+        "EN"
+      ],
+      "required": false,
+      "role": "Supply monitor that holds EN low when the supply is abnormal (slow ramps, frequent on/off, unstable sources)",
+      "value": "Reset/power monitor IC, threshold about 3.0 V"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.9 Strapping Pins, Attention, p. 15",
+      "kind": "resistor",
+      "otherEnd": "supply",
+      "pins": [
+        "IO0"
+      ],
+      "required": false,
+      "role": "External pull-up on the GPIO0 strapping pin",
+      "value": "Pull-up (value not given)"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, §9, Fig. 9-1, p. 41",
+      "kind": "other",
+      "otherEnd": "GND",
+      "pins": [
+        "IO0"
+      ],
+      "required": false,
+      "role": "Boot option jumper or button pulling IO0 low to enter download mode",
+      "value": "Jumper/button to GND (JP4)"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.13 USB, p. 18; ESP32-S3-MINI-1 datasheet v1.7, §9, Fig. 9-1, p. 41",
+      "kind": "resistor",
+      "pins": [
+        "USB_D+"
+      ],
+      "placement": "Close to the module pin",
+      "required": false,
+      "role": "USB D+ series resistor",
+      "value": "22–33 Ω (initial value); the datasheet shows a 0 Ω placeholder"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.13 USB, p. 18; ESP32-S3-MINI-1 datasheet v1.7, §9, Fig. 9-1, p. 41",
+      "kind": "resistor",
+      "pins": [
+        "USB_D-"
+      ],
+      "placement": "Close to the module pin",
+      "required": false,
+      "role": "USB D- series resistor",
+      "value": "22–33 Ω (initial value); the datasheet shows a 0 Ω placeholder"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.13 USB, p. 18; ESP32-S3-MINI-1 datasheet v1.7, §9, Fig. 9-1 (C5/C6), p. 41",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "USB_D+",
+        "USB_D-"
+      ],
+      "placement": "Close to the module pins",
+      "required": false,
+      "role": "USB line capacitors to ground, as footprints that are initially unpopulated",
+      "value": "TBD (unpopulated initially)"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.13 USB, p. 19",
+      "kind": "resistor",
+      "otherEnd": "supply",
+      "pins": [
+        "USB_D+"
+      ],
+      "required": false,
+      "role": "External pull-up on USB_D+ for a stable high level at power-up",
+      "value": "Pull-up (value not given)"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.5 RTC Clock Source, p. 11; ESP32-S3-MINI-1 datasheet v1.7, §9, Fig. 9-1 (X1), p. 41",
+      "kind": "crystal",
+      "pins": [
+        "IO15",
+        "IO16"
+      ],
+      "required": false,
+      "role": "Optional 32.768 kHz RTC crystal (XTAL_32K_P/N)",
+      "value": "32.768 kHz, ESR ≤ 70 kΩ"
+    },
+    {
+      "cite": "ESP32-S3-MINI-1 datasheet v1.7, §9, Fig. 9-1 (C4, C7), p. 41; ESP32-S3 Hardware Design Guidelines, §1.3.5, p. 11",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "IO15",
+        "IO16"
+      ],
+      "placement": "One on each crystal pin",
+      "required": false,
+      "role": "Load capacitors for the 32.768 kHz crystal",
+      "value": "12 pF each (per figure, NC by default); set from the crystal's specification"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.5 RTC Clock Source, p. 11",
+      "kind": "resistor",
+      "otherEnd": "IO16",
+      "pins": [
+        "IO15",
+        "IO16"
+      ],
+      "placement": "Across the crystal",
+      "required": false,
+      "role": "32.768 kHz crystal bias resistor in parallel with the crystal (normally not populated)",
+      "value": "5 MΩ < R ≤ 10 MΩ"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.11 ADC, p. 18",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "IO1",
+        "IO2",
+        "IO3",
+        "IO4",
+        "IO5",
+        "IO6",
+        "IO7",
+        "IO8",
+        "IO9",
+        "IO10"
+      ],
+      "placement": "At the ADC pin",
+      "required": false,
+      "role": "ADC input filter capacitor, used only when a pin is used as an ADC input",
+      "value": "0.1 µF"
+    },
+    {
+      "cite": "ESP32-S3 Hardware Design Guidelines, §1.3.14 Touch Sensor, p. 20",
+      "kind": "resistor",
+      "pins": [
+        "IO1",
+        "IO2",
+        "IO3",
+        "IO4",
+        "IO5",
+        "IO6",
+        "IO7",
+        "IO8",
+        "IO9",
+        "IO10",
+        "IO11",
+        "IO12",
+        "IO13",
+        "IO14"
+      ],
+      "placement": "Next to the module pin",
+      "required": false,
+      "role": "Touch-sensor series resistor at the module side, used only when a pin is used for touch",
+      "value": "470 Ω–2 kΩ, preferably 510 Ω"
+    }
+  ],
+  "symbols": [
+    "RF_Module:ESP32-S3-MINI-1",
+    "RF_Module:ESP32-S3-MINI-1U"
+  ]
+}

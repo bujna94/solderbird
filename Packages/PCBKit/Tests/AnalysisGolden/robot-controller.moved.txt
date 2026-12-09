@@ -1,0 +1,114 @@
+revision 0 unrouted 13
+problems 33
+  10 error R20 pad 2 (M2_UART) touches Track (+3V3) on the top layer, shorting different nets. parts [R20#63] at (56457500,72200000)
+  11 error R20 pad 2 (M2_UART) touches Via (+3V3) on the top layer, shorting different nets. parts [R20#63] at (56457500,72200000)
+  12 error C2 pad 1 (VBUS) touches Track (CHG_STAT) on the top layer, shorting different nets. (×2) parts [C2#18] at (81000000,22600000)
+  14 error C2 pad 1 (VBUS) touches Via (CHG_STAT) on the top layer, shorting different nets. parts [C2#18] at (81000000,22600000)
+  15 error C2 pad 1 (VBUS) touches D3 pad 2 (CHG_LED_A) on the top layer, shorting different nets. parts [C2#18 D3#38] at (81168750,21390000)
+  16 error C2 pad 1 (VBUS) touches Track (CHG_LED_A) on the top layer, shorting different nets. parts [C2#18] at (81387500,21600000)
+  17 error R7 pad 1 (CHG_PROG) touches Track (GND) on the top layer, shorting different nets. (×2) parts [R7#33] at (83492500,18772500)
+  19 error C2 pad 2 (GND) touches Track (VBUS) on the top layer, shorting different nets. (×2) parts [C2#18] at (83632500,21082500)
+  21 error R7 pad 1 (CHG_PROG) touches Track (VBUS) on the top layer, shorting different nets. parts [R7#33] at (83800000,19637500)
+  22 error C2 pad 2 (GND) touches Track (PMID) on the top layer, shorting different nets. (×3) parts [C2#18] at (84540000,22460000)
+  25 error R7 pad 2 (GND) touches Track (PMID) on the top layer, shorting different nets. (×3) parts [R7#33] at (84957500,19337500)
+  28 error F3 pad 2 (VIN_BUCK) touches Track (VSYS) on the top layer, shorting different nets. (×5) parts [F3#78] at (95657500,23582500)
+  0 warning J1 and J2 overlap. parts [J1#3 J2#4] at -
+  1 warning C2 and C4 overlap. parts [C2#18 C4#20] at -
+  2 warning U6 and R7 overlap. parts [R7#33 U6#10] at -
+  3 warning C2 and D3 overlap. parts [C2#18 D3#38] at -
+  4 warning R15 and R16 overlap. parts [R15#48 R16#49] at -
+  5 warning R18 and R20 overlap. parts [R18#58 R20#63] at -
+  6 warning R20 and R21 overlap. parts [R20#63 R21#66] at -
+  7 warning C2 and R22 overlap. parts [C2#18 R22#71] at -
+  8 warning R20 and R23 overlap. parts [R20#63 R23#72] at -
+  9 warning C12 and F3 overlap. parts [C12#28 F3#78] at -
+  33 warning R20 pad 1 (M2_UART_TX) is 0.125032 mm from Track (RGB_DATA) on the top layer; they need 0.15 mm. parts [R20#63] at (55451461,72435552)
+  34 warning R20 pad 1 (M2_UART_TX) is 0.045 mm from Track (RGB_DATA) on the top layer; they need 0.15 mm. parts [R20#63] at (55452500,71945000)
+  35 warning R20 pad 2 (M2_UART) is 0.03 mm from R23 pad 1 (EEPROM_nWP) on the top layer; they need 0.15 mm. parts [R20#63 R23#72] at (56055000,71795000)
+  36 warning C2 pad 1 (VBUS) is 0.099236 mm from Track (CHG_STAT) on the top layer; they need 0.15 mm. parts [C2#18] at (80718873,22892173)
+  37 warning C2 pad 1 (VBUS) is 0.136392 mm from R22 pad 1 (CHG_STAT) on the top layer; they need 0.15 mm. parts [C2#18 R22#71] at (80808789,22979884)
+  38 warning C2 pad 1 (VBUS) is 0.09 mm from R22 pad 2 (REGN) on the top layer; they need 0.15 mm. parts [C2#18 R22#71] at (81590000,22985000)
+  39 warning R7 pad 1 (CHG_PROG) is 0.07353 mm from Track (GND) on the top layer; they need 0.15 mm. parts [R7#33] at (83544461,18753287)
+  40 warning C2 pad 2 (GND) is 0.098904 mm from Track (VBUS) on the top layer; they need 0.15 mm. parts [C2#18] at (83693012,21164463)
+  41 warning R7 pad 2 (GND) is 0.144871 mm from Via (CHG_STAT) on the top layer; they need 0.15 mm. parts [R7#33] at (85016952,18724348)
+  42 warning C12 pad 2 (GND) is 0.085 mm from F3 pad 1 (VSYS) on the top layer; they need 0.15 mm. parts [C12#28 F3#78] at (93800000,25507500)
+  43 todo 13 connections aren't routed yet. parts [] at -
+problemParts [C12#28 C2#18 C4#20 D3#38 F3#78 J1#3 J2#4 R15#48 R16#49 R18#58 R20#63 R21#66 R22#71 R23#72 R7#33 U6#10]
+drc 45
+  short R20 pad 2 (M2_UART) touches Track (+3V3) on the top layer, shorting different nets. at (56457500,72200000) parts [R20#63] pins [R20#63.2] tracks [807] vias [] holes [] nets [M2_UART#38 +3V3#7] layer 0 measured 0 required 150000 missing -
+  short R20 pad 2 (M2_UART) touches Via (+3V3) on the top layer, shorting different nets. at (56457500,72200000) parts [R20#63] pins [R20#63.2] tracks [] vias [79] holes [] nets [M2_UART#38 +3V3#7] layer 0 measured 0 required 150000 missing -
+  short C2 pad 1 (VBUS) touches Track (CHG_STAT) on the top layer, shorting different nets. at (81000000,22600000) parts [C2#18] pins [C2#18.1] tracks [937] vias [] holes [] nets [VBUS#53 CHG_STAT#22] layer 0 measured 0 required 150000 missing -
+  short C2 pad 1 (VBUS) touches Track (CHG_STAT) on the top layer, shorting different nets. at (81000000,22600000) parts [C2#18] pins [C2#18.1] tracks [939] vias [] holes [] nets [VBUS#53 CHG_STAT#22] layer 0 measured 0 required 150000 missing -
+  short C2 pad 1 (VBUS) touches Via (CHG_STAT) on the top layer, shorting different nets. at (81000000,22600000) parts [C2#18] pins [C2#18.1] tracks [] vias [89] holes [] nets [VBUS#53 CHG_STAT#22] layer 0 measured 0 required 150000 missing -
+  short C2 pad 1 (VBUS) touches D3 pad 2 (CHG_LED_A) on the top layer, shorting different nets. at (81168750,21390000) parts [C2#18 D3#38] pins [C2#18.1 D3#38.2] tracks [] vias [] holes [] nets [VBUS#53 CHG_LED_A#21] layer 0 measured 0 required 150000 missing -
+  short C2 pad 1 (VBUS) touches Track (CHG_LED_A) on the top layer, shorting different nets. at (81387500,21600000) parts [C2#18] pins [C2#18.1] tracks [884] vias [] holes [] nets [VBUS#53 CHG_LED_A#21] layer 0 measured 0 required 150000 missing -
+  short R7 pad 1 (CHG_PROG) touches Track (GND) on the top layer, shorting different nets. at (83492500,18772500) parts [R7#33] pins [R7#33.1] tracks [661] vias [] holes [] nets [CHG_PROG#16 GND#0] layer 0 measured 0 required 150000 missing -
+  short R7 pad 1 (CHG_PROG) touches Track (GND) on the top layer, shorting different nets. at (83517500,18747500) parts [R7#33] pins [R7#33.1] tracks [662] vias [] holes [] nets [CHG_PROG#16 GND#0] layer 0 measured 0 required 150000 missing -
+  short C2 pad 2 (GND) touches Track (VBUS) on the top layer, shorting different nets. at (83632500,21082500) parts [C2#18] pins [C2#18.2] tracks [361] vias [] holes [] nets [GND#0 VBUS#53] layer 0 measured 0 required 150000 missing -
+  short C2 pad 2 (GND) touches Track (VBUS) on the top layer, shorting different nets. at (83632500,21390000) parts [C2#18] pins [C2#18.2] tracks [362] vias [] holes [] nets [GND#0 VBUS#53] layer 0 measured 0 required 150000 missing -
+  short R7 pad 1 (CHG_PROG) touches Track (VBUS) on the top layer, shorting different nets. at (83800000,19637500) parts [R7#33] pins [R7#33.1] tracks [360] vias [] holes [] nets [CHG_PROG#16 VBUS#53] layer 0 measured 0 required 150000 missing -
+  short C2 pad 2 (GND) touches Track (PMID) on the top layer, shorting different nets. at (84540000,22460000) parts [C2#18] pins [C2#18.2] tracks [35] vias [] holes [] nets [GND#0 PMID#49] layer 0 measured 0 required 150000 missing -
+  short C2 pad 2 (GND) touches Track (PMID) on the top layer, shorting different nets. at (84570000,21295000) parts [C2#18] pins [C2#18.2] tracks [33] vias [] holes [] nets [GND#0 PMID#49] layer 0 measured 0 required 150000 missing -
+  short C2 pad 2 (GND) touches Track (PMID) on the top layer, shorting different nets. at (84570000,21390000) parts [C2#18] pins [C2#18.2] tracks [34] vias [] holes [] nets [GND#0 PMID#49] layer 0 measured 0 required 150000 missing -
+  short R7 pad 2 (GND) touches Track (PMID) on the top layer, shorting different nets. at (84957500,19337500) parts [R7#33] pins [R7#33.2] tracks [31] vias [] holes [] nets [GND#0 PMID#49] layer 0 measured 0 required 150000 missing -
+  short R7 pad 2 (GND) touches Track (PMID) on the top layer, shorting different nets. at (84967500,19327500) parts [R7#33] pins [R7#33.2] tracks [30] vias [] holes [] nets [GND#0 PMID#49] layer 0 measured 0 required 150000 missing -
+  short R7 pad 2 (GND) touches Track (PMID) on the top layer, shorting different nets. at (85057500,19437500) parts [R7#33] pins [R7#33.2] tracks [32] vias [] holes [] nets [GND#0 PMID#49] layer 0 measured 0 required 150000 missing -
+  short F3 pad 2 (VIN_BUCK) touches Track (VSYS) on the top layer, shorting different nets. at (95657500,23582500) parts [F3#78] pins [F3#78.2] tracks [90] vias [] holes [] nets [VIN_BUCK#42 VSYS#51] layer 0 measured 0 required 150000 missing -
+  short F3 pad 2 (VIN_BUCK) touches Track (VSYS) on the top layer, shorting different nets. at (95657500,23582500) parts [F3#78] pins [F3#78.2] tracks [115] vias [] holes [] nets [VIN_BUCK#42 VSYS#51] layer 0 measured 0 required 150000 missing -
+  short F3 pad 2 (VIN_BUCK) touches Track (VSYS) on the top layer, shorting different nets. at (95757500,23682500) parts [F3#78] pins [F3#78.2] tracks [91] vias [] holes [] nets [VIN_BUCK#42 VSYS#51] layer 0 measured 0 required 150000 missing -
+  short F3 pad 2 (VIN_BUCK) touches Track (VSYS) on the top layer, shorting different nets. at (95957500,23882500) parts [F3#78] pins [F3#78.2] tracks [92] vias [] holes [] nets [VIN_BUCK#42 VSYS#51] layer 0 measured 0 required 150000 missing -
+  short F3 pad 2 (VIN_BUCK) touches Track (VSYS) on the top layer, shorting different nets. at (95957500,23965000) parts [F3#78] pins [F3#78.2] tracks [93] vias [] holes [] nets [VIN_BUCK#42 VSYS#51] layer 0 measured 0 required 150000 missing -
+  clearance R20 pad 1 (M2_UART_TX) is 0.125032 mm from Track (RGB_DATA) on the top layer; they need 0.15 mm. at (55451461,72435552) parts [R20#63] pins [R20#63.1] tracks [966] vias [] holes [] nets [M2_UART_TX#39 RGB_DATA#29] layer 0 measured 125032 required 150000 missing -
+  clearance R20 pad 1 (M2_UART_TX) is 0.045 mm from Track (RGB_DATA) on the top layer; they need 0.15 mm. at (55452500,71945000) parts [R20#63] pins [R20#63.1] tracks [965] vias [] holes [] nets [M2_UART_TX#39 RGB_DATA#29] layer 0 measured 45000 required 150000 missing -
+  clearance R20 pad 2 (M2_UART) is 0.03 mm from R23 pad 1 (EEPROM_nWP) on the top layer; they need 0.15 mm. at (56055000,71795000) parts [R20#63 R23#72] pins [R20#63.2 R23#72.1] tracks [] vias [] holes [] nets [M2_UART#38 EEPROM_nWP#45] layer 0 measured 30000 required 150000 missing -
+  clearance C2 pad 1 (VBUS) is 0.099236 mm from Track (CHG_STAT) on the top layer; they need 0.15 mm. at (80718873,22892173) parts [C2#18] pins [C2#18.1] tracks [940] vias [] holes [] nets [VBUS#53 CHG_STAT#22] layer 0 measured 99236 required 150000 missing -
+  clearance C2 pad 1 (VBUS) is 0.136392 mm from R22 pad 1 (CHG_STAT) on the top layer; they need 0.15 mm. at (80808789,22979884) parts [C2#18 R22#71] pins [C2#18.1 R22#71.1] tracks [] vias [] holes [] nets [VBUS#53 CHG_STAT#22] layer 0 measured 136392 required 150000 missing -
+  clearance C2 pad 1 (VBUS) is 0.09 mm from R22 pad 2 (REGN) on the top layer; they need 0.15 mm. at (81590000,22985000) parts [C2#18 R22#71] pins [C2#18.1 R22#71.2] tracks [] vias [] holes [] nets [VBUS#53 REGN#13] layer 0 measured 90000 required 150000 missing -
+  clearance R7 pad 1 (CHG_PROG) is 0.07353 mm from Track (GND) on the top layer; they need 0.15 mm. at (83544461,18753287) parts [R7#33] pins [R7#33.1] tracks [489] vias [] holes [] nets [CHG_PROG#16 GND#0] layer 0 measured 73530 required 150000 missing -
+  clearance C2 pad 2 (GND) is 0.098904 mm from Track (VBUS) on the top layer; they need 0.15 mm. at (83693012,21164463) parts [C2#18] pins [C2#18.2] tracks [360] vias [] holes [] nets [GND#0 VBUS#53] layer 0 measured 98904 required 150000 missing -
+  clearance R7 pad 2 (GND) is 0.144871 mm from Via (CHG_STAT) on the top layer; they need 0.15 mm. at (85016952,18724348) parts [R7#33] pins [R7#33.2] tracks [] vias [88] holes [] nets [GND#0 CHG_STAT#22] layer 0 measured 144871 required 150000 missing -
+  clearance C12 pad 2 (GND) is 0.085 mm from F3 pad 1 (VSYS) on the top layer; they need 0.15 mm. at (93800000,25507500) parts [C12#28 F3#78] pins [C12#28.2 F3#78.1] tracks [] vias [] holes [] nets [GND#0 VSYS#51] layer 0 measured 85000 required 150000 missing -
+  unrouted M1_1B has 1 unrouted connection. at (18600000,37190000) parts [U2#1 J1#3] pins [U2#1.14 J1#3.2] tracks [] vias [] holes [] nets [M1_1B#56] layer - measured - required - missing 1
+  unrouted M1_1A has 1 unrouted connection. at (18600000,39730000) parts [U2#1 J1#3] pins [U2#1.13 J1#3.1] tracks [] vias [] holes [] nets [M1_1A#55] layer - measured - required - missing 1
+  unrouted M1_2A has 1 unrouted connection. at (18600000,42270000) parts [U2#1 J1#3] pins [U2#1.12 J1#3.3] tracks [] vias [] holes [] nets [M1_2A#57] layer - measured - required - missing 1
+  unrouted M1_2B has 1 unrouted connection. at (18600000,44810000) parts [U2#1 J1#3] pins [U2#1.11 J1#3.4] tracks [] vias [] holes [] nets [M1_2B#58] layer - measured - required - missing 1
+  unrouted VIN_BUCK has 1 unrouted connection. at (26800000,75365000) parts [U7#12 F3#78] pins [U7#12.3 F3#78.2] tracks [] vias [] holes [] nets [VIN_BUCK#42] layer - measured - required - missing 1
+  unrouted BUCK_FB has 1 unrouted connection. at (31410000,72500000) parts [R16#49 R15#48] pins [R16#49.1 R15#48.2] tracks [] vias [] holes [] nets [BUCK_FB#26] layer - measured - required - missing 1
+  unrouted +5V has 1 unrouted connection. at (38080000,71540000) parts [C21#54 R15#48] pins [C21#54.1 R15#48.1] tracks [] vias [] holes [] nets [+5V#54] layer - measured - required - missing 1
+  unrouted M2_UART_TX has 1 unrouted connection. at (51300000,68540000) parts [U1#0 R20#63] pins [U1#0.31 R20#63.1] tracks [] vias [] holes [] nets [M2_UART_TX#39] layer - measured - required - missing 1
+  unrouted M2_UART has 1 unrouted connection. at (52100000,65460000) parts [U1#0 R20#63] pins [U1#0.28 R20#63.2] tracks [] vias [] holes [] nets [M2_UART#38] layer - measured - required - missing 1
+  unrouted VBUS has 1 unrouted connection. at (83330000,17050000) parts [C3#19 C2#18] pins [C3#19.1 C2#18.1] tracks [] vias [] holes [] nets [VBUS#53] layer - measured - required - missing 1
+  unrouted GND has 2 unrouted connections. at (86750000,17950000) parts [U6#10 R7#33 C4#20 C2#18] pins [U6#10.27 R7#33.2 C4#20.2 C2#18.2] tracks [] vias [] holes [] nets [GND#0] layer - measured - required - missing 2
+  unrouted CHG_PROG has 1 unrouted connection. at (88650000,16250000) parts [U6#10 R7#33] pins [U6#10.20 R7#33.1] tracks [] vias [] holes [] nets [CHG_PROG#16] layer - measured - required - missing 1
+ratsnest 13
+  GND#0 U6#10.27 R7#33.2 (86750000,17950000) (84780000,19090000)
+  GND#0 C4#20.2 C2#18.2 (86325000,24020000) (84215000,22040000)
+  CHG_PROG#16 U6#10.20 R7#33.1 (88650000,16250000) (83760000,19090000)
+  BUCK_FB#26 R16#49.1 R15#48.2 (31410000,72500000) (30480000,71670000)
+  M2_UART#38 U1#0.28 R20#63.2 (52100000,65460000) (56180000,72130000)
+  M2_UART_TX#39 U1#0.31 R20#63.1 (51300000,68540000) (55160000,72130000)
+  VIN_BUCK#42 U7#12.3 F3#78.2 (26800000,75365000) (96490000,24590000)
+  VBUS#53 C3#19.1 C2#18.1 (83330000,17050000) (81265000,22040000)
+  +5V#54 C21#54.1 R15#48.1 (38080000,71540000) (31500000,71670000)
+  M1_1A#55 U2#1.13 J1#3.1 (18600000,39730000) (11870000,23170000)
+  M1_1B#56 U2#1.14 J1#3.2 (18600000,37190000) (9370000,23170000)
+  M1_2A#57 U2#1.12 J1#3.3 (18600000,42270000) (6870000,23170000)
+  M1_2B#58 U2#1.11 J1#3.4 (18600000,44810000) (4370000,23170000)
+deadCopper tracks [116 117 120 121 152 153 154 200 201 202 203 274 275 276 277 360 361 362 696 697 698 699 700 701 702 703 704 705 706 707 708 709 710 711 888 889 890 891 892 909 910 911 912 913 914 915 916 1117 1118]
+deadCopper vias [13 71 72 85]
+deadCopper nets [+5V#54 CHG_PROG#16 M1_1A#55 M1_1B#56 M1_2A#57 M1_2B#58 M2_UART#38 M2_UART_TX#39 VBUS#53 VIN_BUCK#42]
+placement 10
+  J1 and J2 overlap. [J1#3 J2#4]
+  C2 and C4 overlap. [C2#18 C4#20]
+  U6 and R7 overlap. [U6#10 R7#33]
+  C2 and D3 overlap. [C2#18 D3#38]
+  R15 and R16 overlap. [R15#48 R16#49]
+  R18 and R20 overlap. [R18#58 R20#63]
+  R20 and R21 overlap. [R20#63 R21#66]
+  C2 and R22 overlap. [C2#18 R22#71]
+  R20 and R23 overlap. [R20#63 R23#72]
+  C12 and F3 overlap. [C12#28 F3#78]
+broken nets [+5V#54 CHG_PROG#16 M1_1A#55 M1_1B#56 M1_2A#57 M1_2B#58 M2_UART#38 M2_UART_TX#39 VBUS#53 VIN_BUCK#42] connections 10 parts [J1#3 U1#0 U2#1 U3#2]
+fills 2
+  zone 0 polygons 1 points 16390 digest 394276cdc8fdc85f
+  zone 1 polygons 2 points 16304 digest 7ab26609950b306e

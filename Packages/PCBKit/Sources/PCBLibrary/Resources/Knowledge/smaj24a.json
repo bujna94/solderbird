@@ -1,0 +1,61 @@
+{
+  "layout" : [
+    {
+      "cite" : "SMAJ series datasheet rev 17-Feb-16, Maximum Ratings, Note 2, p. 1",
+      "kind" : "thermal",
+      "pins" : [
+        "K",
+        "A"
+      ],
+      "rule" : "Give each terminal a copper pad of about 5.0 mm × 5.0 mm (0.03 mm thick copper). The peak pulse power rating assumes this mounting."
+    },
+    {
+      "cite" : "SMAJ series datasheet rev 17-Feb-16, Maximum Ratings table, p. 1",
+      "kind" : "thermal",
+      "pins" : [
+        "K",
+        "A"
+      ],
+      "rule" : "Use enough copper area to carry heat away. The typical thermal resistance is 120 °C/W junction to ambient and 30 °C/W junction to lead, and steady-state dissipation is rated at 3.3 W at TA = 50 °C."
+    }
+  ],
+  "mistakes" : [
+    "Don't confuse the SMAJ24A with the bidirectional SMAJ24CA. The SMAJ24A is unidirectional and marked BZ; the SMAJ24CA is marked XZ and has no cathode band (datasheet rev 17-Feb-16, p. 1 Polarity and p. 2 marking table).",
+    "Don't pick the part from its 24 V rating alone. During a 10.3 A pulse the clamp can reach 38.9 V, so the downstream circuit must withstand that (datasheet rev 17-Feb-16, Electrical Characteristics, p. 2).",
+    "Don't run the protected line's normal working voltage above the 24 V stand-off voltage. Breakdown can start as low as 26.7 V (datasheet rev 17-Feb-16, p. 2).",
+    "Don't treat the 400 W rating as available at any temperature or pulse. It is for a non-repetitive 10/1000 µs pulse and must be derated above TA = 25 °C (datasheet rev 17-Feb-16, Notes 1–2 and Fig. 2, pp. 1, 4).",
+    "Don't use small pads and still count on the full rating. The ratings assume 5 mm × 5 mm copper pads on each terminal (datasheet rev 17-Feb-16, Note 2, p. 1)."
+  ],
+  "part" : "SMAJ24A TVS Diode",
+  "pinNotes" : [
+    {
+      "cite" : "SMAJ series datasheet rev 17-Feb-16, Mechanical Data (Polarity), p. 1",
+      "note" : "Cathode. On the unidirectional SMAJ24A it is the end marked by the color band.",
+      "pin" : "K"
+    },
+    {
+      "cite" : "SMAJ series datasheet rev 17-Feb-16, Electrical Characteristics, SMAJ24A row, p. 2",
+      "note" : "Reverse stand-off voltage (VRWM) is 24 V, with leakage of 1 µA max at VRWM. Breakdown voltage (VBR) is 26.7–29.5 V at 1 mA. Maximum clamping voltage (VC) is 38.9 V at a peak pulse current (IPP) of 10.3 A.",
+      "pin" : "K"
+    },
+    {
+      "cite" : "SMAJ series datasheet rev 17-Feb-16, Maximum Ratings table and Fig. 6, pp. 1, 4",
+      "note" : "Anode, the unbanded end. Forward surge rating (IFSM) is 40 A for an 8.3 ms half sine wave, and this rating applies to unidirectional parts only.",
+      "pin" : "A"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "17-Feb-16",
+      "title" : "SMAJ SERIES Transient Voltage Suppressors (TVS) Data Sheet (Brightking)",
+      "url" : "https://datasheet.lcsc.com/datasheet/pdf/43a9b6fdc5bb9d765939ad8e2c1916b9.pdf?productCode=C90510"
+    }
+  ],
+  "summary" : "The SMAJ24A is a unidirectional 400 W TVS diode in an SMA (DO-214AC) package. It has a 24 V stand-off voltage, 26.7–29.5 V breakdown at 1 mA, and clamps to at most 38.9 V at 10.3 A peak pulse current. Place it so the banded cathode (K) faces the right way, make sure the protected line's normal voltage stays at or below 24 V, check that the parts it protects can survive about 39 V, and give each terminal enough copper, because the ratings assume 5 mm × 5 mm pads.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "Diode:SMAJ24A"
+  ]
+}

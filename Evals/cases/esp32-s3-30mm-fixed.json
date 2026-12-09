@@ -1,0 +1,13 @@
+{
+  "name": "esp32-s3-30mm-fixed",
+  "description": "A small ESP32-S3 board powered by a single LiPo cell, charged over USB-C, which is also used for programming. Reset and boot buttons, plus an action button and an RGB LED on the other side. The ESP32 should know the battery level.",
+  "userBoardMM": [30, 30],
+  "update": true,
+  "plan": {
+    "boardWidthMM": [30, 30],
+    "boardHeightMM": [30, 30],
+    "copperLayers": [2, 4],
+    "maxDecisions": 4,
+    "maxMissingParts": 0
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "layout" : [
+    {
+      "cite" : "WS2812B datasheet, Cascade method, p. 4; note on D1–D4, p. 5",
+      "kind" : "routing",
+      "pins" : [
+        "DOUT",
+        "DIN"
+      ],
+      "rule" : "Chain the LEDs by wiring each LED's DOUT to the next LED's DIN. Only the first LED's DIN connects to the MCU."
+    },
+    {
+      "cite" : "WS2812B datasheet, Typical application circuit, p. 5",
+      "kind" : "placement",
+      "pins" : [
+        "VDD",
+        "VSS"
+      ],
+      "rule" : "Place a 100 nF capacitor between VDD and VSS at every LED in the chain."
+    }
+  ],
+  "mistakes" : [
+    "Driving DIN from 3.3 V logic while VDD is 5 V. VIH is 0.7·VDD (3.5 V at 5 V), so the signal needs a level shifter or a lower VDD (WS2812B datasheet, p. 3).",
+    "Supplying VDD above 5.3 V, which exceeds the absolute maximum (WS2812B datasheet, p. 2).",
+    "Driving DIN above VDD+0.5 V, for example while the LED supply is off (WS2812B datasheet, Absolute Maximum Ratings, p. 2).",
+    "Leaving out the 100 nF capacitor at each LED (WS2812B datasheet, Typical application circuit, p. 5).",
+    "In firmware: data must be sent in G-R-B order, most significant bit first, at 800 kbps. The line must be held low for more than 50 µs to reset (WS2812B datasheet, pp. 3 and 5)."
+  ],
+  "part" : "WS2812B RGB LED",
+  "pinNotes" : [
+    {
+      "cite" : "WS2812B datasheet, Absolute Maximum Ratings and Electrical Characteristics, p. 2",
+      "note" : "Powers both the controller and the LED. Absolute maximum is +3.5 to +5.3 V. Electrical characteristics are specified at 4.5 to 5.5 V, so plan for about 5 V and stay at or below 5.3 V.",
+      "pin" : "VDD"
+    },
+    {
+      "cite" : "WS2812B datasheet, PIN function, p. 2",
+      "note" : "Ground.",
+      "pin" : "VSS"
+    },
+    {
+      "cite" : "WS2812B datasheet, Absolute Maximum Ratings p. 2; Electrical Characteristics and Switching characteristics, p. 3",
+      "note" : "Data input. VIH is at least 0.7·VDD and VIL at most 0.3·VDD, with 0.35 V typical hysteresis and 15 pF input capacitance. Input voltage must stay between −0.5 V and VDD+0.5 V.",
+      "pin" : "DIN"
+    },
+    {
+      "cite" : "WS2812B datasheet, PIN function p. 2; Cascade method p. 4",
+      "note" : "Re-shaped data output that drives the next LED's DIN. Leave it unconnected on the last LED in the chain.",
+      "pin" : "DOUT"
+    }
+  ],
+  "sources" : [
+    {
+      "title" : "WS2812B Intelligent control LED integrated light source",
+      "url" : "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf"
+    }
+  ],
+  "summary" : "The WS2812B is a 5050 RGB LED with a built-in controller. One pin powers both the controller and the LED, and a single wire carries the data. Each LED needs a 100 nF capacitor between VDD and VSS, and each DOUT goes to the next LED's DIN. Keep VDD at or below the 5.3 V absolute maximum, and make sure the DIN high level reaches 0.7·VDD. At 5 V that is 3.5 V, which 3.3 V logic does not reach.",
+  "supportParts" : [
+    {
+      "cite" : "WS2812B datasheet, Typical application circuit (C1/C2 104), p. 5",
+      "kind" : "capacitor",
+      "otherEnd" : "VSS",
+      "pins" : [
+        "VDD"
+      ],
+      "placement" : "At each LED, between VDD and VSS",
+      "required" : true,
+      "role" : "Decoupling on VDD, one per LED",
+      "value" : "100 nF (marked \"104\"; no voltage or dielectric given)"
+    }
+  ],
+  "symbols" : [
+    "LED:WS2812B"
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "layout" : [
+    {
+      "cite" : "RFM95/96/98 datasheet v2.0, §2.4, p. 13",
+      "kind" : "routing",
+      "pins" : [
+        "ANT"
+      ],
+      "rule" : "Connect ANT to a 50 Ω matched antenna or feed line. The datasheet specifies RF performance into a matched 50 Ω load."
+    },
+    {
+      "cite" : "RFM95/96/98 datasheet v2.0, §5.4.3, Table 33, p. 80",
+      "kind" : "routing",
+      "pins" : [
+        "ANT"
+      ],
+      "rule" : "Keep the antenna VSWR at 3:1 or better if the module will transmit at +20 dBm."
+    },
+    {
+      "cite" : "RFM95/96/98 datasheet v2.0, §2.3, Table 4, p. 12",
+      "kind" : "routing",
+      "pins" : [
+        "MISO",
+        "MOSI",
+        "SCK",
+        "NSS",
+        "DIO0",
+        "DIO1",
+        "DIO2",
+        "DIO3",
+        "DIO4",
+        "DIO5"
+      ],
+      "rule" : "Keep the load on each digital line (SPI and DIOx) at 25 pF or less, so keep these traces short."
+    }
+  ],
+  "mistakes" : [
+    "Driving RESET high or pulling it up during power-up. It must float during power-on reset, and SPI must wait 10 ms after power-on reset or 5 ms after a manual reset (§7.2, pp. 110–111).",
+    "Powering the module above 3.7 V or driving it with 5 V logic. Absolute maximum is 3.9 V and the logic thresholds scale with VDD (Tables 3, 4 and 10).",
+    "Running +20 dBm outside its limits: supply must be 2.4–3.7 V, duty cycle at most 1%, VSWR no worse than 3:1, and the over-current limit (100 mA by default) must be raised to suit (Tables 32–34, §5.4.4, pp. 80–81).",
+    "Undersizing the supply. Transmit current reaches about 120 mA at +20 dBm (Table 5, p. 13).",
+    "Wiring by the pin numbers in the datasheet text (for example 'pin 7 NRESET' or 'DIO5 (pin 13)'). Those numbers are the bare chip's, not the module's. Use the module pin names from Table 2 (p. 11)."
+  ],
+  "part" : "RFM96W LoRa Module (433 MHz)",
+  "pinNotes" : [
+    {
+      "cite" : "RFM95/96/98 datasheet v2.0, Tables 3–5, pp. 12–13; Table 34, p. 80",
+      "note" : "Single supply pin. Operating range is 1.8–3.7 V and absolute maximum is 3.9 V. +20 dBm output needs 2.4–3.7 V. Typical transmit current is 120 mA at +20 dBm and 87 mA at +17 dBm.",
+      "pin" : "3.3V"
+    },
+    {
+      "cite" : "RFM95/96/98 datasheet v2.0, §1.4, Table 2, p. 11",
+      "note" : "Pins 1, 8 and 10 are all ground. Connect every one of them to the ground plane.",
+      "pin" : "GND"
+    },
+    {
+      "cite" : "RFM95/96/98 datasheet v2.0, §7.2.1–7.2.2, pp. 110–111",
+      "note" : "Leave floating (not driven) during power-on reset. For a manual reset, pull it low for about 100 µs, release it, then wait 5 ms. While held low it draws up to about 1 mA from VDD. Drive it from a pin that can go high-impedance and don't tie it to a fixed level.",
+      "pin" : "RESET"
+    },
+    {
+      "cite" : "RFM95/96/98 datasheet v2.0, §4.3, p. 76",
+      "note" : "Active-low SPI chip select; every transfer starts on its falling edge. MISO is high-impedance while NSS is high, so other devices can share the bus.",
+      "pin" : "NSS"
+    },
+    {
+      "cite" : "RFM95/96/98 datasheet v2.0, Table 10, p. 20; §4.3, p. 76",
+      "note" : "SPI mode 0 (CPOL=0, CPHA=0), 10 MHz maximum. The module is slave only.",
+      "pin" : "SCK"
+    },
+    {
+      "cite" : "RFM95/96/98 datasheet v2.0, Table 10, p. 20; Table 3, p. 12",
+      "note" : "Input thresholds scale with the module supply: VIH ≥ 0.8·VDD and VIL ≤ 0.2·VDD. Drive it at VDD logic levels, not 5 V.",
+      "pin" : "MOSI"
+    },
+    {
+      "cite" : "RFM95/96/98 datasheet v2.0, Table 17, p. 42",
+      "note" : "In LoRa mode it signals RxDone, TxDone or CadDone, depending on the mapping. Connect it to an MCU interrupt input.",
+      "pin" : "DIO0"
+    },
+    {
+      "cite" : "RFM95/96/98 datasheet v2.0, §5.3.2, p. 78; §7.2.1, p. 110",
+      "note" : "Outputs ClkOut by default from power-on reset, which can be used to detect that the chip is ready. Disable it in software if unused to save current.",
+      "pin" : "DIO5"
+    },
+    {
+      "cite" : "RFM95/96/98 datasheet v2.0, Tables 2–3, pp. 11–12",
+      "note" : "RF input and output. Maximum RF input level is +10 dBm.",
+      "pin" : "ANT"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "Version 2.0 (07/2019)",
+      "title" : "RFM95/96/98 Low Power Long Range Transceiver Module datasheet (HopeRF)",
+      "url" : "https://datasheet.lcsc.com/datasheet/pdf/1d8729ca5595a3adf7f2264c6a907163.pdf?productCode=C22371063"
+    }
+  ],
+  "summary" : "The RFM96 is a 433/470 MHz SPI LoRa module that runs from a single 1.8–3.7 V supply (absolute maximum 3.9 V). Its logic thresholds track VDD, and it draws up to about 120 mA when transmitting at +20 dBm, so give it a clean 3.3 V rail that can deliver that peak and use 3.3 V logic for SPI. Connect ANT to a matched 50 Ω antenna (VSWR no worse than 3:1 at +20 dBm). Leave RESET floating during power-up, or drive it with a pin that can go high-impedance, and wait 10 ms after power-on reset before using SPI.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "RF_Module:RFM96W-433S2"
+  ]
+}

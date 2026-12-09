@@ -1,0 +1,108 @@
+{
+  "layout" : [
+    {
+      "cite" : "MCP1700 datasheet DS20001826C, §3.2, p. 10",
+      "kind" : "placement",
+      "pins" : [
+        "VO"
+      ],
+      "rule" : "Place the output capacitor's positive terminal as close to the VO pin as practical."
+    },
+    {
+      "cite" : "MCP1700 datasheet DS20001826C, §3.1, p. 10",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Connect GND to the negative terminals of both the input and output capacitors."
+    },
+    {
+      "cite" : "MCP1700 datasheet DS20001826C, §3.1, p. 10",
+      "kind" : "grounding",
+      "pins" : [
+        "GND"
+      ],
+      "rule" : "Keep the voltage drop between the GND pin and the load's ground small, because the output is regulated relative to this pin."
+    },
+    {
+      "cite" : "MCP1700 datasheet DS20001826C, §3.3, p. 10; §5.1, p. 12",
+      "kind" : "placement",
+      "pins" : [
+        "VI"
+      ],
+      "rule" : "Keep the input source impedance low (below about 10 Ω): place the input capacitor at VI, or close to the battery or supply."
+    },
+    {
+      "cite" : "MCP1700 datasheet DS20001826C, §6.3.1, p. 14",
+      "kind" : "thermal",
+      "pins" : [
+        "GND",
+        "VI",
+        "VO"
+      ],
+      "rule" : "Add copper area on the pins to lower the thermal resistance. The SOT-23's θJA depends on copper area and thickness."
+    }
+  ],
+  "mistakes" : [
+    "Leaving out the output capacitor, using less than 1 µF, or using one with ESR above 2 Ω. The LDO needs at least 1 µF for small-signal stability (DS20001826C §5.2, p. 12).",
+    "Feeding VI from a high-impedance source (above about 10 Ω) without enough input capacitance, which can make the LDO unstable (DS20001826C §5.1, p. 12; §3.3, p. 10).",
+    "Not leaving enough headroom: VI must be at least 2.3 V and at least VOUT + 3% + dropout (up to 350 mV), or the 3.3 V output will sag (DS20001826C DC Characteristics Note 1, p. 3).",
+    "Going over the SOT-23 power limit: θJA is 230–336 °C/W, which allows only about 370 mW at 40 °C ambient. Thermal shutdown is about 140 °C (DS20001826C p. 4; §6.3.1, p. 14; §4.3, p. 11).",
+    "Assuming pulsed loads are free: peaks above 250 mA are allowed only while the average current stays at or below 250 mA (DS20001826C §6.5, p. 15)."
+  ],
+  "part" : "MCP1700-3.3",
+  "pinNotes" : [
+    {
+      "cite" : "MCP1700 datasheet DS20001826C, Absolute Maximum Ratings and DC Characteristics Note 1, p. 3",
+      "note" : "Operating range is 2.3–6.0 V; absolute max is 6.5 V. VI must also be at least VR + 3% + dropout. Dropout is up to 350 mV at 250 mA, so the 3.3 V part needs about 3.75 V worst case at full load.",
+      "pin" : "VI"
+    },
+    {
+      "cite" : "MCP1700 datasheet DS20001826C, Absolute Maximum Ratings, p. 3; §4.2, p. 11; §6.5, p. 15",
+      "note" : "Pin voltages must stay between GND − 0.3 V and VIN + 0.3 V, so VO must not be driven more than 0.3 V above VI. Maximum continuous current is 250 mA (VR ≥ 2.5 V). Current limit is about 550 mA typical, and the regulator restarts in hiccup mode after a short.",
+      "pin" : "VO"
+    },
+    {
+      "cite" : "MCP1700 datasheet DS20001826C, §3.1, p. 10",
+      "note" : "Regulation reference. Only the bias current (about 1.6 µA) flows out of this pin, not the load current.",
+      "pin" : "GND"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "DS20001826C (Revision C, October 2013)",
+      "title" : "MCP1700 Low Quiescent Current LDO (Microchip datasheet DS20001826C)",
+      "url" : "https://datasheet.lcsc.com/datasheet/pdf/7067ca8d0a4a4d1c94e21bf9a7a6740b.pdf?productCode=C39051"
+    }
+  ],
+  "summary" : "The MCP1700-3.3 is a 250 mA fixed 3.3 V LDO. It needs at least 1 µF on the output (ESR 0–2 Ω) with the capacitor placed close to VO, plus about 1 µF on VI so the regulator sees a low source impedance. Keep VI between 2.3 V and 6.0 V (6.5 V absolute max) with enough headroom above 3.3 V for dropout. In SOT-23 the package can only dissipate a few hundred mW, so check (VIN − VOUT) × IOUT against the thermal limit.",
+  "supportParts" : [
+    {
+      "cite" : "MCP1700 datasheet DS20001826C, §5.2, p. 12; §3.2, p. 10; Typical Application Circuit, p. 2",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VO"
+      ],
+      "placement" : "Positive side as close to the VO pin as practical; negative side to the GND pin",
+      "required" : true,
+      "role" : "Output capacitor (sets stability)",
+      "value" : "≥1.0 µF ceramic (X7R in characterization); ESR 0–2 Ω; tantalum or aluminum electrolytic also allowed"
+    },
+    {
+      "cite" : "MCP1700 datasheet DS20001826C, §3.3, p. 10; §5.1, p. 12; Figure 6-1, p. 13",
+      "kind" : "capacitor",
+      "otherEnd" : "GND",
+      "pins" : [
+        "VI"
+      ],
+      "placement" : "At the VI pin, negative side tied to the GND pin",
+      "required" : true,
+      "role" : "Input capacitor (keeps source impedance low)",
+      "value" : "1 µF ceramic (X7R in characterization); tantalum or aluminum electrolytic also allowed; larger values improve AC performance"
+    }
+  ],
+  "symbols" : [
+    "Regulator_Linear:MCP1700x-330xxTT"
+  ]
+}

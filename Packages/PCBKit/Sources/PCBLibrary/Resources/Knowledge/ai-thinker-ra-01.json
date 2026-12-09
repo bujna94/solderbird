@@ -1,0 +1,45 @@
+{
+  "layout" : [
+
+  ],
+  "mistakes" : [
+
+  ],
+  "part" : "Ai-Thinker Ra-01 LoRa Module",
+  "pinNotes" : [
+    {
+      "cite" : "Ra-01 LoRa Product Specification V1.1, Product Specifications (Power Supply), p. 2",
+      "note" : "Supply range is 2.5–3.7 V, 3.3 V typical. Don't connect it to 5 V.",
+      "pin" : "VDD"
+    },
+    {
+      "cite" : "Ra-01 LoRa Product Specification V1.1, Product Specifications (Power, Typical Values), p. 2",
+      "note" : "Size the supply for the transmit peak: typically 93 mA at 433 MHz and 97 mA at 470 MHz. Receive draws about 12.15 mA and standby 1.5–1.6 mA.",
+      "pin" : "VDD"
+    },
+    {
+      "cite" : "Ra-01 LoRa Product Specification V1.1, Product Specifications (Frequency Range, Antenna, Max Transmit Power), p. 2",
+      "note" : "RF output/input for 410–525 MHz at up to 18 ±1 dBm. The spec lists a spring antenna with 2.5 dBi gain.",
+      "pin" : "ANT"
+    },
+    {
+      "cite" : "Ra-01 LoRa Product Specification V1.1, Features and Product Specifications (Interface), pp. 1–2",
+      "note" : "The host interface is SPI (SCK, MISO, MOSI, ~{NSS}). The spec describes it as half-duplex SPI.",
+      "pin" : "SCK"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "V1.1",
+      "title" : "Ra-01 LoRa Product Specification",
+      "url" : "https://datasheet.lcsc.com/datasheet/pdf/5c6038f32379808a00bcd71501743718.pdf?productCode=C90040"
+    }
+  ],
+  "summary" : "The Ra-01 is a 17 × 16 mm SMD-16 LoRa/FSK module for 410–525 MHz, controlled over SPI. Power VDD from 2.5–3.7 V (3.3 V is typical). The supply has to deliver about 97 mA during transmit at up to 18 ±1 dBm. The ANT pin needs an antenna for the 410–525 MHz band; the spec lists a 2.5 dBi spring antenna.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "RF_Module:Ai-Thinker-Ra-01"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "name": "can-sensor-node",
+  "description": "A small CAN bus sensor node, about 50×30 mm: 12 V and CAN H/L in on one 4-pin connector, a 3.3 V regulator, an RP2040 with its flash and crystal, a CAN transceiver, a BME280 temperature and humidity sensor, a 120 Ω termination that can be switched on with a jumper, and a status LED.",
+  "plan": {
+    "boardWidthMM": [
+      40,
+      65
+    ],
+    "boardHeightMM": [
+      22,
+      40
+    ],
+    "copperLayers": [
+      2,
+      4
+    ],
+    "requiredParts": [
+      "rp2040",
+      "bme280"
+    ],
+    "maxDecisions": 3,
+    "maxMissingParts": 0
+  },
+  "start": {
+    "requiredNets": [
+      "GND"
+    ],
+    "requiredNetAnyOf": [
+      [
+        "+3V3",
+        "3V3",
+        "+3.3V"
+      ]
+    ],
+    "minAddedParts": 8,
+    "maxPlaceholders": 0
+  }
+}

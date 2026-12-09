@@ -1,0 +1,78 @@
+{
+  "layout": [
+    {
+      "cite": "DS18B20 datasheet REV 042208, Pin Description, p. 2",
+      "kind": "placement",
+      "pins": [
+        "GND",
+        "DQ",
+        "V_{DD}"
+      ],
+      "rule": "Take the pinout from the package drawing. The TO-92 drawing is a bottom view with pin 1 GND, pin 2 DQ and pin 3 VDD. On the SO (Z), VDD is pin 3, DQ pin 4 and GND pin 5. On the µSOP (U), DQ is pin 1, GND pin 4 and VDD pin 8."
+    }
+  ],
+  "mistakes": [
+    "Leaving out the pull-up on DQ. The pin is open drain and the 1-Wire bus needs an external pull-up of about 5 kΩ (4.7 kΩ in the circuits) to idle high (DS18B20 datasheet REV 042208, 1-Wire Bus System—Hardware Configuration, p. 9).",
+    "Leaving VDD floating in parasite-power mode. It must be connected to ground (DS18B20 datasheet REV 042208, Pin Description, p. 2; Powering the DS18B20, p. 5).",
+    "Running parasite power with only the weak pull-up. Conversions and EEPROM writes draw up to 1.5 mA, so the bus needs a strong pull-up (for example a MOSFET to the rail) within 10 µs of the command, held for the whole conversion (DS18B20 datasheet REV 042208, Powering the DS18B20, p. 5).",
+    "Using parasite power above +100 °C. Leakage can stop communication, so use an external VDD supply instead (DS18B20 datasheet REV 042208, Powering the DS18B20, p. 5).",
+    "Pulling the pull-up to a rail outside 3.0–5.5 V, or applying more than 6.0 V to any pin (DS18B20 datasheet REV 042208, Absolute Maximum Ratings and DC Electrical Characteristics, p. 19)."
+  ],
+  "part": "DS18B20 1-Wire Temperature Sensor",
+  "pinNotes": [
+    {
+      "cite": "DS18B20 datasheet REV 042208, Pin Description, p. 2; Hardware Configuration, p. 9; DC Electrical Characteristics, p. 19",
+      "note": "Open-drain 1-Wire data pin. It needs an external pull-up (about 5 kΩ, 4.7 kΩ in the figures) to VPU, which is 3.0–5.5 V in parasite mode and 3.0 V to VDD with local power. In parasite mode it also powers the device. It sinks 4 mA at 0.4 V. Holding the bus low for more than 480 µs resets every device on it.",
+      "pin": "DQ"
+    },
+    {
+      "cite": "DS18B20 datasheet REV 042208, Pin Description, p. 2; Powering the DS18B20, p. 5; DC Electrical Characteristics, p. 19",
+      "note": "Optional supply of 3.0–5.5 V. Tie it to GND for parasite-power operation and never leave it floating. Active current is up to 1.5 mA during conversions and EEPROM writes.",
+      "pin": "V_{DD}"
+    },
+    {
+      "cite": "DS18B20 datasheet REV 042208, Absolute Maximum Ratings, p. 19",
+      "note": "Every pin is rated −0.5 V to +6.0 V relative to ground.",
+      "pin": "GND"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "REV: 042208",
+      "title": "Maxim DS18B20 Programmable Resolution 1-Wire Digital Thermometer datasheet (Adafruit-hosted copy; older than Analog Devices' current revision)",
+      "url": "https://cdn-shop.adafruit.com/datasheets/DS18B20.pdf"
+    }
+  ],
+  "summary": "The DS18B20 is a 1-Wire digital temperature sensor. DQ is open drain and needs a pull-up of about 5 kΩ (4.7 kΩ in Maxim's circuits) to a 3.0–5.5 V rail. With VDD powered from 3.0–5.5 V the bus is free during conversions. In parasite-power mode VDD must be tied to GND, and the master needs a strong pull-up (a MOSFET to the rail) during each conversion and EEPROM write. Maxim advises against parasite power above +100 °C.",
+  "supportParts": [
+    {
+      "cite": "DS18B20 datasheet REV 042208, Overview, p. 2; Figures 4–5, p. 6; Hardware Configuration and Figure 10, p. 9",
+      "kind": "resistor",
+      "otherEnd": "supply",
+      "pins": [
+        "DQ"
+      ],
+      "placement": "One per 1-Wire bus, from DQ to the pull-up rail (VPU)",
+      "required": true,
+      "role": "1-Wire bus pull-up on DQ",
+      "value": "4.7 kΩ as drawn (the text says approximately 5 kΩ), to a VPU of 3.0–5.5 V"
+    },
+    {
+      "cite": "DS18B20 datasheet REV 042208, Powering the DS18B20 and Figure 4, pp. 5–6; AC Electrical Characteristics (tCONV, tSPON), p. 20",
+      "kind": "other",
+      "otherEnd": "supply",
+      "pins": [
+        "DQ"
+      ],
+      "placement": "On the bus master's side, switched by the microcontroller",
+      "required": false,
+      "role": "Strong pull-up (MOSFET to VPU), used only in parasite-power mode. It turns on within 10 µs of a Convert T or Copy Scratchpad command and holds the bus high for the conversion (up to 750 ms) or 10 ms write.",
+      "value": "MOSFET switch to the rail (type not specified)"
+    }
+  ],
+  "symbols": [
+    "Sensor_Temperature:DS18B20",
+    "Sensor_Temperature:DS18B20U",
+    "Sensor_Temperature:DS18B20Z"
+  ]
+}

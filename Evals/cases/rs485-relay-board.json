@@ -1,0 +1,39 @@
+{
+  "name": "rs485-relay-board",
+  "description": "A 70\u00d750 mm board with an RS485 interface and two relays: 24 V in on a screw terminal, a buck converter to 5 V and an LDO to 3.3 V, an ESP32-S3 module, an RS485 transceiver on a 3-pin screw terminal, two 5 V relays driven by transistors with flyback diodes, each with a 3-pin screw terminal for COM/NO/NC, and a USB-C port for programming.",
+  "plan": {
+    "boardWidthMM": [
+      65,
+      100
+    ],
+    "boardHeightMM": [
+      45,
+      75
+    ],
+    "copperLayers": [
+      2
+    ],
+    "requiredParts": [
+      "usb-c-16p"
+    ],
+    "maxDecisions": 3,
+    "maxMissingParts": 0,
+    "requiredAnyOf": [
+      [
+        "esp32-s3-wroom-1",
+        "esp32-s3-mini-1",
+        "RF_Module:ESP32-S3-WROOM-1",
+        "RF_Module:ESP32-S3-WROOM-1U",
+        "RF_Module:ESP32-S3-MINI-1",
+        "RF_Module:ESP32-S3-MINI-1U"
+      ]
+    ]
+  },
+  "start": {
+    "requiredNets": [
+      "GND"
+    ],
+    "minAddedParts": 8,
+    "maxPlaceholders": 0
+  }
+}

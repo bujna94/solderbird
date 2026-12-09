@@ -1,0 +1,30 @@
+{
+  "name": "usb-hub",
+  "description": "A 4-port USB 2.0 hub, about 60×40 mm: USB-C upstream, four USB-A downstream ports, a hub chip with its crystal, per-port power switching or polyfuses, and a power LED.",
+  "plan": {
+    "boardWidthMM": [
+      50,
+      80
+    ],
+    "boardHeightMM": [
+      30,
+      60
+    ],
+    "copperLayers": [
+      2,
+      4
+    ],
+    "requiredParts": [
+      "usb-c-16p"
+    ],
+    "maxDecisions": 3,
+    "maxMissingParts": 0
+  },
+  "start": {
+    "requiredNets": [
+      "GND"
+    ],
+    "minAddedParts": 6,
+    "maxPlaceholders": 0
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "layout": [
+    {
+      "cite": "LM393 datasheet SLCS005AH, §7.2.4, p. 20; §7.2.5.1, p. 20",
+      "kind": "placement",
+      "pins": [
+        "V+"
+      ],
+      "rule": "Add a bypass capacitor from V+ to ground at the chip, and from the negative supply too if one is used."
+    },
+    {
+      "cite": "LM393 datasheet SLCS005AH, §7.2.5.1, p. 20",
+      "kind": "grounding",
+      "pins": [
+        "V-"
+      ],
+      "rule": "In single-supply use, connect the GND pin straight to system ground; don't put a capacitor between them."
+    },
+    {
+      "cite": "LM393 datasheet SLCS005AH, §7.2.5.1, p. 20; Fig. 7-4, p. 20",
+      "kind": "routing",
+      "pins": [
+        "-"
+      ],
+      "rule": "Keep output traces away from the inverting inputs to prevent oscillation. Don't run them in parallel unless a VCC or GND trace runs between them."
+    },
+    {
+      "cite": "LM393 datasheet SLCS005AH, §7.2.5.1, p. 20; Fig. 7-4, p. 20",
+      "kind": "placement",
+      "pins": [
+        "-",
+        "+"
+      ],
+      "rule": "Place any series input resistors close to the chip."
+    }
+  ],
+  "mistakes": [
+    "Leaving the output without a pull-up. The output is an open-collector NPN that only pulls low, so a high level needs a pull-up resistor to the logic supply (§6.1 and §6.3, p. 17; Fig. 7-1, p. 18).",
+    "Comparing signals near the positive rail. Inputs only work from 0 V to VCC − 2 V over temperature (VCC − 1.5 V at 25 °C); outside that range the result can be wrong (§5.2, p. 4; §7.2.2.1, pp. 18–19).",
+    "Letting an input go more than 0.3 V below ground. The output can be incorrect and excessive input current flows (§5.8 note 2, p. 8; §5.1 note 5, p. 4).",
+    "Sinking too much output current. Absolute maximum is 20 mA (25 mA for B versions), and VOL rises with current (400 mV max at 4 mA) (§5.1, p. 4; §5.8, p. 8).",
+    "Putting a capacitor between the chip's GND pin and system ground in a single-supply design (§7.2.5.1, p. 20)."
+  ],
+  "part": "LM393 / LM2903 Dual Comparator",
+  "pinNotes": [
+    {
+      "cite": "LM393 datasheet SLCS005AH, §5.1, p. 4; §5.2, p. 4; §5.8, p. 8",
+      "note": "Supply (VCC). The recommended range is 2–30 V (2–32 V for V devices, 2–36 V for B versions); absolute maximum is 36 V (38 V for B). Supply current is up to 1 mA at 5 V and 2.5 mA at 30 V.",
+      "pin": "V+"
+    },
+    {
+      "cite": "LM393 datasheet SLCS005AH, Table 4-1, p. 3",
+      "note": "Ground (GND). On the DSG (WSON) package the exposed thermal pad must connect directly to this pin.",
+      "pin": "V-"
+    },
+    {
+      "cite": "LM393 datasheet SLCS005AH, §5.2, p. 4; §5.8 note 2, p. 8; §7.2.2.1, p. 19",
+      "note": "Non-inverting inputs. The valid range is 0 V to VCC − 2 V. Only one input has to be in range for a correct output, and either input may go up to the maximum VCC without damage. Don't let them go more than 0.3 V below ground.",
+      "pin": "+"
+    },
+    {
+      "cite": "LM393 datasheet SLCS005AH, §5.1, p. 4; §7.2.2.1, p. 19",
+      "note": "Inverting inputs. Same limits as the non-inverting inputs. When IN− is above IN+ (plus offset) the output sinks; when it is below, the output is high impedance.",
+      "pin": "-"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "SLCS005AH – October 1979 – revised April 2025",
+      "title": "LM393B, LM2903B, LM193, LM293, LM393 and LM2903 Dual Comparators",
+      "url": "https://www.ti.com/lit/ds/symlink/lm393.pdf"
+    }
+  ],
+  "summary": "Dual comparator with open-collector outputs. Each output needs a pull-up resistor to the logic supply, which may differ from VCC (up to 36 V), and it can sink at least 6 mA (20 mA absolute maximum). The inputs work from 0 V to VCC − 2 V and must not go below −0.3 V. Put a bypass capacitor on V+, keep output traces away from the inverting inputs, and don't put a capacitor between GND and system ground.",
+  "supportParts": [
+    {
+      "cite": "LM393 datasheet SLCS005AH, §7.2.4, p. 20; §7.2.5.1, p. 20",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "V+"
+      ],
+      "placement": "Between V+ and ground at the chip",
+      "required": false,
+      "role": "Supply bypass capacitor (recommended for fast or noisy-input comparisons)",
+      "value": "value not given in the datasheet"
+    }
+  ],
+  "symbols": [
+    "Comparator:LM393",
+    "Comparator:LM2903"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "symbols": [
+    "Transistor_FET:2N7002"
+  ],
+  "part": "2N7002 N-MOSFET (SOT-23)",
+  "sources": [
+    {
+      "title": "onsemi N-Channel Enhancement Mode Field Effect Transistor 2N7000, 2N7002, NDS7002A",
+      "url": "https://www.onsemi.com/pdf/datasheet/nds7002a-d.pdf",
+      "revision": "Rev. 11, March 2025 (NDS7002A/D)"
+    }
+  ],
+  "summary": "The 2N7002 is a 60 V small-signal N-channel MOSFET in SOT-23. Its pinout is 1 = gate, 2 = source, 3 = drain. It suits logic-level switching of small loads and level shifting. Continuous drain current is only 115 mA (800 mA pulsed), and dissipation is 200 mW at 25 °C with 625 °C/W junction-to-ambient. The gate threshold is 1–2.5 V. On-resistance is up to 7.5 Ω at both VGS = 10 V and VGS = 5 V, so it is not a power switch.",
+  "supportParts": [],
+  "layout": [
+    {
+      "rule": "Use the SOT-23 (case 318-08) footprint with pin 1 = gate, pin 2 = source, pin 3 = drain.",
+      "kind": "placement",
+      "pins": [
+        "G",
+        "S",
+        "D"
+      ],
+      "cite": "NDS7002A/D datasheet (onsemi, Rev. 11), SOT-23 pinout, p. 1"
+    },
+    {
+      "rule": "Budget heat from 625 °C/W junction-to-ambient: 200 mW at 25 °C, derated by 1.6 mW/°C above that.",
+      "kind": "thermal",
+      "pins": [
+        "D",
+        "S"
+      ],
+      "cite": "NDS7002A/D datasheet (onsemi, Rev. 11), Absolute Maximum Ratings and Thermal Characteristics, p. 2"
+    }
+  ],
+  "pinNotes": [
+    {
+      "pin": "G",
+      "note": "Pin 1. Gate-source voltage is limited to ±20 V continuous, or ±40 V non-repetitive (tp < 50 ms). Threshold is 1–2.5 V (2.1 V typical) at ID = 250 µA. Gate leakage is at most ±100 nA at ±20 V. Input capacitance is 20 pF typical, 50 pF maximum.",
+      "cite": "NDS7002A/D datasheet (onsemi, Rev. 11), Absolute Maximum Ratings and On Characteristics, p. 2; Dynamic Characteristics, p. 3"
+    },
+    {
+      "pin": "D",
+      "note": "Pin 3. Drain-source voltage is limited to 60 V. Drain current is limited to 115 mA continuous and 800 mA pulsed. RDS(on) is at most 7.5 Ω at VGS = 10 V and 500 mA, and 7.5 Ω at VGS = 5 V and 50 mA. Both rise to 13.5 Ω maximum at 100 °C.",
+      "cite": "NDS7002A/D datasheet (onsemi, Rev. 11), Absolute Maximum Ratings, p. 2; On Characteristics, p. 3"
+    },
+    {
+      "pin": "S",
+      "note": "Pin 2. The body diode conducts from source to drain. It is limited to 115 mA continuous and 0.8 A pulsed, with VSD up to 1.5 V at 115 mA.",
+      "cite": "NDS7002A/D datasheet (onsemi, Rev. 11), Drain-Source Diode Characteristics, pp. 3–4"
+    }
+  ],
+  "mistakes": [
+    "Using it to switch loads above 115 mA continuous, such as a relay coil or LED strip that draws more (NDS7002A/D datasheet (onsemi, Rev. 11), Absolute Maximum Ratings, p. 2).",
+    "Assuming a low on-resistance: up to 7.5 Ω at 5 V or 10 V gate drive, and 13.5 Ω when hot (NDS7002A/D datasheet (onsemi, Rev. 11), On Characteristics, p. 3).",
+    "Driving the gate from a 3.3 V logic pin and expecting the 5 V figures: the 2N7002's RDS(on) is specified only at VGS = 5 V and 10 V, and the threshold can be as high as 2.5 V (NDS7002A/D datasheet (onsemi, Rev. 11), pp. 2–3).",
+    "Exceeding ±20 V on the gate (NDS7002A/D datasheet (onsemi, Rev. 11), Absolute Maximum Ratings, p. 2).",
+    "Mixing up the 2N7000 and 2N7002 pinouts: the TO-92 2N7000 is 1 = source, 2 = gate, 3 = drain, while the SOT-23 2N7002 is 1 = gate, 2 = source, 3 = drain (NDS7002A/D datasheet (onsemi, Rev. 11), p. 1)."
+  ]
+}

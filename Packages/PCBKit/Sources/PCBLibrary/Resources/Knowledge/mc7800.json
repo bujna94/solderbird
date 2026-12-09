@@ -1,0 +1,97 @@
+{
+  "layout": [
+    {
+      "cite": "MC7800/D Rev. 29, Applications Information, p. 19",
+      "kind": "placement",
+      "pins": [
+        "VI",
+        "GND"
+      ],
+      "rule": "Mount the input bypass capacitor with the shortest possible leads, directly across the regulator's input terminals (VI to GND)."
+    },
+    {
+      "cite": "MC7800/D Rev. 29, Applications Information, p. 19",
+      "kind": "grounding",
+      "pins": [
+        "GND",
+        "VO"
+      ],
+      "rule": "Keep ground loops and lead resistance small. The regulator has no remote-sense lead, so any drop in the output or ground wiring shows up at the load."
+    },
+    {
+      "cite": "MC7800/D Rev. 29, p. 1; Maximum Ratings, p. 1; Fig. 13, p. 20",
+      "kind": "thermal",
+      "pins": [
+        "GND"
+      ],
+      "rule": "The TO-220 heatsink tab is connected to pin 2 (ground). Without a heatsink RθJA is 65 °C/W, so size a heatsink for (VI − VO) × IO."
+    }
+  ],
+  "mistakes": [
+    "Letting the input dip to within 2 V of the output: the input must stay about 2 V above the output even at the bottom of the ripple (MC7800/D Rev. 29, Standard Application, p. 1).",
+    "Exceeding the absolute-maximum input: 35 V for the 5–18 V types and 40 V for the 24 V type (MC7800/D Rev. 29, Maximum Ratings, p. 1).",
+    "Fitting an output capacitor smaller than 0.1 µF. None is needed, but values below 0.1 µF can cause instability (MC7800/D Rev. 29, Standard Application note **, p. 1).",
+    "Using a long supply lead without bypassing the input. Fit at least 0.33 µF of low-impedance capacitance right at the input (MC7800/D Rev. 29, Applications Information, p. 19).",
+    "Expecting the full 1 A without a heatsink: with RθJA of 65 °C/W and TJ max of 150 °C, a bare TO-220 handles only about 1.9 W at 25 °C ambient ((150 − 25) / 65) (MC7800/D Rev. 29, Maximum Ratings, p. 1; Fig. 13, p. 20)."
+  ],
+  "part": "MC78xx Fixed Positive Regulator (onsemi)",
+  "pinNotes": [
+    {
+      "cite": "MC7800/D Rev. 29, Maximum Ratings and Standard Application, p. 1",
+      "note": "Absolute maximum is 35 V for the 5.0–18 V types and 40 V for the 24 V type. Keep the input typically 2.0 V above the output, including at the lowest point of the input ripple.",
+      "pin": "VI"
+    },
+    {
+      "cite": "MC7800/D Rev. 29, pp. 1 and 3",
+      "note": "Delivers more than 1.0 A with adequate heatsinking (2.2 A typical peak). Dropout is 2.0 V typical at 1 A. Short-circuit current falls as the input-output voltage rises (0.2–0.6 A typical at 35 V in).",
+      "pin": "VO"
+    },
+    {
+      "cite": "MC7800/D Rev. 29, p. 1",
+      "note": "Pin 2 is ground and is also the heatsink tab. The input and output need a common ground.",
+      "pin": "GND"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "MC7800/D Rev. 29 (November 2021)",
+      "title": "onsemi MC7800, MC7800A, MC7800AE, NCV7800 Voltage Regulators – Positive, 1.0 A",
+      "url": "https://www.onsemi.com/pdf/datasheet/mc7800-d.pdf"
+    }
+  ],
+  "summary": "onsemi's 1 A fixed positive regulators. The KiCad symbols are named LM78xx_TO220 but link onsemi's MC7800 datasheet, which covers the 5, 8, 9, 12, 15, 18 and 24 V types. Keep the input about 2 V above the output even at the ripple low point, and don't exceed 35 V (40 V for 24 V types). Bypass the input with 0.33 µF when the regulator is far from the supply filter. An output capacitor isn't needed, but if you fit one, use at least 0.1 µF, since smaller values can cause instability. The TO-220 tab is ground, and the regulator needs a heatsink for anything near 1 A.",
+  "supportParts": [
+    {
+      "cite": "MC7800/D Rev. 29, Standard Application note *, p. 1; Applications Information, p. 19",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VI"
+      ],
+      "placement": "Shortest possible leads, directly across the input terminals",
+      "required": false,
+      "role": "Input bypass capacitor (Cin), required when the regulator is an appreciable distance from the power-supply filter",
+      "value": "0.33 µF or larger, tantalum, mylar or other low-impedance-at-high-frequency type"
+    },
+    {
+      "cite": "MC7800/D Rev. 29, Standard Application note **, p. 1",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "VO"
+      ],
+      "required": false,
+      "role": "Output capacitor (CO); not needed for stability, improves transient response",
+      "value": "0.1 µF or more if fitted (less than 0.1 µF could cause instability)"
+    }
+  ],
+  "symbols": [
+    "Regulator_Linear:LM7805_TO220",
+    "Regulator_Linear:LM7808_TO220",
+    "Regulator_Linear:LM7809_TO220",
+    "Regulator_Linear:LM7812_TO220",
+    "Regulator_Linear:LM7815_TO220",
+    "Regulator_Linear:LM7818_TO220",
+    "Regulator_Linear:LM7824_TO220"
+  ]
+}

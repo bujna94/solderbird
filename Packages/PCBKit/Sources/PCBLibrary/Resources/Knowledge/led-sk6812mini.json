@@ -1,0 +1,66 @@
+{
+  "layout" : [
+    {
+      "cite" : "SK6812MINI specification Rev. 01, §11–12, p. 5",
+      "kind" : "routing",
+      "pins" : [
+        "DOUT",
+        "DIN"
+      ],
+      "rule" : "Chain the LEDs in series: connect each LED's DOUT to the next LED's DIN, and drive only the first DIN from the controller."
+    },
+    {
+      "cite" : "SK6812MINI specification Rev. 01, Application Notes §3.5, p. 11",
+      "kind" : "thermal",
+      "pins" : [
+        "VDD",
+        "VSS"
+      ],
+      "rule" : "Plan board heat sinking and LED spacing for the total LED power. The temperature rise depends on the board's thermal resistance and on how densely the LEDs are placed."
+    }
+  ],
+  "mistakes" : [
+    "Driving DIN straight from 3.3 V logic while VDD is 5 V: VIH is at least 3.4 V, so the signal may not register (SK6812MINI specification Rev. 01, §8, p. 4).",
+    "Taking VDD above 5.5 V, or letting DIN go above VDD+0.5 V, for example by sending data while the LED is unpowered (SK6812MINI specification Rev. 01, §7, p. 4).",
+    "Leaving surge current (EOS) and ESD unaddressed in the circuit design; both can damage the LED (SK6812MINI specification Rev. 01, Application Notes §3.6, p. 11).",
+    "Packing LEDs densely at high current without thermal design, which pushes them past their ratings (SK6812MINI specification Rev. 01, Application Notes §3.5, p. 11).",
+    "Letting the parts absorb moisture: solder within 1 hour of opening the bag or bake at 70 °C ±5 °C for 24 h or more, and keep the lead-free reflow peak at 255 °C. Do not clean with organic solvents or ultrasound (SK6812MINI specification Rev. 01, Application Notes §3.1, §3.3–3.4, pp. 9–10)."
+  ],
+  "part" : "SK6812 Mini RGB LED",
+  "pinNotes" : [
+    {
+      "cite" : "SK6812MINI specification Rev. 01, §7–8, p. 4",
+      "note" : "Supply range is 3.5–5.5 V (absolute maximum), 5.2 V typical. Electrical characteristics are specified at 4.5–5.5 V. Static current is about 1 mA per LED.",
+      "pin" : "VDD"
+    },
+    {
+      "cite" : "SK6812MINI specification Rev. 01, §5, p. 3",
+      "note" : "Ground pin.",
+      "pin" : "VSS"
+    },
+    {
+      "cite" : "SK6812MINI specification Rev. 01, §7–10, §13, pp. 4–6",
+      "note" : "Data input. VIH is at least 3.4 V and VIL at most 1.6 V (at VDD = 5.0 V). Keep the input between −0.5 V and VDD+0.5 V. Data is 24-bit GRB, MSB first, at 800 kbps; a low of 80 µs or more resets the chain.",
+      "pin" : "DIN"
+    },
+    {
+      "cite" : "SK6812MINI specification Rev. 01, §8–9, p. 4; §11, p. 5",
+      "note" : "Reshaped data output that drives the next LED's DIN. It sources and sinks about 49–50 mA (typical). Delay from DIN to DOUT is at most 500 ns. Leave it unconnected on the last LED.",
+      "pin" : "DOUT"
+    }
+  ],
+  "sources" : [
+    {
+      "revision" : "Rev. 01, 2015-07-22",
+      "title" : "SK6812MINI Specification — Integrated Light Source Intelligent Control of Chip-on-Top SMD Type LED (Dongguan Opsco Optoelectronics), Document No. SPC/SK6812MINI",
+      "url" : "https://cdn-shop.adafruit.com/product-files/2686/SK6812MINI_REV.01-1-2.pdf"
+    }
+  ],
+  "summary" : "The SK6812MINI is an addressable RGB LED that runs from a 3.5–5.5 V VDD (5.2 V typical). It takes 800 kbps single-wire NRZ data on DIN and passes it on from DOUT to the next LED's DIN. The DIN high threshold is at least 3.4 V when VDD is 5 V, and DIN must stay between −0.5 V and VDD+0.5 V, so check the controller's logic level against the LED supply. Plan for heat at high LED density, design out surge current, and follow the moisture-handling and reflow limits.",
+  "supportParts" : [
+
+  ],
+  "symbols" : [
+    "LED:SK6812MINI"
+  ]
+}
