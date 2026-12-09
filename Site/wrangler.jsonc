@@ -1,0 +1,14 @@
+// solderbird.com: the static landing page in this folder, served by
+// Cloudflare. Deploy from here with `wrangler deploy`.
+{
+  "name": "solderbird-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "solderbird.com", "custom_domain": true },
+    { "pattern": "www.solderbird.com", "custom_domain": true }
+  ]
+}
