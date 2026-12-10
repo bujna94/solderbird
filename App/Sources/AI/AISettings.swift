@@ -15,6 +15,22 @@ enum APIKeyStore {
     /// copies behind that this one can't read; only the newest is tried, so
     /// those never bring up a password prompt.
     static func load(_ provider: AIProvider) -> String? {
+        #if os(iOS)
+        // iOS has no item references for passwords (the Mac way below finds
+        // nothing there), and only this app's own copy to read.
+        var data: AnyObject?
+        let lookup: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: service(provider),
+            kSecAttrAccount as String: account,
+            kSecReturnData as String: true,
+            kSecMatchLimit as String: kSecMatchLimitOne,
+        ]
+        guard SecItemCopyMatching(lookup as CFDictionary, &data) == errSecSuccess,
+              let data = data as? Data, let key = String(data: data, encoding: .utf8), !key.isEmpty
+        else { return nil }
+        return key
+        #else
         var result: AnyObject?
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
@@ -39,6 +55,7 @@ enum APIKeyStore {
             }
         }
         return nil
+        #endif
     }
 
     @discardableResult
