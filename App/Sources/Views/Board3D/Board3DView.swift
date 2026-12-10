@@ -281,6 +281,12 @@ struct Board3DView: View {
         PointerInput.Events(
             down: { location, modifiers, clickCount in
                 flight?.cancel()
+                // While Claude works the board can be turned and zoomed,
+                // but nothing on it changes: Claude's edit would replace it.
+                if editor.aiActivity != nil {
+                    if let camera { gesture = modifiers.contains(.shift) ? .pan(from: camera) : .orbit(from: camera) }
+                    return
+                }
                 if editor.tool == .dimension {
                     dimensionInput = nil
                     if let target = dimensionLabel(at: location, in: size) {
@@ -344,6 +350,7 @@ struct Board3DView: View {
                 }
                 if !dragged {
                     if case .refused? = gesture { return }
+                    if editor.aiActivity != nil { return }
                     if editor.tool == .dimension {
                         pickDimensionFeature(at: location, in: size)
                         return

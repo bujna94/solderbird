@@ -307,6 +307,12 @@ struct EditorView: View {
             .onChange(of: showsInspector) { _, shows in
                 if shows && !isCompact && !roomForBothCards(proxy.size.width) { showsLibrary = false }
             }
+            // Claude's questions about a new plan live in the inspector,
+            // which on a phone is a sheet: bring it up, half height, so
+            // they're seen.
+            .onChange(of: editor.design.intent.decisions.map(\.id)) { old, new in
+                if isCompact && !new.isEmpty && new != old && editor.aiActivity == nil { showsInspector = true }
+            }
             // A part placed from the library sheet shows on the board.
             .onChange(of: editor.design.parts.count) { old, new in
                 if isCompact && new > old { showsLibrary = false }
@@ -379,7 +385,8 @@ struct EditorView: View {
             }
         }
         // While Claude works on the board, edits would be overwritten.
-        .allowsHitTesting(editor.aiActivity == nil)
+        // The 3D view still turns and zooms, and changes nothing.
+        .allowsHitTesting(editor.aiActivity == nil || editor.viewMode == .board3D)
     }
 
     /// The open space between the cards, holding what floats over the board.
@@ -437,7 +444,7 @@ struct EditorView: View {
     @ViewBuilder
     private var claudeBar: some View {
         if editor.aiActivity != nil {
-            AIActivityBar(editor: editor)
+            AIActivityBar(editor: editor, describeCardShowing: editor.showsDescribePanel && showsInspector)
         } else if showsAskBar {
             AskClaudeBar(editor: editor, showsTalk: isCompact)
                 .transition(.opacity)

@@ -4,9 +4,12 @@ import SwiftUI
 /// Progress of Start (or any AI step outside the Describe card), with Cancel.
 struct AIActivityBar: View {
     let editor: EditorModel
+    /// The Describe card is on screen, showing the progress itself. On
+    /// iPhone it lives in a sheet, so it can be "open" without showing.
+    var describeCardShowing: Bool
 
     var body: some View {
-        if let activity = editor.aiActivity, !editor.showsDescribePanel {
+        if let activity = editor.aiActivity, !describeCardShowing {
             HStack(spacing: Theme.Spacing.regular) {
                 ProgressView()
                     .controlSize(.small)
