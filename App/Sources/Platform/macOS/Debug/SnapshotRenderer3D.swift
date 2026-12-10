@@ -9,8 +9,10 @@ extension SnapshotRunner {
     /// Renders the 3D scene offscreen with `RealityRenderer`, so the 3D view
     /// can be checked without a window. `orbit` turns the camera around the
     /// board (radians).
-    static func render3D(_ design: Design, library: PartLibrary, orbit: Double, elevation: Float? = nil, markers showMarkers: Bool = true, to url: URL) async throws {
-        let width = 1600, height = 1000
+    /// `side` frames it as the 3D view frames a new board, from the front
+    /// corner; `size` is the picture's, in pixels.
+    static func render3D(_ design: Design, library: PartLibrary, orbit: Double, elevation: Float? = nil, side: Bool = false, size pixels: CGSize = CGSize(width: 1600, height: 1000), markers showMarkers: Bool = true, to url: URL) async throws {
+        let width = Int(pixels.width), height = Int(pixels.height)
         guard let device = MTLCreateSystemDefaultDevice() else { return }
 
         let scene = Board3DScene(library: library)
@@ -30,9 +32,11 @@ extension SnapshotRunner {
         renderer.entities.append(key)
 
         // The same camera the 3D view starts with, turned by `orbit`.
-        var orbitCamera = Board3DView.fittingCamera(for: design, in: CGSize(width: width, height: height))
-        orbitCamera.azimuth = Float(orbit)
-        if let elevation { orbitCamera.elevation = elevation }
+        var orbitCamera = Board3DView.fittingCamera(for: design, in: CGSize(width: width, height: height), side: side)
+        if !side {
+            orbitCamera.azimuth = Float(orbit)
+            if let elevation { orbitCamera.elevation = elevation }
+        }
         let camera = PerspectiveCamera()
         camera.camera.fieldOfViewInDegrees = orbitCamera.fieldOfView
         camera.transform = orbitCamera.transform

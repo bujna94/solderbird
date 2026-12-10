@@ -389,7 +389,7 @@ enum SnapshotRunner {
             try? JSONEncoder().encode(design).write(to: directory.appending(path: "routed.json"))
         }
         var windows: [(String, NSWindow)] = []
-        for (name, mode) in [("board", EditorModel.ViewMode.board2D), ("schematic", .schematic)] {
+        for (name, mode) in [("board", EditorModel.ViewMode.board2D), ("board-3d", .board3D), ("schematic", .schematic)] {
             let editor = EditorModel(document: PCBDocument(design: design))
             editor.viewMode = mode
             let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 1600, height: 1000), styleMask: [.titled], backing: .buffered, defer: false)
@@ -402,6 +402,14 @@ enum SnapshotRunner {
             let library = EditorModel(document: PCBDocument(design: design)).library
             for (name, orbit, elevation) in [("3d-front", 0.0, Float(0.85)), ("3d-angle", 0.7, Float(0.6)), ("3d-top", 0.0, Float(1.5))] {
                 try? await render3D(design, library: library, orbit: orbit, elevation: elevation, markers: false, to: directory.appending(path: "\(name).png"))
+            }
+            // As the 3D view shows a new board, at the size of its pane in a
+            // 1600 × 1000 window at 2×; for pictures of the whole window.
+            if let size = ProcessInfo.processInfo.arguments.firstIndex(of: "--pane").flatMap({ index -> CGSize? in
+                let values = ProcessInfo.processInfo.arguments.dropFirst(index + 1).prefix(2).compactMap(Double.init)
+                return values.count == 2 ? CGSize(width: values[0], height: values[1]) : nil
+            }) {
+                try? await render3D(design, library: library, orbit: 0, side: true, size: size, markers: false, to: directory.appending(path: "3d-side.png"))
             }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 12) {
