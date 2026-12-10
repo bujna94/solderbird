@@ -171,13 +171,14 @@ ul.ticks li::before { content: ""; position: absolute; left: 2px; top: .3em; wid
 .devices ul.ticks li { color: var(--night-ink-2); }
 .devices ul.ticks li::before { background-color: rgba(241, 34, 117, .2); }
 .devices { grid-template-columns: 1fr 1.05fr; }
-.pair { position: relative; padding-bottom: 8px; }
+.pair { position: relative; padding-bottom: 40px; }
 .tablet {
-  width: 80%; margin-left: auto; border-radius: 30px; padding: 11px; background: #0b0b0d;
+  width: 92%; margin-left: auto; border-radius: 26px; padding: 10px; background: #0b0b0d;
   box-shadow: var(--deep), inset 0 0 0 1.5px #3a3a40;
 }
-.tablet img { border-radius: 20px; }
-.devices .pair .phone { position: absolute; left: 0; right: auto; bottom: 0; width: 36%; min-width: 0; }
+.tablet img { border-radius: 17px; }
+.devices .pair .phone { position: absolute; left: 0; right: auto; bottom: 0; width: 25%; min-width: 0; border-radius: 26px; padding: 7px; }
+.devices .pair .phone img { border-radius: 20px; }
 .soon { display: inline-block; margin-top: 22px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); color: var(--night-ink-2); font-size: 14px; font-weight: 600; }
 
 .cta { text-align: center; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 28px; padding: 64px 24px; }
@@ -206,7 +207,8 @@ footer a { color: var(--ink-3); }
   .pair { max-width: 440px; margin: 0 auto; width: 100%; }
   .tablet { border-radius: 22px; padding: 7px; }
   .tablet img { border-radius: 15px; }
-  .devices .pair .phone { border-radius: 20px; padding: 5px; }
+  .devices .pair .phone { border-radius: 16px; padding: 4px; }
+  .devices .pair .phone img { border-radius: 12px; }
   .phone { right: -6px; bottom: 36px; width: 30%; min-width: 0; border-radius: 22px; padding: 5px; }
   .phone img { border-radius: 18px; }
   nav a.hide-sm { display: none; }
@@ -379,7 +381,7 @@ footer a { color: var(--ink-3); }
           <span class="soon">Coming soon to the App Store</span>
         </div>
         <div class="pair">
-          <div class="tablet"><img src="/img/ipad-3d.jpg" width="1000" height="1439" loading="lazy" alt="Solderbird on iPad: a robot controller board in 3D beside Claude's questions about it"></div>
+          <div class="tablet"><img src="/img/ipad-3d.jpg" width="1200" height="834" loading="lazy" alt="Solderbird on iPad: a robot controller board in 3D beside Claude's questions about it"></div>
           <div class="phone"><img src="/img/iphone-3d.jpg" width="640" height="1391" loading="lazy" alt="Solderbird on iPhone: the stepper driver board in 3D"></div>
         </div>
       </div>
