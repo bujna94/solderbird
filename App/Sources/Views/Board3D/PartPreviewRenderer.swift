@@ -60,7 +60,7 @@ final class PartPreviewRenderer {
         let patchWidth = max(bounds.extents.x, 4) + margin * 2
         let patchDepth = max(bounds.extents.y, 4) + margin * 2
         var mask = PhysicallyBasedMaterial()
-        mask.baseColor = .init(tint: PlatformColor(srgbRed: 0.10, green: 0.36, blue: 0.20, alpha: 1))
+        mask.baseColor = .init(tint: Theme.Board.soldermask(.black))
         mask.roughness = .init(floatLiteral: 0.42)
         let patch = ModelEntity(
             mesh: .generateBox(width: patchWidth, height: patchDepth, depth: 1.6, cornerRadius: 0.15),

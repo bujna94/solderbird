@@ -35,7 +35,8 @@ struct FootprintThumbnail: View {
         ) else { return PlatformImage() }
         context.scaleBy(x: pixelScale, y: pixelScale)
 
-        context.setFillColor(Theme.Board.soldermask.cgColor)
+        // Black, as new boards are.
+        context.setFillColor(Theme.Board.soldermask(.black).cgColor)
         context.fill(CGRect(x: 0, y: 0, width: size, height: size))
 
         let bounds = footprint.outline.bounds
@@ -47,7 +48,7 @@ struct FootprintThumbnail: View {
         let center = bounds.center
         let origin = CGPoint(x: size / 2 - center.x.millimeters * scale, y: size / 2 - center.y.millimeters * scale)
 
-        var renderer = CanvasRenderer(context: context, scale: scale, origin: origin)
+        var renderer = CanvasRenderer(context: context, scale: scale, origin: origin, mask: .black)
         // Holes show light, as a drilled board held up to the light does.
         renderer.holeColor = Theme.Canvas.lightBackground
         renderer.drawPart(footprint, reference: "", placement: Placement(), state: .init())
