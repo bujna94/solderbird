@@ -14,8 +14,12 @@ struct ContentView: View {
     private var talkInAskBar: Bool {
         sizeClass == .compact && editor.aiActivity == nil
     }
+    /// A phone: the bottom bar does the describing, and the inspector is
+    /// a sheet.
+    private var isCompact: Bool { sizeClass == .compact }
     #else
     private let talkInAskBar = false
+    private let isCompact = false
     #endif
     #if os(iOS)
     private static let toolsInMenu = true
@@ -107,9 +111,17 @@ struct ContentView: View {
                 .tint(listening ? .accentColor : nil)
                 .help(listening ? "Stop listening" : "Talk to \(AISettings.shared.assistantName): say what to change, as you'd type it")
         } }
-        ToolbarItem(placement: .primaryAction) {
-            Button { editor.showsDescribePanel.toggle() } label: { RoundIcon("Describe", systemImage: "text.bubble") }
-                .help(editor.design.parts.isEmpty ? "Describe the board and let \(AISettings.shared.assistantName) plan it" : "Tell \(AISettings.shared.assistantName) what to change on the board")
+        if isCompact {
+            // The board's settings (or the selection's) and Claude's
+            // questions, in a sheet.
+            ToolbarItem(placement: .primaryAction) {
+                Button { showsInspector.toggle() } label: { RoundIcon("Settings", systemImage: "slider.horizontal.3") }
+            }
+        } else {
+            ToolbarItem(placement: .primaryAction) {
+                Button { editor.showsDescribePanel.toggle() } label: { RoundIcon("Describe", systemImage: "text.bubble") }
+                    .help(editor.design.parts.isEmpty ? "Describe the board and let \(AISettings.shared.assistantName) plan it" : "Tell \(AISettings.shared.assistantName) what to change on the board")
+            }
         }
         ToolbarItem(placement: .primaryAction) {
             Button {
@@ -153,10 +165,12 @@ struct ContentView: View {
                 .disabled(editor.isUploadingOrder)
                 .help("Send the board to PCBWay and open the order page")
         }
-        ToolbarSpacer(.fixed, placement: .primaryAction)
-        ToolbarItem(placement: .primaryAction) {
-            Button { showsInspector.toggle() } label: { RoundIcon("Inspector", systemImage: "sidebar.trailing") }
-                .help("Show or hide the inspector")
+        if !isCompact {
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+            ToolbarItem(placement: .primaryAction) {
+                Button { showsInspector.toggle() } label: { RoundIcon("Inspector", systemImage: "sidebar.trailing") }
+                    .help("Show or hide the inspector")
+            }
         }
     }
 }
@@ -285,7 +299,8 @@ struct EditorView: View {
             .animation(.spring(duration: 0.35), value: showsInspector)
             // The description lives in the inspector.
             .onChange(of: editor.showsDescribePanel, initial: true) { _, shows in
-                if shows { showsInspector = true }
+                // On a phone the bottom bar describes; no sheet for it.
+                if shows && !isCompact { showsInspector = true }
             }
             .onChange(of: showsInspector && showsConversation, initial: true) { _, shows in
                 editor.showsConversation = shows
@@ -357,18 +372,19 @@ struct EditorView: View {
 
     /// The inspector card's contents as a sheet: the description or the
     /// conversation, then the selection's settings.
+    /// On a phone the bar along the bottom describes the board, so the
+    /// sheet has the conversation (with Claude's questions), once there is
+    /// one, over the settings.
     private var compactInspector: some View {
-        VStack(spacing: 0) {
-            if editor.showsDescribePanel {
-                DescribePanel(editor: editor)
-                Divider()
-            } else if showsConversation {
+        let talking = !editor.conversation.isEmpty || !editor.design.intent.decisions.isEmpty
+        return VStack(spacing: 0) {
+            if talking {
                 ClaudeConversationPanel(editor: editor)
                     .frame(maxHeight: .infinity)
                 Divider()
             }
             inspector
-                .frame(maxHeight: showsConversation || editor.showsDescribePanel ? 280 : .infinity)
+                .frame(maxHeight: talking ? 280 : .infinity)
         }
     }
 
