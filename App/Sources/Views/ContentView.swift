@@ -246,6 +246,10 @@ struct EditorView: View {
     /// over the board, so it's fitted between them.
     @State private var topControlsHeight: CGFloat = 0
     @State private var bottomControlsHeight: CGFloat = 0
+    #if os(iOS)
+    @State private var librarySheetSize = Self.sheetTall
+    @State private var inspectorSheetSize = Self.sheetTall
+    #endif
 
     static let libraryWidth: CGFloat = 280
     static let inspectorWidth: CGFloat = 310
@@ -328,20 +332,24 @@ struct EditorView: View {
             .onChange(of: editor.design.intent.decisions.map(\.id)) { old, new in
                 if isCompact && !new.isEmpty && new != old && editor.aiActivity == nil { showsInspector = true }
             }
+            // Each time a sheet comes up, it's three quarters tall; half
+            // is a swipe down.
+            .onChange(of: showsLibrary) { _, shows in if shows { librarySheetSize = Self.sheetTall } }
+            .onChange(of: showsInspector) { _, shows in if shows { inspectorSheetSize = Self.sheetTall } }
             // A part placed from the library sheet shows on the board.
             .onChange(of: editor.design.parts.count) { old, new in
                 if isCompact && new > old { showsLibrary = false }
             }
             .sheet(isPresented: Binding(get: { isCompact && showsLibrary }, set: { showsLibrary = $0 })) {
                 LibrarySidebar(editor: editor)
-                    .presentationDetents([.medium, Self.sheetTall])
+                    .presentationDetents([.medium, Self.sheetTall], selection: $librarySheetSize)
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
                     // A swipe down shrinks the sheet before it scrolls.
                     .presentationContentInteraction(.resizes)
             }
             .sheet(isPresented: Binding(get: { isCompact && showsInspector }, set: { showsInspector = $0 })) {
                 compactInspector
-                    .presentationDetents([.medium, Self.sheetTall])
+                    .presentationDetents([.medium, Self.sheetTall], selection: $inspectorSheetSize)
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
                     // A swipe down shrinks the sheet before it scrolls.
                     .presentationContentInteraction(.resizes)
