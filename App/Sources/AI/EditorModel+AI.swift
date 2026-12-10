@@ -7,7 +7,14 @@ struct AIActivity: Equatable {
     var title: String
     /// The latest sentence of Claude's reasoning summary.
     var detail = ""
-    fileprivate var buffer = ""
+    private var buffer = ""
+
+    // Written out: with a private property, older compilers make the
+    // memberwise initializer private too.
+    init(title: String, detail: String = "") {
+        self.title = title
+        self.detail = detail
+    }
 
     mutating func absorb(_ event: ClaudeStreamEvent) {
         switch event {

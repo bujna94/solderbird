@@ -9,6 +9,15 @@ struct ContentView: View {
     @State private var showsInspector = true
     @Environment(\.undoManager) private var undoManager
     #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+    /// On iPhone, Talk is in the Ask bar while it shows.
+    private var talkInAskBar: Bool {
+        sizeClass == .compact && editor.aiActivity == nil && !editor.showsDescribePanel && !editor.design.parts.isEmpty && !editor.showsConversation
+    }
+    #else
+    private let talkInAskBar = false
+    #endif
+    #if os(iOS)
     private static let toolsInMenu = true
     #else
     private static let toolsInMenu = false
@@ -92,12 +101,12 @@ struct ContentView: View {
             .accessibilityLabel("Layer")
             .help("The side you're working on: new tracks and parts go here, and the other side is faded (in 3D, the board turns over)")
         }
-        ToolbarItem(placement: .primaryAction) {
+        if !talkInAskBar { ToolbarItem(placement: .primaryAction) {
             let listening = editor.voice.isOn
             Button { editor.voice.toggle() } label: { RoundIcon(listening ? "Listening" : "Talk", systemImage: listening ? "mic.fill" : "mic") }
                 .tint(listening ? .accentColor : nil)
                 .help(listening ? "Stop listening" : "Talk to \(AISettings.shared.assistantName): say what to change, as you'd type it")
-        }
+        } }
         ToolbarItem(placement: .primaryAction) {
             Button { editor.showsDescribePanel.toggle() } label: { RoundIcon("Describe", systemImage: "text.bubble") }
                 .help(editor.design.parts.isEmpty ? "Describe the board and let \(AISettings.shared.assistantName) plan it" : "Tell \(AISettings.shared.assistantName) what to change on the board")
@@ -219,6 +228,10 @@ struct EditorView: View {
     #endif
     /// A library part being dragged over the 2D board.
     @State private var draggedPart: LibraryPart?
+    /// How far the view switcher and the controls along the bottom reach
+    /// over the board, so it's fitted between them.
+    @State private var topControlsHeight: CGFloat = 0
+    @State private var bottomControlsHeight: CGFloat = 0
 
     static let libraryWidth: CGFloat = 280
     static let inspectorWidth: CGFloat = 310
@@ -226,7 +239,7 @@ struct EditorView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let insets = boardInsets(top: proxy.safeAreaInsets.top)
+            let insets = boardInsets(top: proxy.safeAreaInsets.top, bottom: proxy.safeAreaInsets.bottom)
             ZStack {
                 canvas(insets: insets)
                     .ignoresSafeArea()
@@ -316,12 +329,17 @@ struct EditorView: View {
     }
 
     /// The part of the window the cards and toolbar leave clear, where
-    /// fitting puts the board.
-    private func boardInsets(top: CGFloat) -> EdgeInsets {
-        EdgeInsets(
-            top: top + Theme.Spacing.regular,
+    /// fitting puts the board: clear of the controls above and below it, as
+    /// far from the top as from the bottom so it sits in the middle.
+    private func boardInsets(top: CGFloat, bottom: CGFloat) -> EdgeInsets {
+        let vertical = max(
+            top + Theme.Spacing.tight + topControlsHeight + Theme.Spacing.small,
+            bottom + Self.margin + bottomControlsHeight + Theme.Spacing.small
+        )
+        return EdgeInsets(
+            top: vertical,
             leading: showsLibrary && !isCompact ? Self.libraryWidth + 2 * Self.margin : 0,
-            bottom: 0,
+            bottom: vertical,
             trailing: showsInspector && !isCompact ? Self.inspectorWidth + 2 * Self.margin : 0
         )
     }
@@ -371,11 +389,13 @@ struct EditorView: View {
             .overlay(alignment: .top) {
                 VStack(spacing: Theme.Spacing.small) {
                     ViewModeSwitcher(editor: editor)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topControlsHeight = $0 }
                     NoticeBanner(editor: editor)
                 }
             }
             .overlay(alignment: .bottom) {
                 bottomControls
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomControlsHeight = $0 }
             }
             .animation(.spring(duration: 0.35), value: editor.aiActivity == nil)
     }
@@ -399,8 +419,8 @@ struct EditorView: View {
                         .padding(.horizontal, 170)
                 }
                 VStack(alignment: .leading, spacing: Theme.Spacing.small) {
-                    claudeBar
                     ProblemsBadge(editor: editor)
+                    claudeBar
                 }
             }
         }
@@ -408,12 +428,16 @@ struct EditorView: View {
         .animation(.spring(duration: 0.3), value: editor.voice.isOn)
     }
 
+    private var showsAskBar: Bool {
+        editor.aiActivity == nil && !editor.showsDescribePanel && !editor.design.parts.isEmpty && !(showsInspector && showsConversation)
+    }
+
     @ViewBuilder
     private var claudeBar: some View {
         if editor.aiActivity != nil {
             AIActivityBar(editor: editor)
-        } else if !editor.showsDescribePanel && !editor.design.parts.isEmpty && !(showsInspector && showsConversation) {
-            AskClaudeBar(editor: editor)
+        } else if showsAskBar {
+            AskClaudeBar(editor: editor, showsTalk: isCompact)
                 .transition(.opacity)
         }
     }

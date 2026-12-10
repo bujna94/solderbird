@@ -14,6 +14,9 @@ struct AskClaudeBar: View {
 
     @Bindable var editor: EditorModel
     var style = Style.floating
+    /// The Talk button, beside Send; on iPhone, where the toolbar has no
+    /// room for it.
+    var showsTalk = false
     @FocusState private var isEditing: Bool
 
     var body: some View {
@@ -28,6 +31,18 @@ struct AskClaudeBar: View {
                 .focused($isEditing)
                 .returnToSubmit(send)
                 .onEscape { isEditing = false }
+            if showsTalk {
+                let listening = editor.voice.isOn
+                Button { editor.voice.toggle() } label: {
+                    Image(systemName: listening ? "mic.fill" : "mic")
+                        .font(.title3)
+                        .frame(width: 28, height: 28)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(listening ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                .accessibilityLabel(listening ? "Stop listening" : "Talk")
+            }
             Button(action: send) {
                 Image(systemName: "arrow.up.circle.fill")
                     .font(.title2)

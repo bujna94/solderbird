@@ -956,6 +956,7 @@ enum SnapshotRunner {
             return
         }
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        PartThumbnail.isEnabled = false
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) { checkMenus() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { checkUndoNames() }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { checkInspectorWidths() }

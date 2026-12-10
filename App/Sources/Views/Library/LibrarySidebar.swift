@@ -264,7 +264,7 @@ private struct PartRow: View {
 
     var body: some View {
         HStack(spacing: Theme.Spacing.small) {
-            FootprintThumbnail(footprint: part.footprint)
+            PartThumbnail(part: part, library: editor.library)
             VStack(alignment: .leading, spacing: 1) {
                 Text(part.name)
                     .lineLimit(1)
@@ -301,7 +301,7 @@ private struct PartRow: View {
         }
         .draggable(BoardCanvasView.libraryDragPrefix + part.id) {
             HStack {
-                FootprintThumbnail(footprint: part.footprint, size: 44)
+                PartThumbnail(part: part, library: editor.library, size: 44)
                 Text(part.name)
             }
             .padding(6)
