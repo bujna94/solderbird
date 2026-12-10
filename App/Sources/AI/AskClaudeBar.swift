@@ -3,7 +3,8 @@ import SwiftUI
 
 /// "Ask Claude to change something…": a follow-up request for the board as
 /// it is, such as "add a buzzer on GPIO 4" or "put the buttons on the left
-/// edge".
+/// edge". On an empty board it's where the board is described instead, and
+/// Claude plans it.
 struct AskClaudeBar: View {
     enum Style {
         /// Floating over the board.
@@ -24,7 +25,7 @@ struct AskClaudeBar: View {
             Image(systemName: "sparkles")
                 .foregroundStyle(.tint)
             // In a form the title would become a label beside the field.
-            TextField("Ask \(assistant)", text: $editor.requestDraft, prompt: Text("Ask \(assistant) to change something…"), axis: .vertical)
+            TextField("Ask \(assistant)", text: $editor.requestDraft, prompt: Text(isEmptyBoard ? "Describe your board…" : "Ask \(assistant) to change something…"), axis: .vertical)
                 .labelsHidden()
                 .textFieldStyle(.plain)
                 .lineLimit(1...5)
@@ -70,13 +71,21 @@ struct AskClaudeBar: View {
 
     private var assistant: String { AISettings.shared.assistantName }
 
+    private var isEmptyBoard: Bool { editor.design.parts.isEmpty }
+
     private var canSend: Bool {
         !editor.requestDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
     private func send() {
+        guard canSend else { return }
         // Not sent (no API key yet, say): what was typed stays.
-        guard canSend, editor.askClaude(editor.requestDraft) else { return }
+        if isEmptyBoard {
+            editor.planBoard(from: editor.requestDraft)
+            guard editor.aiActivity != nil else { return }
+        } else {
+            guard editor.askClaude(editor.requestDraft) else { return }
+        }
         editor.requestDraft = ""
         isEditing = false
     }

@@ -12,7 +12,7 @@ struct ContentView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     /// On iPhone, Talk is in the Ask bar while it shows.
     private var talkInAskBar: Bool {
-        sizeClass == .compact && editor.aiActivity == nil && !editor.showsDescribePanel && !editor.design.parts.isEmpty && !editor.showsConversation
+        sizeClass == .compact && editor.aiActivity == nil
     }
     #else
     private let talkInAskBar = false
@@ -428,8 +428,10 @@ struct EditorView: View {
         .animation(.spring(duration: 0.3), value: editor.voice.isOn)
     }
 
+    /// Always, unless Claude is working (its progress shows there
+    /// instead) or the conversation beside the board has its own field.
     private var showsAskBar: Bool {
-        editor.aiActivity == nil && !editor.showsDescribePanel && !editor.design.parts.isEmpty && !(showsInspector && showsConversation)
+        editor.aiActivity == nil && (isCompact || !(showsInspector && showsConversation))
     }
 
     @ViewBuilder
