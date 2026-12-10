@@ -82,21 +82,34 @@ final class VoiceTalk {
             guard await Self.allowed() else {
                 guard generation == mine else { return }
                 state = .off
-                editor.show("Talk needs the microphone and speech recognition. Allow Solderbird both in System Settings › Privacy & Security.")
+                editor.show(Self.message(mac: "Talk needs the microphone and speech recognition. Allow Solderbird both in System Settings › Privacy & Security.", touch: "Talk needs the microphone and speech recognition. Allow Solderbird both in Settings › Apps › Solderbird."))
                 return
             }
             guard generation == mine else { return }
             guard let recognizer = Self.recognizer() else {
                 state = .off
-                editor.show("Speech recognition on this Mac isn’t available for your language. In System Settings › Keyboard › Dictation, choose a language to download, then try again.")
+                editor.show(Self.message(mac: "Speech recognition on this Mac isn’t available for your language. In System Settings › Keyboard › Dictation, choose a language to download, then try again.", touch: "Speech recognition on this device isn’t available for your language. In Settings › General › Keyboard, turn on Dictation for it, then try again."))
                 return
             }
             self.recognizer = recognizer
+            #if os(iOS)
+            // Record and play together, replies from the speaker rather
+            // than the earpiece.
+            do {
+                let session = AVAudioSession.sharedInstance()
+                try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
+                try session.setActive(true)
+            } catch {
+                state = .off
+                editor.show("The microphone couldn’t start: \(error.localizedDescription)")
+                return
+            }
+            #endif
             let input = audio.inputNode
             let format = input.outputFormat(forBus: 0)
             guard format.sampleRate > 0, format.channelCount > 0 else {
                 state = .off
-                editor.show("There’s no microphone to listen with. Connect one, or choose one in System Settings › Sound.")
+                editor.show(Self.message(mac: "There’s no microphone to listen with. Connect one, or choose one in System Settings › Sound.", touch: "There’s no microphone to listen with."))
                 return
             }
             do {
@@ -134,6 +147,9 @@ final class VoiceTalk {
         awaitingJob = false
         partial = ""
         state = .off
+        #if os(iOS)
+        try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        #endif
     }
 
     /// Whether the person allowed the microphone and speech recognition,
@@ -141,15 +157,21 @@ final class VoiceTalk {
     private static func allowed() async -> Bool {
         var speech = SFSpeechRecognizer.authorizationStatus()
         if speech == .notDetermined {
-            speech = await withCheckedContinuation { continuation in
-                SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
-            }
+            speech = await requestSpeechAuthorization()
         }
         guard speech == .authorized else { return false }
         switch AVCaptureDevice.authorizationStatus(for: .audio) {
         case .authorized: return true
         case .notDetermined: return await AVCaptureDevice.requestAccess(for: .audio)
         default: return false
+        }
+    }
+
+    /// Made outside the main actor: the answer comes back on another queue,
+    /// and a main-actor closure there stops the app.
+    private nonisolated static func requestSpeechAuthorization() async -> SFSpeechRecognizerAuthorizationStatus {
+        await withCheckedContinuation { continuation in
+            SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
         }
     }
 
@@ -162,6 +184,14 @@ final class VoiceTalk {
             }
         }
         return nil
+    }
+
+    private static func message(mac: String, touch: String) -> String {
+        #if os(macOS)
+        mac
+        #else
+        touch
+        #endif
     }
 
     /// Starts on a new sentence.
