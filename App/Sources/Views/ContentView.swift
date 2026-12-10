@@ -334,13 +334,17 @@ struct EditorView: View {
             }
             .sheet(isPresented: Binding(get: { isCompact && showsLibrary }, set: { showsLibrary = $0 })) {
                 LibrarySidebar(editor: editor)
-                    .presentationDetents([.medium, .large])
+                    .presentationDetents([.medium, Self.sheetTall])
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+                    // A swipe down shrinks the sheet before it scrolls.
+                    .presentationContentInteraction(.resizes)
             }
             .sheet(isPresented: Binding(get: { isCompact && showsInspector }, set: { showsInspector = $0 })) {
                 compactInspector
-                    .presentationDetents([.medium, .large])
+                    .presentationDetents([.medium, Self.sheetTall])
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+                    // A swipe down shrinks the sheet before it scrolls.
+                    .presentationContentInteraction(.resizes)
             }
             #endif
         }
@@ -387,6 +391,11 @@ struct EditorView: View {
                 .frame(maxHeight: talking ? 280 : .infinity)
         }
     }
+
+    #if os(iOS)
+    /// The sheets' tall size: three quarters, leaving the board in view.
+    private static let sheetTall = PresentationDetent.fraction(0.75)
+    #endif
 
     private func canvas(insets: EdgeInsets) -> some View {
         ZStack {
