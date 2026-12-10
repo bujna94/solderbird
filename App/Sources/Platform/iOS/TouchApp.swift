@@ -150,6 +150,14 @@ private struct TouchDesignView: View {
             if phase != .active { store.save() }
         }
         .onReceive(NotificationCenter.default.publisher(for: .showSettings)) { _ in showsSettings = true }
+        #if DEBUG
+        // `-settings YES` opens Settings, for screenshots.
+        .task {
+            guard UserDefaults.standard.bool(forKey: "settings") else { return }
+            try? await Task.sleep(for: .seconds(1))
+            showsSettings = true
+        }
+        #endif
         .sheet(isPresented: $showsSettings) {
             NavigationStack {
                 SettingsView()

@@ -26,7 +26,7 @@ struct SettingsView: View {
             } header: {
                 Text("Model")
             } footer: {
-                Text("AI features call the chosen model directly from your Mac with your own key, and usage is billed to that provider. Your design goes only to that provider, and only when you use an AI feature. The prompts were tuned on Claude Opus 5.5; other models work too and may plan differently.")
+                Text("AI features call the chosen model directly from your \(Self.device) with your own key, and usage is billed to that provider. Your design goes only to that provider, and only when you use an AI feature. The prompts were tuned on Claude Opus 5.5; other models work too and may plan differently.")
                     .foregroundStyle(.secondary)
             }
             APIKeySection(
@@ -45,9 +45,24 @@ struct SettingsView: View {
             )
         }
         .formStyle(.grouped)
+        #if os(macOS)
+        // A window as tall as its contents. On iPhone and iPad it's a
+        // sheet that scrolls; sized like this there it would be empty.
         .frame(width: 540)
         .fixedSize(horizontal: false, vertical: true)
+        #else
+        .navigationTitle("Settings")
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
         .task { await settings.refreshModels() }
+    }
+
+    private static var device: String {
+        #if os(macOS)
+        "Mac"
+        #else
+        UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
+        #endif
     }
 
     private var costNote: String {
@@ -74,7 +89,7 @@ private struct APIKeySection: View {
 
     var body: some View {
         Section(provider.company) {
-            LabeledContent("API key") {
+            if showsKeyRow { LabeledContent("API key") {
                 if settings.hasKey(provider) {
                     HStack {
                         Label("Saved in Keychain", systemImage: "checkmark.seal.fill")
@@ -82,6 +97,7 @@ private struct APIKeySection: View {
                         Button("Remove") { settings.setAPIKey(nil, for: provider) }
                     }
                 } else {
+                    #if os(macOS)
                     HStack {
                         SecureField(placeholder, text: $draft)
                             .frame(minWidth: 240)
@@ -89,8 +105,25 @@ private struct APIKeySection: View {
                         Button("Save", action: save)
                             .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
                     }
+                    #endif
+                }
+            } }
+            #if os(iOS)
+            // A phone has no room for the field beside its label: it gets
+            // a row of its own.
+            if !settings.hasKey(provider) {
+                HStack {
+                    SecureField(placeholder, text: $draft)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                        .submitLabel(.done)
+                        .onSubmit(save)
+                    Button("Save", action: save)
+                        .buttonStyle(.borderedProminent)
+                        .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
+            #endif
             if settings.saveFailed.contains(provider) {
                 Label("The Keychain didn't accept the key. It works until you quit; save it again after reopening the app.", systemImage: "exclamationmark.triangle.fill")
                     .font(.callout)
@@ -118,6 +151,16 @@ private struct APIKeySection: View {
                     .font(.callout)
             }
         }
+    }
+
+    /// On iPhone and iPad the field has its own row, so the label row
+    /// shows only once a key is saved.
+    private var showsKeyRow: Bool {
+        #if os(macOS)
+        true
+        #else
+        settings.hasKey(provider)
+        #endif
     }
 
     private func save() {
