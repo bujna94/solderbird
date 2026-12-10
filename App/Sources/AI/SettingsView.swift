@@ -89,41 +89,7 @@ private struct APIKeySection: View {
 
     var body: some View {
         Section(provider.company) {
-            if showsKeyRow { LabeledContent("API key") {
-                if settings.hasKey(provider) {
-                    HStack {
-                        Label("Saved in Keychain", systemImage: "checkmark.seal.fill")
-                            .foregroundStyle(.green)
-                        Button("Remove") { settings.setAPIKey(nil, for: provider) }
-                    }
-                } else {
-                    #if os(macOS)
-                    HStack {
-                        SecureField(placeholder, text: $draft)
-                            .frame(minWidth: 240)
-                            .onSubmit(save)
-                        Button("Save", action: save)
-                            .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
-                    }
-                    #endif
-                }
-            } }
-            #if os(iOS)
-            // A phone has no room for the field beside its label: it gets
-            // a row of its own.
-            if !settings.hasKey(provider) {
-                HStack {
-                    SecureField(placeholder, text: $draft)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled()
-                        .submitLabel(.done)
-                        .onSubmit(save)
-                    Button("Save", action: save)
-                        .buttonStyle(.borderedProminent)
-                        .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
-                }
-            }
-            #endif
+            keyRow
             if settings.saveFailed.contains(provider) {
                 Label("The Keychain didn't accept the key. It works until you quit; save it again after reopening the app.", systemImage: "exclamationmark.triangle.fill")
                     .font(.callout)
@@ -142,6 +108,7 @@ private struct APIKeySection: View {
                     }
                     Spacer()
                     Button("Refresh") { Task { await settings.refreshModels(for: provider) } }
+                        .buttonStyle(.borderless)
                         .disabled(settings.refreshing.contains(provider))
                 }
                 .font(.callout)
@@ -153,13 +120,58 @@ private struct APIKeySection: View {
         }
     }
 
-    /// On iPhone and iPad the field has its own row, so the label row
-    /// shows only once a key is saved.
-    private var showsKeyRow: Bool {
+    /// One row either way, the key saved or a field to enter it: a row
+    /// that comes and goes leaves its height behind on iPhone. Buttons are
+    /// borderless so a tap on the row presses only the one tapped.
+    @ViewBuilder
+    private var keyRow: some View {
         #if os(macOS)
-        true
+        LabeledContent("API key") {
+            if settings.hasKey(provider) {
+                HStack {
+                    savedLabel
+                    Button("Remove") { settings.setAPIKey(nil, for: provider) }
+                }
+            } else {
+                HStack {
+                    SecureField(placeholder, text: $draft)
+                        .frame(minWidth: 240)
+                        .onSubmit(save)
+                    Button("Save", action: save)
+                        .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
+                }
+            }
+        }
         #else
-        settings.hasKey(provider)
+        HStack {
+            if settings.hasKey(provider) {
+                savedLabel
+                Spacer()
+                Button("Remove", role: .destructive) { settings.setAPIKey(nil, for: provider) }
+                    .buttonStyle(.borderless)
+            } else {
+                SecureField(placeholder, text: $draft)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                    .submitLabel(.done)
+                    .onSubmit(save)
+                Button("Save", action: save)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(draft.trimmingCharacters(in: .whitespaces).isEmpty)
+            }
+        }
+        #endif
+    }
+
+    @ViewBuilder
+    private var savedLabel: some View {
+        // The Mac's row is already labelled "API key".
+        #if os(macOS)
+        Label("Saved in Keychain", systemImage: "checkmark.seal.fill")
+            .foregroundStyle(.green)
+        #else
+        Label("API key saved in Keychain", systemImage: "checkmark.seal.fill")
+            .foregroundStyle(.green)
         #endif
     }
 
