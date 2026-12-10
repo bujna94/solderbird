@@ -120,7 +120,7 @@ h1 { font-size: clamp(40px, 7.4vw, 82px); line-height: 1.02; letter-spacing: -.0
 h1 em { font-style: normal; background: linear-gradient(100deg, #ff4f97, #f12275 45%, #b45cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lede { font-size: clamp(17px, 2.3vw, 21px); color: var(--night-ink-2); max-width: 34em; margin: 0 auto 34px; }
 .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-.note { color: #8f8494; font-size: 14px; margin-top: 16px; }
+.note { color: #8f8494; font-size: 14px; margin-top: 16px; text-wrap: balance; }
 
 .stage { position: relative; margin: 64px auto 0; max-width: 1040px; padding-bottom: 72px; }
 .window { border-radius: 14px; overflow: hidden; background: #ececef; box-shadow: var(--deep); border: 1px solid rgba(255, 255, 255, .12); }
@@ -139,7 +139,7 @@ h1 em { font-style: normal; background: linear-gradient(100deg, #ff4f97, #f12275
 section { padding: 96px 0 0; }
 .eyebrow { color: var(--pink-ink); font-weight: 700; font-size: 14px; letter-spacing: .06em; text-transform: uppercase; margin: 0 0 10px; }
 h2 { font-size: clamp(30px, 4.4vw, 46px); letter-spacing: -.028em; line-height: 1.08; margin: 0 0 14px; }
-.sub { color: var(--ink-2); margin: 0 0 40px; max-width: 38em; font-size: 18.5px; }
+.sub { color: var(--ink-2); margin: 0 0 40px; max-width: 38em; font-size: 18.5px; text-wrap: pretty; }
 .center { text-align: center; }
 .center .sub { margin-left: auto; margin-right: auto; }
 
@@ -170,12 +170,20 @@ ul.ticks li::before { content: ""; position: absolute; left: 2px; top: .3em; wid
 .devices .sub { color: var(--night-ink-2); }
 .devices ul.ticks li { color: var(--night-ink-2); }
 .devices ul.ticks li::before { background-color: rgba(241, 34, 117, .2); }
-.devices .phone { position: static; width: 100%; }
+.devices { grid-template-columns: 1fr 1.05fr; }
+.pair { position: relative; padding-bottom: 8px; }
+.tablet {
+  width: 80%; margin-left: auto; border-radius: 30px; padding: 11px; background: #0b0b0d;
+  box-shadow: var(--deep), inset 0 0 0 1.5px #3a3a40;
+}
+.tablet img { border-radius: 20px; }
+.devices .pair .phone { position: absolute; left: 0; right: auto; bottom: 0; width: 36%; min-width: 0; }
 .soon { display: inline-block; margin-top: 22px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .18); color: var(--night-ink-2); font-size: 14px; font-weight: 600; }
 
 .cta { text-align: center; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 28px; padding: 64px 24px; }
 .cta img { width: 76px; height: 76px; border-radius: 18px; margin: 0 auto 22px; box-shadow: 0 12px 30px rgba(241, 34, 117, .3); }
-.cta .sub { margin-bottom: 30px; }
+.cta .sub { margin-bottom: 30px; text-wrap: balance; }
+.cta .sub .line { display: block; }
 
 footer { margin-top: 96px; border-top: 1px solid var(--line); padding: 28px 0 44px; color: var(--ink-3); font-size: 14px; }
 footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
@@ -195,7 +203,10 @@ footer a { color: var(--ink-3); }
   .split, .split.flip { grid-template-columns: 1fr; gap: 32px; }
   .split.flip > :first-child { order: 0; }
   .devices { grid-template-columns: 1fr; padding: 36px 24px; gap: 36px; }
-  .devices .phone { max-width: 260px; margin: 0 auto; }
+  .pair { max-width: 440px; margin: 0 auto; width: 100%; }
+  .tablet { border-radius: 22px; padding: 7px; }
+  .tablet img { border-radius: 15px; }
+  .devices .pair .phone { border-radius: 20px; padding: 5px; }
   .phone { right: -6px; bottom: 36px; width: 30%; min-width: 0; border-radius: 22px; padding: 5px; }
   .phone img { border-radius: 18px; }
   nav a.hide-sm { display: none; }
@@ -324,7 +335,7 @@ footer a { color: var(--ink-3); }
 
   <section>
     <div class="wrap split">
-      <div class="frame reveal"><img src="/img/board-3d.jpg" width="1400" height="875" loading="lazy" alt="A black stepper driver board in 3D: pin header, ULN2003A driver, LEDs and the motor connector"></div>
+      <div class="frame reveal"><img src="/img/board-3d.jpg" width="1400" height="875" loading="lazy" alt="A black robot controller board in 3D: a Raspberry Pi Compute Module 5, two stepper drivers with heatsinks, connectors and a USB-C port"></div>
       <div class="reveal">
         <p class="eyebrow">See it before you make it</p>
         <h2>Every part, in 3D</h2>
@@ -367,7 +378,10 @@ footer a { color: var(--ink-3); }
           </ul>
           <span class="soon">Coming soon to the App Store</span>
         </div>
-        <div class="phone"><img src="/img/iphone-3d.jpg" width="640" height="1391" loading="lazy" alt="Solderbird on iPhone: an ESP32 sensor board in 3D"></div>
+        <div class="pair">
+          <div class="tablet"><img src="/img/ipad-3d.jpg" width="1000" height="1439" loading="lazy" alt="Solderbird on iPad: a robot controller board in 3D beside Claude's questions about it"></div>
+          <div class="phone"><img src="/img/iphone-3d.jpg" width="640" height="1391" loading="lazy" alt="Solderbird on iPhone: the stepper driver board in 3D"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -377,7 +391,7 @@ footer a { color: var(--ink-3); }
       <div class="cta reveal">
         <img src="/img/icon.png" width="76" height="76" alt="">
         <h2>Design your first board tonight</h2>
-        <p class="sub">Solderbird is free software under the GNU GPL v3. Download it, read the code, or build it yourself.</p>
+        <p class="sub"><span class="line">Solderbird is free software under the GNU&nbsp;GPL&nbsp;v3.</span> <span class="line">Download it, read the code, or build it&nbsp;yourself.</span></p>
         <div class="actions">
           <a class="button primary" href="https://github.com/bujna94/solderbird/releases/latest">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.37 12.6c-.02-2.2 1.8-3.26 1.88-3.31-1.02-1.5-2.62-1.7-3.19-1.72-1.36-.14-2.65.8-3.34.8-.69 0-1.75-.78-2.88-.76-1.48.02-2.85.86-3.61 2.19-1.54 2.67-.39 6.62 1.1 8.79.73 1.06 1.6 2.25 2.74 2.2 1.1-.04 1.51-.71 2.84-.71 1.33 0 1.7.71 2.86.69 1.18-.02 1.93-1.08 2.65-2.14.84-1.23 1.18-2.42 1.2-2.48-.03-.01-2.3-.88-2.33-3.5zM14.2 6.13c.6-.73 1.01-1.74.9-2.75-.87.04-1.92.58-2.54 1.3-.56.65-1.05 1.68-.92 2.67.97.08 1.96-.49 2.56-1.22z"/></svg>
