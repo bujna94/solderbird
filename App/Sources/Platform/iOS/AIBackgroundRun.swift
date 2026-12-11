@@ -14,7 +14,11 @@ final class AIBackgroundRun {
 
     private var identifier: String?
     private var task: BGContinuedProcessingTask?
-    private var events = 0
+    private var startedAt = Date.now
+    /// Moves the progress on every second: a request can think for a long
+    /// while with nothing new to show, and iOS ends a task that looks
+    /// stalled.
+    private var ticker: Task<Void, Never>?
     private var lastSubtitle = Date.distantPast
     /// Stops the work when iOS ends the task early.
     private var onExpire: (() -> Void)?
@@ -23,7 +27,7 @@ final class AIBackgroundRun {
     func begin(title: String, onExpire: @escaping () -> Void) {
         finish()
         self.onExpire = onExpire
-        events = 0
+        startedAt = .now
         askForNotifications()
         guard let bundle = Bundle.main.bundleIdentifier else { return }
         let id = "\(bundle).ai.\(UUID().uuidString.prefix(8))"
@@ -58,27 +62,39 @@ final class AIBackgroundRun {
             task.setTaskCompleted(success: true)
             return
         }
-        task.progress.totalUnitCount = 100
-        task.progress.completedUnitCount = 2
+        task.progress.totalUnitCount = 1000
+        task.progress.completedUnitCount = 10
         task.expirationHandler = Self.expiry(for: id)
         self.task = task
+        ticker = Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                self?.tick()
+            }
+        }
+    }
+
+    /// How long a run takes isn't known: creeps toward the end, about
+    /// halfway at two minutes.
+    private func tick() {
+        guard let task else { return }
+        let elapsed = Date.now.timeIntervalSince(startedAt)
+        task.progress.completedUnitCount = Int64(950 - 940 * exp(-elapsed / 170))
     }
 
     private func expired(id: String) {
         guard identifier == id else { return }
         let stop = onExpire
         finish(success: false)
+        // On screen, the app runs anyway: only the background time is gone.
+        guard UIApplication.shared.applicationState != .active else { return }
         stop?()
         notify(title: "\(AISettings.shared.assistantName) stopped", body: "iOS ended the work while Solderbird was in the background. Your request is back in the bar: send it again.")
     }
 
-    /// Something happened: the task shows it's alive, or iOS takes it for
-    /// stalled and ends it.
+    /// What Claude is on, as the task's subtitle.
     func progressed(_ detail: String) {
         guard let task else { return }
-        events += 1
-        // Creeps toward the end; how long a run takes isn't known.
-        task.progress.completedUnitCount = Int64(95 - 93 * pow(0.997, Double(events)))
         if Date.now.timeIntervalSince(lastSubtitle) > 1, !detail.isEmpty {
             lastSubtitle = .now
             task.updateTitle(task.title, subtitle: String(detail.suffix(80)))
@@ -100,8 +116,10 @@ final class AIBackgroundRun {
     }
 
     private func finish(success: Bool = true) {
+        ticker?.cancel()
+        ticker = nil
         if let task {
-            task.progress.completedUnitCount = 100
+            task.progress.completedUnitCount = task.progress.totalUnitCount
             task.setTaskCompleted(success: success)
         }
         task = nil
