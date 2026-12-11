@@ -509,6 +509,24 @@ struct BulkImport {
 
     // MARK: - 3D
 
+    /// For footprints whose model KiCad doesn't publish: the module maker's
+    /// model, or a published one of the same body. Returns how many of each.
+    mutating func substituteModels(_ siblings: SiblingModels) -> (makers: Int, standIns: Int) {
+        var makers = 0, standIns = 0
+        for (index, model) in stepModels where !siblings.isPublished(model.path) {
+            if let maker = ThirdPartyModels.forFootprints[footprints[index].id] {
+                stepModels[index] = (maker, ModelReference(name: modelName(maker)))
+                makers += 1
+            } else if let standIn = siblings.stand(in: model.path) {
+                var reference = model.reference
+                reference.name = modelName(standIn)
+                stepModels[index] = (standIn, reference)
+                standIns += 1
+            }
+        }
+        return (makers, standIns)
+    }
+
     /// STEP models to convert, most useful first: by how many parts share the
     /// footprint, with common hobbyist packages first among equals.
     func meshPriorities() -> [(path: String, uses: Int)] {
@@ -558,20 +576,19 @@ struct BulkImport {
     /// there is one, else a generated body sized from the fabrication outline.
     mutating func finish(meshesURL: URL) -> (converted: Int, generated: Int) {
         var converted = 0, generated = 0
-        var heights: [String: Double] = [:]
+        var meshBounds: [String: (min: SIMD3<Float>, max: SIMD3<Float>)?] = [:]
         for index in footprints.indices where !curatedFootprintIndexes.contains(index) {
-            if let model = stepModels[index] {
-                let height: Double?
-                if let cached = heights[model.reference.name] {
-                    height = cached
-                } else if let data = try? Data(contentsOf: meshesURL.appending(path: "\(model.reference.name).pcbmesh")),
-                          let mesh = try? MeshAsset(data: data), let bounds = mesh.bounds {
-                    height = Double(bounds.max.z)
-                    heights[model.reference.name] = height
-                } else {
-                    height = nil
+            if var model = stepModels[index] {
+                let name = model.reference.name
+                if meshBounds[name] == nil {
+                    let data = try? Data(contentsOf: meshesURL.appending(path: "\(name).pcbmesh"))
+                    meshBounds[name] = data.flatMap { try? MeshAsset(data: $0) }?.bounds
                 }
-                if let height {
+                let bounds = meshBounds[name] ?? nil
+                if let bounds, ThirdPartyModels.isThirdParty(model.path) {
+                    model.reference = ThirdPartyModels.fitted(model.reference, bounds: bounds, footprint: footprints[index])
+                }
+                if let height = bounds.map({ Double($0.max.z) }) {
                     let scaleZ = model.reference.scale.count > 2 ? model.reference.scale[2] : 1
                     let offsetZ = model.reference.offset.count > 2 ? model.reference.offset[2] : 0
                     footprints[index].model = model.reference

@@ -17,7 +17,16 @@ following exception:
 > Material'.
 
 Footprints and symbols were converted to simplePCB's format by
-`Tools/libpipeline`, and STEP models to meshes by `Tools/stepconvert`. A few
+`Tools/libpipeline`, and STEP models to meshes by `Tools/stepconvert`.
+
+A few ESP32 modules KiCad has no 3D model of use Espressif's own
+(https://github.com/espressif/kicad-libraries, `espressif.3dshapes`, at
+commit d5b68fd9269c), under the same CC-BY-SA 4.0
+licence and exception; the extended parts whose footprint's model isn't
+published but differs from a published one only in its exposed pad or
+thermal vias use that one.
+
+A few
 symbols have pins renamed for clarity (e.g. a TVS diode's "A1"/"A2" to
 "K"/"A"), and a few parts use a STEP model of the same package body where
 their footprint's own model isn't published; `Tools/libpipeline/catalog.json`

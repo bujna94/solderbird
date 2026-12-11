@@ -80,6 +80,12 @@ while IFS= read -r line || [[ -n $line ]]; do
   if [[ ! -s $step ]]; then
     mkdir -p "$(dirname "$step")"
     url="$base_url/${entry// /%20}.step"
+    # Espressif's own library, for modules KiCad has no model of; its files
+    # end in .STEP, a few in .step.
+    if [[ $entry == Espressif.3dshapes/* ]]; then
+      url="https://raw.githubusercontent.com/espressif/kicad-libraries/${ESPRESSIF_REF:-main}/3dmodels/espressif.3dshapes/$name.STEP"
+      curl -fsSLI --connect-timeout 20 "$url" >/dev/null 2>&1 || url="${url%.STEP}.step"
+    fi
     log "download: $entry"
     if ! curl -fsSL --retry 3 --retry-delay 2 --connect-timeout 20 -o "$step.part" "$url"; then
       log "FAILED download: $url"

@@ -260,7 +260,7 @@ func run() async throws {
     let process = Process()
     process.executableURL = URL(fileURLWithPath: "/bin/bash")
     process.arguments = [convertScript.path, listURL.path, meshesURL.path]
-    process.environment = ProcessInfo.processInfo.environment.merging(["KICAD_3D_REF": kicadRef]) { $1 }
+    process.environment = ProcessInfo.processInfo.environment.merging(["KICAD_3D_REF": kicadRef, "ESPRESSIF_REF": ThirdPartyModels.espressifRef]) { $1 }
     try process.run()
     process.waitUntilExit()
     // Not fatal: a few footprints name STEP models kicad-packages3D doesn't
@@ -272,6 +272,8 @@ func run() async throws {
     }
     try? FileManager.default.removeItem(at: meshesURL.appending(path: "failed.txt"))
 
+    let thirdPartyNames = Set(stepModels.filter(ThirdPartyModels.isThirdParty).map(modelName))
+
     // Generated models are cheap, so always rebuild them.
     for model in generatedModels {
         let mesh = try MeshGenerator.mesh(for: model, materials: catalog.materials ?? [:])
@@ -280,11 +282,15 @@ func run() async throws {
 
     // Attach meshes and heights; drop model references whose mesh is missing.
     for index in parts.indices {
-        guard let model = parts[index].footprint.model else { continue }
+        guard var model = parts[index].footprint.model else { continue }
         let meshURL = meshesURL.appending(path: "\(model.name).pcbmesh")
         guard let data = try? Data(contentsOf: meshURL), let mesh = try? MeshAsset(data: data), let bounds = mesh.bounds else {
             parts[index].footprint.model = nil
             continue
+        }
+        if thirdPartyNames.contains(model.name) {
+            model = ThirdPartyModels.fitted(model, bounds: bounds, footprint: parts[index].footprint)
+            parts[index].footprint.model = model
         }
         let scaleZ = model.scale.count > 2 ? model.scale[2] : 1
         let offsetZ = model.offset.count > 2 ? model.offset[2] : 0
@@ -339,6 +345,12 @@ func buildBulk(curated: [LibraryPart], meshesURL: URL, packURL: URL) async throw
     print("Extended parts from KiCad \(bulkRef)…")
     var bulk = BulkImport(symbolsRoot: symbolsRoot, footprintsRoot: footprintsRoot, curated: curated)
     try bulk.run()
+    // Models KiCad doesn't publish: the module maker's, or a same-body one.
+    let siblings = SiblingModels(root: FileManager.default.homeDirectoryForCurrentUser.appending(path: ".cache/simplepcb/kicad-packages3D-\(bulkRef)"))
+    if !siblings.isEmpty {
+        let (makers, standIns) = bulk.substituteModels(siblings)
+        print("  3D stand-ins: \(makers) from the module maker, \(standIns) of the same body")
+    }
     print("  skipped: " + bulk.skipped.sorted { $0.value > $1.value }.map { "\($0.key) \($0.value)" }.joined(separator: ", "))
 
     // Convert STEP models, most shared footprints first, until the budget is
@@ -448,6 +460,7 @@ func convert(_ paths: [String], into meshesURL: URL) throws {
         process.arguments = [convertScript.path, listURL.path, meshesURL.path]
         process.environment = ProcessInfo.processInfo.environment.merging([
             "KICAD_3D_REF": bulkRef,
+            "ESPRESSIF_REF": ThirdPartyModels.espressifRef,
             "CACHE_DIR": FileManager.default.homeDirectoryForCurrentUser.appending(path: ".cache/simplepcb/kicad-packages3D-\(bulkRef)").path,
         ]) { $1 }
         process.standardError = FileHandle.nullDevice
@@ -479,7 +492,16 @@ func attribution(kicadRef: String, bulkRef: String) -> String {
     > Material'.
 
     Footprints and symbols were converted to simplePCB's format by
-    `Tools/libpipeline`, and STEP models to meshes by `Tools/stepconvert`. A few
+    `Tools/libpipeline`, and STEP models to meshes by `Tools/stepconvert`.
+
+    A few ESP32 modules KiCad has no 3D model of use Espressif's own
+    (https://github.com/espressif/kicad-libraries, `espressif.3dshapes`, at
+    commit \(ThirdPartyModels.espressifRef.prefix(12))), under the same CC-BY-SA 4.0
+    licence and exception; the extended parts whose footprint's model isn't
+    published but differs from a published one only in its exposed pad or
+    thermal vias use that one.
+
+    A few
     symbols have pins renamed for clarity (e.g. a TVS diode's "A1"/"A2" to
     "K"/"A"), and a few parts use a STEP model of the same package body where
     their footprint's own model isn't published; `Tools/libpipeline/catalog.json`

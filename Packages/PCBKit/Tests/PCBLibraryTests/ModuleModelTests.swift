@@ -1,0 +1,31 @@
+import PCBCore
+import PCBLibrary
+import Testing
+
+/// ESP32 modules KiCad has no 3D model of show Espressif's own, placed over
+/// their pads, not a plain box.
+struct ModuleModelTests {
+    @Test(arguments: [("esp32-s3-mini-1", "ESP32-S3-MINI-1", 20.5), ("esp32-s3-mini-1u", "ESP32-S3-MINI-1U", 15.4)])
+    func espressifModelsSitOverTheirPads(id: String, model name: String, length: Double) throws {
+        let library = PartLibrary.builtIn
+        let footprint = try #require(library.part(id: id)).footprint
+        let model = try #require(footprint.model)
+        #expect(model.name == name)
+        let bounds = try #require(library.mesh(named: name)?.bounds)
+        // The mesh's outline in footprint coordinates (both Y up).
+        let offset = model.offset.map { Float($0) }
+        let minX = bounds.min.x + offset[0], maxX = bounds.max.x + offset[0]
+        let minY = bounds.min.y + offset[1], maxY = bounds.max.y + offset[1]
+        #expect(abs(Double(maxX - minX) - 15.4) < 0.3 && abs(Double(maxY - minY) - length) < 0.3, "\(maxX - minX) × \(maxY - minY)")
+        #expect(abs(Double(bounds.min.z + offset[2])) < 0.01, "stands on the board")
+        // The pads sit at the end away from the antenna.
+        let padsTop = footprint.pads.map { Float($0.contour.bounds.max.y.millimeters) }.max() ?? 0
+        let padsBottom = footprint.pads.map { Float($0.contour.bounds.min.y.millimeters) }.min() ?? 0
+        #expect(abs(padsBottom - minY) < 0.6, "pads reach the module's far end: \(padsBottom) vs \(minY)")
+        if length > 16 { #expect(maxY - padsTop > 4, "antenna clear of pads") }
+        for pad in footprint.pads {
+            let at = pad.contour.bounds.center
+            #expect(Float(at.x.millimeters) > minX - 0.2 && Float(at.x.millimeters) < maxX + 0.2 && Float(at.y.millimeters) > minY - 0.2 && Float(at.y.millimeters) < maxY + 0.2, "pad \(pad.number) at \(at)")
+        }
+    }
+}

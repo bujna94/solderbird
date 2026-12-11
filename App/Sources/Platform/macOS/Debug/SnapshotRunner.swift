@@ -1025,7 +1025,7 @@ enum SnapshotRunner {
             ("settings", AnyView(SettingsView()), CGSize(width: 560, height: 420)),
             ("guide", AnyView(HelpView()), CGSize(width: 680, height: 900)),
             ("acknowledgements", AnyView(AcknowledgementsView()), CGSize(width: 640, height: 640)),
-        ] + [("usb-a", "usb-a"), ("ap63203", "ap63203"), ("rpi-cm5", "rpi-cm5"), ("lm358", "LM358 SOIC"), ("stm32", "STM32F103C8"), ("jst", "JST PH 4"), ("tact12", "tactile switch 12x12"), ("esp32-mini-1u", "RF_Module:ESP32-S3-MINI-1U")].compactMap { name, query in
+        ] + [("usb-a", "usb-a"), ("ap63203", "ap63203"), ("rpi-cm5", "rpi-cm5"), ("lm358", "LM358 SOIC"), ("stm32", "STM32F103C8"), ("jst", "JST PH 4"), ("tact12", "tactile switch 12x12"), ("esp32-mini-1u", "esp32-s3-mini-1u"), ("esp32-mini-1", "esp32-s3-mini-1"), ("esp32-c6-mini-1", "RF_Module:ESP32-C6-MINI-1")].compactMap { name, query in
             // The 3D bubble the library shows on hover, for curated parts and
             // ones from the full KiCad library.
             let library = PartLibrary.builtIn

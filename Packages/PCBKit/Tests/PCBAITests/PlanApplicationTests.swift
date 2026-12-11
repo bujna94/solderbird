@@ -175,7 +175,7 @@ struct PlanApplicationTests {
         try DesignEdit.setOutline(.rectangle(width: .mm(30), height: .mm(30), cornerRadius: .mm(1.5))).apply(to: &design)
         let board = DesignPlan.Board(width: .mm(30), height: .mm(30), cornerRadius: .mm(1.5), copperLayers: 2, holeCount: 0, holeDiameter: .mm(3.2), holeInset: .mm(3))
         let plan = DesignPlan(summary: "", board: board, parts: [
-            .init(libraryID: "RF_Module:ESP32-S3-MINI-1U", label: "MCU", placement: .center),
+            .init(libraryID: "esp32-s3-mini-1u", label: "MCU", placement: .center),
             .init(libraryID: "usb-c-16p", label: "USB-C", placement: .bottom, atEdge: true),
             .init(libraryID: "jst-ph-2", label: "Battery", placement: .left, atEdge: true),
             .init(libraryID: "sw-tl3342", quantity: 3, label: "Buttons", placement: .right, atEdge: true),
