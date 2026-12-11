@@ -40,8 +40,11 @@ public struct DesignPlan: Hashable, Sendable {
         /// Whether the part should sit at the board edge (connectors, switches).
         public var atEdge: Bool
         public var side: BoardSide
+        /// The label of the part these copies go round in a circle (LEDs
+        /// around a button), if they do.
+        public var ringAround: String?
 
-        public init(libraryID: String, quantity: Int = 1, label: String, purpose: String = "", placement: PlacementHint = .anywhere, atEdge: Bool = false, side: BoardSide = .top) {
+        public init(libraryID: String, quantity: Int = 1, label: String, purpose: String = "", placement: PlacementHint = .anywhere, atEdge: Bool = false, side: BoardSide = .top, ringAround: String? = nil) {
             self.libraryID = libraryID
             self.quantity = quantity
             self.label = label
@@ -49,6 +52,7 @@ public struct DesignPlan: Hashable, Sendable {
             self.placement = placement
             self.atEdge = atEdge
             self.side = side
+            self.ringAround = ringAround
         }
     }
 
@@ -332,7 +336,8 @@ public struct DesignPlanner: Sendable {
                     purpose: item["purpose"]?.stringValue ?? "",
                     placement: hint(item["placement"]),
                     atEdge: item["at_edge"]?.boolValue ?? false,
-                    side: side(item["side"])
+                    side: side(item["side"]),
+                    ringAround: item["ring_around"]?.stringValue.flatMap { $0.trimmingCharacters(in: .whitespaces).isEmpty ? nil : $0 }
                 ))
             } else {
                 // A made-up id is treated as a part the library doesn't have.
@@ -410,6 +415,9 @@ public struct DesignPlanner: Sendable {
         - Prefer the specific chip over a generic package (a CAN transceiver, not "soic-8"); use \
         a generic package only when the library has nothing specific.
         - quantity is how many identical copies.
+        - ring_around is the label of another part (quantity 1) that these copies go round, evenly \
+        spaced in a circle, as with LEDs in a ring around a button or a knob; the app lays the \
+        circle out. Give the copies the centre part's side. Empty for every other part.
         - placement is a rough hint: center, top, bottom, left, right, topLeft, topRight, \
         bottomLeft, bottomRight, or anywhere. Honor what the user says ("in the middle" = center). \
         Put connectors, buttons and switches at_edge = true. Wireless modules with a PCB antenna \
@@ -482,7 +490,7 @@ public struct DesignPlanner: Sendable {
                 "items": [
                     "type": "object",
                     "additionalProperties": false,
-                    "required": ["library_id", "quantity", "label", "purpose", "placement", "at_edge", "side"],
+                    "required": ["library_id", "quantity", "label", "purpose", "placement", "at_edge", "side", "ring_around"],
                     "properties": [
                         "library_id": ["type": "string"],
                         "quantity": ["type": "integer"],
@@ -491,6 +499,7 @@ public struct DesignPlanner: Sendable {
                         "placement": ["type": "string", "enum": .array(DesignPlan.PlacementHint.allCases.map { .string($0.rawValue) })],
                         "at_edge": ["type": "boolean"],
                         "side": ["type": "string", "enum": ["top", "bottom"]],
+                        "ring_around": ["type": "string"],
                     ],
                 ],
             ],

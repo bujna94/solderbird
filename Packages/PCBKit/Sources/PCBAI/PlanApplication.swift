@@ -35,6 +35,17 @@ extension DesignPlan {
             // A plan that gives up on the size the user set is checked first:
             // if everything fits on it after all, the user's size stays and
             // the question about it goes.
+            // A request that gives a size ("30x30mm board") has the last
+            // word over the size the board had: a plan at another size that
+            // asks nothing about it took it from there, and it stays as
+            // the user's.
+            if design.intent.boardSize != nil, design.intent.boardSize != size, Self.givesSize(description),
+               !plan.decisions.contains(where: { $0.id == "board-size" }) {
+                design.intent.boardSize = nil
+                _ = try plan.arrange(on: size, library: library, description: description, in: &design)
+                design.intent.boardSize = Size(width: design.board.bounds.width, height: design.board.bounds.height)
+                return
+            }
             if let userSize = design.intent.boardSize, userSize != size {
                 var kept = design
                 if try plan.arrange(on: userSize, library: library, description: description, dropping: ["board-size"], in: &kept) {
@@ -68,6 +79,12 @@ extension DesignPlan {
             }
             _ = try plan.arrange(on: size, library: library, description: description, in: &design)
         }
+    }
+
+    /// Whether a description says how big the board is: "30x30mm",
+    /// "60 × 40 mm", "100*80 mm".
+    static func givesSize(_ description: String) -> Bool {
+        description.range(of: #"\d+(?:[.,]\d+)?\s*(?:mm)?\s*[x×*]\s*\d+(?:[.,]\d+)?\s*mm"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// The question after a board had to grow past the user's size: the
@@ -133,20 +150,33 @@ extension DesignPlan {
         design.intent.decisions = Self.merge(plan.decisions.filter { !dropped.contains($0.id) }, into: design.intent.decisions.filter { !dropped.contains($0.id) })
 
         var parts: [(part: LibraryPart, hint: PlacementHint, atEdge: Bool, side: BoardSide)] = []
+        var labels: [String] = [], ringOf: [String?] = []
         for planned in plan.parts where !isMountingHole(planned.libraryID) {
             guard let part = library.part(id: planned.libraryID) else { continue }
             parts += Array(repeating: (part, planned.placement, planned.atEdge, planned.side), count: planned.quantity)
+            labels += Array(repeating: planned.label, count: planned.quantity)
+            ringOf += Array(repeating: planned.ringAround, count: planned.quantity)
         }
         for missing in plan.missingParts {
             parts.append((DesignPlan.placeholder(for: missing), missing.placement, missing.atEdge, missing.side))
+            labels.append(missing.name)
+            ringOf.append(nil)
         }
+        let rings = Self.rings(parts: parts.map(\.part), labels: labels, ringOf: ringOf)
 
         // A plan with parts on the back may put any part there once the top
         // is full, and so may a board whose size the user fixed; otherwise
         // everything stays on the top.
         let twoSided = parts.contains { $0.side == .bottom } || userSize != nil
         let occupied = Arranger.obstacles(of: design.parts, in: design)
-        let items = parts.map { Arranger.Item(footprint: $0.part.footprint, anchor: $0.hint.anchor, atEdge: $0.atEdge, side: $0.side, mayFlip: twoSided) }
+        // A ring and its centre part are arranged as one round block.
+        let inRing = Set(rings.flatMap { [$0.center] + $0.members })
+        let units: [[Int]] = parts.indices.filter { !inRing.contains($0) }.map { [$0] } + rings.map { [$0.center] + $0.members }
+        let items = units.map { unit in
+            let first = parts[unit[0]]
+            let footprint = rings.first { $0.center == unit[0] }?.footprint ?? first.part.footprint
+            return Arranger.Item(footprint: footprint, anchor: first.hint.anchor, atEdge: unit.count == 1 && first.atEdge, side: first.side, mayFlip: twoSided)
+        }
         var arranged = Arranger.arrangement(items, on: design.board, avoiding: occupied.top, avoidingBack: occupied.back)
         // A size the plan chose grows, a little at a time, until every
         // part has room; one the user fixed stays, and what doesn't fit
@@ -162,10 +192,72 @@ extension DesignPlan {
             }
             design.intent.boardSize = nil
         }
-        for (part, placement) in zip(parts.map(\.part), arranged.map(\.placement)) {
+        var placements = [Placement?](repeating: nil, count: parts.count)
+        for (unit, spot) in zip(units, arranged.map(\.placement)) {
+            placements[unit[0]] = spot
+            guard let ring = rings.first(where: { $0.center == unit[0] }) else { continue }
+            // Round the middle of the centre part's body, which needn't be
+            // its origin (a through-hole button's is its first pin).
+            let middle = spot.apply(to: ring.middle)
+            for (index, member) in ring.members.enumerated() {
+                // Evenly round, from the top, each turned along the circle.
+                let angle = Double.pi / 2 + 2 * Double.pi * Double(index) / Double(ring.members.count)
+                let target = middle + Point(x: .mm(ring.radius * cos(angle)), y: .mm(ring.radius * sin(angle)))
+                var placement = Placement(rotation: spot.rotation + .degrees(angle * 180 / .pi - 90), side: spot.side)
+                placement.position = target - placement.apply(to: ring.memberMiddle)
+                placements[member] = placement
+            }
+        }
+        for (part, placement) in zip(parts.map(\.part), placements) {
+            guard let placement else { continue }
             try DesignEdit.place(part, at: placement, origin: .ai).apply(to: &design)
         }
         return arranged.allSatisfy(\.fits)
+    }
+
+    /// Copies that go round another part in a circle.
+    struct Ring {
+        var center: Int
+        var members: [Int]
+        /// Millimeters from the centre part to each copy.
+        var radius: Double
+        /// The middles of the centre part's body and a copy's, in their own
+        /// footprints.
+        var middle: Point
+        var memberMiddle: Point
+        /// The block the centre part and its circle take, for the arranger.
+        var footprint: Footprint
+    }
+
+    /// The rings in a plan: three or more copies around a part named by
+    /// its label.
+    static func rings(parts: [LibraryPart], labels: [String], ringOf: [String?]) -> [Ring] {
+        var rings: [Ring] = []
+        for label in Set(ringOf.compactMap { $0 }).sorted() {
+            let members = ringOf.indices.filter { ringOf[$0] == label }
+            guard members.count >= 3,
+                  let center = labels.indices.first(where: { labels[$0].caseInsensitiveCompare(label) == .orderedSame && ringOf[$0] == nil }),
+                  !rings.contains(where: { $0.center == center })
+            else { continue }
+            let member = parts[members[0]].footprint.claimedBounds, middle = parts[center].footprint.claimedBounds
+            // Reach from each body's middle.
+            let memberReach = hypot(member.width.millimeters, member.height.millimeters) / 2
+            let middleReach = hypot(middle.width.millimeters, middle.height.millimeters) / 2
+            // Clear of the centre part, and with room between neighbours.
+            // Neighbours a chord apart, measured by their full reach, as a
+            // part turned on the circle takes more room than square on.
+            let around = (2 * memberReach + 0.3) / (2 * sin(.pi / Double(members.count)))
+            let radius = (max(middleReach + memberReach + 0.4, around) * 10).rounded(.up) / 10
+            let half = Length.mm(radius + memberReach)
+            // The centre part with room for its circle: its pins stay, so a
+            // through-hole part still keeps the back clear under them.
+            var footprint = parts[center].footprint
+            footprint.id = "Ring:\(label)"
+            footprint.courtyard = .rectangle(Rect(middle.center - Point(x: half, y: half), middle.center + Point(x: half, y: half)))
+            footprint.height = max(footprint.height, parts[members[0]].footprint.height)
+            rings.append(Ring(center: center, members: members, radius: radius, middle: middle.center, memberMiddle: member.center, footprint: footprint))
+        }
+        return rings
     }
 }
 
