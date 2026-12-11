@@ -20,10 +20,12 @@ final class AIBackgroundRun {
     /// stalled.
     private var ticker: Task<Void, Never>?
     /// Stops the work when iOS ends the task early.
-    private var onExpire: (() -> Void)?
+    /// Stops the work when iOS ends the task early; true if what was done
+    /// so far was kept.
+    private var onExpire: (() -> Bool)?
 
     /// A job began, with the app on screen.
-    func begin(title: String, onExpire: @escaping () -> Void) {
+    func begin(title: String, onExpire: @escaping () -> Bool) {
         finish()
         self.onExpire = onExpire
         startedAt = .now
@@ -32,7 +34,8 @@ final class AIBackgroundRun {
         let id = "\(bundle).ai.\(UUID().uuidString.prefix(8))"
         identifier = id
         guard BGTaskScheduler.shared.register(forTaskWithIdentifier: id, using: .main, launchHandler: Self.handler(for: id)) else { return }
-        let request = BGContinuedProcessingTaskRequest(identifier: id, title: title, subtitle: "\(AISettings.shared.assistantName) is working")
+        let (line, below) = Self.banner(title)
+        let request = BGContinuedProcessingTaskRequest(identifier: id, title: line, subtitle: below)
         request.strategy = .fail
         do {
             try BGTaskScheduler.shared.submit(request)
@@ -87,15 +90,28 @@ final class AIBackgroundRun {
         finish(success: false)
         // On screen, the app runs anyway: only the background time is gone.
         guard UIApplication.shared.applicationState != .active else { return }
-        stop?()
-        notify(title: "\(AISettings.shared.assistantName) stopped", body: "iOS ended the work while Solderbird was in the background. Your request is back in the bar: send it again.")
+        let kept = stop?() ?? false
+        notify(title: "\(AISettings.shared.assistantName) stopped", body: kept
+            ? "iOS ended the work while Solderbird was in the background. The circuit is wired and kept: open Solderbird and tap Route to finish."
+            : "iOS ended the work while Solderbird was in the background. Your request is back in the bar: send it again.")
     }
 
-    /// The step Claude is on, as the task's title; the subtitle stays
-    /// "Claude is working".
+    /// The step Claude is on, as the banner's lines.
     func progressed(_ step: String) {
-        guard let task, !step.isEmpty, step != task.title else { return }
-        task.updateTitle(step, subtitle: task.subtitle)
+        guard let task, !step.isEmpty else { return }
+        let (line, below) = Self.banner(step)
+        guard line != task.title || below != task.subtitle else { return }
+        task.updateTitle(line, subtitle: below)
+    }
+
+    /// The banner's two lines, short enough not to be cut off: the step on
+    /// top ("Completing the circuit…"), which step it is below ("Step 1 of
+    /// 3 · Claude is working").
+    static func banner(_ title: String) -> (title: String, subtitle: String) {
+        let working = "\(AISettings.shared.assistantName) is working"
+        let parts = title.components(separatedBy: " · ")
+        guard parts.count == 2, parts[0].hasPrefix("Step ") else { return (title, working) }
+        return (parts[1], "\(parts[0]) · \(working)")
     }
 
     /// The run under way, to name when it ends.

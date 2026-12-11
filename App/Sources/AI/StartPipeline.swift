@@ -119,7 +119,7 @@ extension EditorModel {
         UIApplication.shared.isIdleTimerDisabled = aiActivity != nil
         switch (old, aiActivity) {
         case (nil, let now?):
-            AIBackgroundRun.shared.begin(title: now.title) { [weak self] in self?.stoppedInBackground() }
+            AIBackgroundRun.shared.begin(title: now.title) { [weak self] in self?.stoppedInBackground() ?? false }
         case (_?, let now?):
             // The step it's on ("Step 2 of 3 · Adding ground pours…"), not
             // the model's running thoughts, which change every moment.
@@ -135,15 +135,17 @@ extension EditorModel {
     }
 
     /// iOS ended a job's time in the background before it finished.
-    private func stoppedInBackground() {
-        guard aiActivity != nil else { return }
+    /// True if the AI's wiring was kept.
+    private func stoppedInBackground() -> Bool {
+        guard aiActivity != nil else { return false }
         startTask?.cancel()
         startTask = nil
         jobCount += 1
         aiActivity = nil
-        if keepWiring(because: "iOS stopped routing while Solderbird was in the background") { return }
+        if keepWiring(because: "iOS stopped routing while Solderbird was in the background") { return true }
         say(.problem, "iOS stopped \(AISettings.shared.assistantName) while Solderbird was in the background. Your request is back in the bar: send it again.")
         restoreRequest()
+        return false
     }
 
     /// Start was cut off after the AI wired the board: the wiring is kept,
