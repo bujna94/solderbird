@@ -254,23 +254,25 @@ public struct CircuitDesigner: Sendable {
             "height_mm": ["type": ["number", "null"], "description": "Height of its capitals, 1 to 3 mm; null for 1 mm."],
             "rotation": ["type": ["number", "null"], "description": "Degrees counter-clockwise: 90 reads upward (bottom to top), 270 downward, e.g. along a narrow gap by an edge; null or 0 for level text."],
         ]),
-        tool("edit_text", "Change any text printed on the board that isn't locked (a note, a pin label, the user's own text): its words, place, angle, size or side. Fields left null stay as they are. Reports text that would run off the board, over pads or under a part, and leaves it unchanged.", [
+        // Optional fields rather than nullable ones: the API allows only 16
+        // nullable (union-typed) parameters across all strict tools.
+        optionalTool("edit_text", "Change any text printed on the board that isn't locked (a note, a pin label, the user's own text): its words, place, angle, size or side. Leave out what stays as it is. Reports text that would run off the board, over pads or under a part, and leaves it unchanged.", [
             "text": ["type": "string", "description": "The text's words, as printed now."],
-            "at_x": ["type": ["number", "null"], "description": "Where it is now, roughly, when several texts read the same (e.g. two \"+\"); null otherwise."],
-            "at_y": ["type": ["number", "null"], "description": "As at_x."],
-            "new_text": ["type": ["string", "null"], "description": "New words; null to keep them."],
-            "near": ["type": ["string", "null"], "description": "A part's reference to move it beside, where there's room; null to give x and y or keep its place."],
-            "x": ["type": ["number", "null"], "description": "New middle in board millimeters; null to keep."],
-            "y": ["type": ["number", "null"], "description": "New middle in board millimeters; null to keep."],
-            "rotation": ["type": ["number", "null"], "description": "New angle, degrees counter-clockwise (0 level, 90 reads upward, 270 downward); null to keep."],
-            "height_mm": ["type": ["number", "null"], "description": "New height of its capitals, 0.8 to 5 mm; null to keep."],
-            "side": ["type": ["string", "null"], "description": "\"top\" or \"bottom\" to move it to that side; null to keep."],
-        ]),
-        tool("remove_text", "Take a text off the board: a note, a pin label, or the user's own text when they ask. Locked text stays.", [
+            "at_x": ["type": "number", "description": "Where it is now, roughly, when several texts read the same (e.g. two \"+\")."],
+            "at_y": ["type": "number", "description": "As at_x."],
+            "new_text": ["type": "string", "description": "New words."],
+            "near": ["type": "string", "description": "A part's reference to move it beside, where there's room; or give x and y."],
+            "x": ["type": "number", "description": "New middle in board millimeters."],
+            "y": ["type": "number", "description": "New middle in board millimeters."],
+            "rotation": ["type": "number", "description": "New angle, degrees counter-clockwise (0 level, 90 reads upward, 270 downward)."],
+            "height_mm": ["type": "number", "description": "New height of its capitals, 0.8 to 5 mm."],
+            "side": ["type": "string", "enum": ["top", "bottom"], "description": "The side to move it to."],
+        ], required: ["text"]),
+        optionalTool("remove_text", "Take a text off the board: a note, a pin label, or the user's own text when they ask. Locked text stays.", [
             "text": ["type": "string", "description": "The text's words, as printed."],
-            "at_x": ["type": ["number", "null"], "description": "Where it is, roughly, to remove just that one when several read the same; null to remove every one that reads so."],
-            "at_y": ["type": ["number", "null"], "description": "As at_x."],
-        ]),
+            "at_x": ["type": "number", "description": "Where it is, roughly, to remove just that one when several read the same; leave out to remove every one that reads so."],
+            "at_y": ["type": "number", "description": "As at_x."],
+        ], required: ["text"]),
         tool("check", "Run the electrical rule check on the current circuit and list any problems.", [:]),
         tool("finish", "Finish once the circuit is complete and the check is clean (or the remaining problems are explained).", [
             "summary": ["type": "string", "description": "Two to four sentences describing what you added and how it's wired."],
@@ -331,6 +333,21 @@ public struct CircuitDesigner: Sendable {
             "inset_mm": ["type": "number", "description": "From each edge to the hole centres: at least the screw head's radius plus 0.5 (3.5 for M3)."],
         ]),
     ]
+
+    /// A tool whose fields beyond `required` may be left out. Not strict:
+    /// strict tools must list every field as required.
+    private static func optionalTool(_ name: String, _ description: String, _ properties: [String: JSONValue], required: [String]) -> JSONValue {
+        [
+            "name": .string(name),
+            "description": .string(description),
+            "input_schema": [
+                "type": "object",
+                "additionalProperties": false,
+                "properties": .object(properties),
+                "required": .array(required.map { .string($0) }),
+            ],
+        ]
+    }
 
     private static func tool(_ name: String, _ description: String, _ properties: [String: JSONValue]) -> JSONValue {
         [

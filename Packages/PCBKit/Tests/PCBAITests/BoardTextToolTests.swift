@@ -92,9 +92,9 @@ struct BoardTextToolTests {
         try DesignEdit.addText(BoardText(text: "+", position: .mm(45, 5), side: .top, height: style.height, strokeWidth: style.stroke, origin: .ai)).apply(to: &design)
         let session = CircuitSession(design: design, library: library)
 
-        #expect(session.handle(name: "remove_text", input: ["text": "KEEP", "at_x": nil, "at_y": nil]).isError)
-        #expect(session.handle(name: "remove_text", input: ["text": "NOPE", "at_x": nil, "at_y": nil]).isError)
-        #expect(!session.handle(name: "remove_text", input: ["text": "my note", "at_x": nil, "at_y": nil]).isError)
+        #expect(session.handle(name: "remove_text", input: ["text": "KEEP"]).isError)
+        #expect(session.handle(name: "remove_text", input: ["text": "NOPE"]).isError)
+        #expect(!session.handle(name: "remove_text", input: ["text": "my note"]).isError)
         // The "+" near (44, 6), not the pin label.
         #expect(!session.handle(name: "remove_text", input: ["text": "+", "at_x": 44, "at_y": 6]).isError)
         #expect(session.design.texts.map(\.text).sorted() == ["+", "KEEP"])
@@ -107,9 +107,8 @@ struct BoardTextToolTests {
         var design = try wiredBoard()
         try DesignEdit.addText(BoardText(text: "B", position: .mm(40, 25), side: .top, height: .mm(1), strokeWidth: BoardText.strokeWidth(forHeight: .mm(1)), origin: .ai)).apply(to: &design)
         let session = CircuitSession(design: design, library: library)
-        let none: JSONValue = .null
         func edit(_ changes: [String: JSONValue]) -> CircuitSession.Outcome {
-            var input: [String: JSONValue] = ["text": "B", "at_x": none, "at_y": none, "new_text": none, "near": none, "x": none, "y": none, "rotation": none, "height_mm": none, "side": none]
+            var input: [String: JSONValue] = ["text": "B"]
             for (key, value) in changes { input[key] = value }
             return session.handle(name: "edit_text", input: .object(input))
         }

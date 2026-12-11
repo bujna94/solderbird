@@ -55,10 +55,24 @@ struct ToolSchemaTests {
     @Test func strictToolsRequireEveryProperty() {
         for tool in CircuitDesigner.tools + CircuitDesigner.revisionTools + [CircuitDesigner.askTool] + DesignPlanner.tools {
             let schema = tool["input_schema"]
+            #expect(schema?["additionalProperties"] == .bool(false))
+            guard tool["strict"] == true else { continue }
             let properties = Set(schema?["properties"]?.objectValue?.keys.map { $0 } ?? [])
             let required = Set(schema?["required"]?.arrayValue?.compactMap(\.stringValue) ?? [])
             #expect(properties == required, "\(tool["name"]?.stringValue ?? "")")
-            #expect(schema?["additionalProperties"] == .bool(false))
         }
+    }
+
+    /// The API refuses a request whose tools have more than 16 nullable
+    /// (union-typed) parameters in all, which the evals don't catch.
+    @Test func atMost16NullableParametersPerRequest() {
+        func unions(_ tools: [JSONValue]) -> Int {
+            tools.reduce(0) { count, tool in
+                count + (tool["input_schema"]?["properties"]?.objectValue ?? [:]).values.filter { $0["type"]?.arrayValue != nil || $0["anyOf"] != nil }.count
+            }
+        }
+        #expect(unions(CircuitDesigner.tools + [CircuitDesigner.askTool]) <= 16)
+        #expect(unions(CircuitDesigner.tools + CircuitDesigner.revisionTools) <= 16)
+        #expect(unions(DesignPlanner.tools) <= 16)
     }
 }
