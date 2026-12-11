@@ -483,8 +483,8 @@ struct EditorView: View {
                 ZStack(alignment: .bottom) {
                     HStack {
                         ProblemsBadge(editor: editor)
-                        RouteButton(editor: editor)
                         Spacer(minLength: 0)
+                        RouteButton(editor: editor)
                     }
                     claudeBar
                         .frame(minWidth: 320, maxWidth: 520)
@@ -493,6 +493,7 @@ struct EditorView: View {
                 VStack(alignment: .leading, spacing: Theme.Spacing.small) {
                     HStack(spacing: Theme.Spacing.small) {
                         ProblemsBadge(editor: editor)
+                        Spacer(minLength: 0)
                         RouteButton(editor: editor)
                     }
                     claudeBar
