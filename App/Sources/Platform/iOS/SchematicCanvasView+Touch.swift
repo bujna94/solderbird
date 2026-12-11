@@ -165,8 +165,18 @@ extension SchematicCanvasView: UIContextMenuInteractionDelegate {
 
     func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configurationForMenuAtLocation location: CGPoint) -> UIContextMenuConfiguration? {
         guard let item = pinMenu(at: flipped(location)) else { return nil }
-        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
-            UIMenu(children: [UIAction(title: item.title, image: UIImage(systemName: "scissors"), attributes: .destructive) { _ in item.action() }])
-        }
+        return MenuAnchor.configuration(at: location, menu: UIMenu(children: [UIAction(title: item.title, image: UIImage(systemName: "scissors"), attributes: .destructive) { _ in item.action() }]))
+    }
+
+    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configuration: UIContextMenuConfiguration, highlightPreviewForItemWithIdentifier identifier: any NSCopying) -> UITargetedPreview? {
+        MenuAnchor.preview(for: configuration, in: self)
+    }
+
+    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, configuration: UIContextMenuConfiguration, dismissalPreviewForItemWithIdentifier identifier: any NSCopying) -> UITargetedPreview? {
+        MenuAnchor.preview(for: configuration, in: self)
+    }
+
+    func contextMenuInteraction(_ interaction: UIContextMenuInteraction, willEndFor configuration: UIContextMenuConfiguration, animator: (any UIContextMenuInteractionAnimating)?) {
+        MenuAnchor.ended(in: self, animator: animator)
     }
 }
