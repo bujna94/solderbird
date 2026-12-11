@@ -81,6 +81,15 @@ extension DesignPlan {
         }
     }
 
+    /// A title fit for a file name: one line, no slashes or colons, and
+    /// not too long.
+    public static func fileTitle(_ text: String) -> String {
+        let cleaned = text
+            .components(separatedBy: .newlines).first ?? ""
+        let safe = cleaned.map { "/\\:".contains($0) ? "-" : $0 }
+        return String(String(safe).trimmingCharacters(in: .whitespacesAndNewlines).prefix(40)).trimmingCharacters(in: .whitespaces)
+    }
+
     /// Whether a description says how big the board is: "30x30mm",
     /// "60 × 40 mm", "100*80 mm".
     static func givesSize(_ description: String) -> Bool {
@@ -147,6 +156,7 @@ extension DesignPlan {
         }
 
         design.intent.description = description
+        if !plan.title.isEmpty { design.intent.title = plan.title }
         design.intent.decisions = Self.merge(plan.decisions.filter { !dropped.contains($0.id) }, into: design.intent.decisions.filter { !dropped.contains($0.id) })
 
         var parts: [(part: LibraryPart, hint: PlacementHint, atEdge: Bool, side: BoardSide)] = []

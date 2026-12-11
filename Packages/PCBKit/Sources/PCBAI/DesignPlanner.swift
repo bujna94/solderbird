@@ -78,6 +78,8 @@ public struct DesignPlan: Hashable, Sendable {
     }
 
     public var summary: String
+    /// A short name for the board, for its file.
+    public var title = ""
     public var board: Board
     public var parts: [PlannedPart]
     public var missingParts: [MissingPart]
@@ -367,7 +369,9 @@ public struct DesignPlanner: Sendable {
             return Decision(id: id, question: question, options: options, recommended: recommended)
         }
 
-        return DesignPlan(summary: json["summary"]?.stringValue ?? "", board: plan, parts: parts, missingParts: missing, decisions: decisions)
+        var result = DesignPlan(summary: json["summary"]?.stringValue ?? "", board: plan, parts: parts, missingParts: missing, decisions: decisions)
+        result.title = DesignPlan.fileTitle(json["title"]?.stringValue ?? "")
+        return result
     }
 
     static let instructions = """
@@ -461,8 +465,9 @@ public struct DesignPlanner: Sendable {
     static let schema: JSONValue = [
         "type": "object",
         "additionalProperties": false,
-        "required": ["summary", "board", "parts", "missing_parts", "decisions"],
+        "required": ["title", "summary", "board", "parts", "missing_parts", "decisions"],
         "properties": [
+            "title": ["type": "string", "description": "A short name for the board, two to four words, as a person would name the file: \"ESP32-S3 LED Ring\", \"Stepper Driver\", \"LiPo USB Charger\"."],
             "summary": ["type": "string"],
             "board": [
                 "type": "object",

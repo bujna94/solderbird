@@ -57,3 +57,22 @@ struct PlanRingTests {
         #expect(design.placementIssues().isEmpty, "\(design.placementIssues()) \(names) board \(design.board.bounds)")
     }
 }
+
+/// A plan's title names the board's file.
+struct BoardTitleTests {
+    @Test func titlesAreFitForFileNames() {
+        #expect(DesignPlan.fileTitle("ESP32-S3 LED Ring") == "ESP32-S3 LED Ring")
+        #expect(DesignPlan.fileTitle("Motor/Servo: Driver\nsecond line") == "Motor-Servo- Driver")
+        #expect(DesignPlan.fileTitle(String(repeating: "a", count: 80)).count == 40)
+    }
+
+    @Test func aPlansTitleGoesWithTheBoard() throws {
+        var plan = DesignPlan(summary: "", board: .init(width: .mm(30), height: .mm(20), cornerRadius: .zero, copperLayers: 2, holeCount: 0, holeDiameter: .mm(3.2), holeInset: .mm(3)), parts: [.init(libraryID: "led-0603", label: "LED")])
+        plan.title = "Status Light"
+        var design = Design()
+        try plan.edit(library: .builtIn, description: "a light").apply(to: &design)
+        #expect(design.intent.title == "Status Light")
+        let decoded = try JSONDecoder().decode(Design.self, from: JSONEncoder().encode(design))
+        #expect(decoded.intent.title == "Status Light")
+    }
+}

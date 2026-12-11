@@ -67,6 +67,15 @@ struct ContentView: View {
                 editor.fileURL = url
             }
             .onChange(of: undoManager) { _, newValue in editor.undoManager = newValue }
+            #if os(macOS)
+            // An unsaved board takes its plan's title, which Save suggests.
+            .onChange(of: editor.design.intent.title, initial: true) { _, title in
+                guard let title, !title.isEmpty, fileURL == nil, let undoManager,
+                      let document = NSDocumentController.shared.documents.first(where: { $0.undoManager === undoManager })
+                else { return }
+                document.displayName = title
+            }
+            #endif
             // Said back while Talk is on: how the job a sentence started went.
             .onChange(of: editor.aiActivity == nil) { _, done in
                 if done { editor.voice.jobEnded() }

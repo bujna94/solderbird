@@ -119,17 +119,21 @@ public struct Intent: Hashable, Sendable, Codable {
     /// board waits for the review.
     public var aiChanged: Bool
     public var reviewed: Bool
+    /// A short name for the board from its plan ("ESP32-S3 LED Ring"), for
+    /// a file the user hasn't named.
+    public var title: String?
 
-    public init(description: String = "", decisions: [Decision] = [], boardSize: Size? = nil, aiChanged: Bool = false, reviewed: Bool = false) {
+    public init(description: String = "", decisions: [Decision] = [], boardSize: Size? = nil, aiChanged: Bool = false, reviewed: Bool = false, title: String? = nil) {
         self.description = description
         self.decisions = decisions
         self.boardSize = boardSize
         self.aiChanged = aiChanged
         self.reviewed = reviewed
+        self.title = title
     }
 
     private enum CodingKeys: String, CodingKey {
-        case description, decisions, boardSize, aiChanged, reviewed
+        case description, decisions, boardSize, aiChanged, reviewed, title
     }
 
     public init(from decoder: any Decoder) throws {
@@ -140,6 +144,7 @@ public struct Intent: Hashable, Sendable, Codable {
         // Added later; older files predate the review.
         aiChanged = try container.decodeIfPresent(Bool.self, forKey: .aiChanged) ?? false
         reviewed = try container.decodeIfPresent(Bool.self, forKey: .reviewed) ?? false
+        title = try container.decodeIfPresent(String.self, forKey: .title)
     }
 }
 

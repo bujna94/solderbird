@@ -1,3 +1,4 @@
+import PCBAI
 import PCBCore
 import SwiftUI
 import UniformTypeIdentifiers
@@ -26,13 +27,20 @@ struct TouchApp: App {
 final class DesignStore {
     struct Open: Identifiable {
         let id = UUID()
-        let url: URL
+        var url: URL
         let document: PCBDocument
     }
 
     private(set) var current: Open?
     /// Why the last design couldn't be opened or saved, to show.
     var problem: String?
+    /// Said for a moment after leaving a design: that it's kept, and where.
+    var notice: String?
+
+    /// The open design's name.
+    var currentName: String {
+        current?.url.deletingPathExtension().lastPathComponent ?? "Board"
+    }
 
     private let folder = URL.documentsDirectory
 
@@ -67,6 +75,7 @@ final class DesignStore {
 
     func newDesign(_ document: PCBDocument = .blank(), named name: String = "Board") {
         save()
+        sayKept()
         let url = freeURL(for: name)
         current = Open(url: url, document: document)
         save()
@@ -74,6 +83,7 @@ final class DesignStore {
 
     func open(_ url: URL) {
         save()
+        if url != current?.url { sayKept() }
         // A design from elsewhere (Files, Mail) is copied in, so it's
         // saved here like the rest.
         var local = url
@@ -89,6 +99,52 @@ final class DesignStore {
             }
         }
         if let open = load(local) { current = open }
+    }
+
+    /// Leaving a design with something on it: it's saved, and found in the
+    /// designs menu.
+    private func sayKept() {
+        guard let current, !PCBDocument.isBlank(current.document.design) else { return }
+        notice = "“\(currentName)” is saved. Open it again from the designs menu, top left."
+    }
+
+    // MARK: Names
+
+    /// Names the app gave ("Board", "Board 2"), which a board's own title
+    /// replaces; one the user chose stays.
+    static func isPlaceholderName(_ url: URL) -> Bool {
+        url.deletingPathExtension().lastPathComponent.wholeMatch(of: /Board( \d+)?/) != nil
+    }
+
+    /// Gives each design still called "Board" a name from what it is: the
+    /// title its plan gave, or one made from its description.
+    func nameDesigns() async {
+        for url in designs where Self.isPlaceholderName(url) {
+            let design: Design
+            if url == current?.url, let open = current {
+                design = open.document.design
+            } else {
+                guard let contents = try? DesignArchive.contents(of: FileWrapper(url: url, options: .immediate)) else { continue }
+                design = contents.design
+            }
+            var title = design.intent.title
+            if title == nil, !design.intent.description.isEmpty, let client = AISettings.shared.client() {
+                title = try? await BoardNamer.name(description: design.intent.description, client: client, model: BoardNamer.model(for: AISettings.shared.designModel.provider))
+            }
+            guard let title, !title.isEmpty, FileManager.default.fileExists(atPath: url.path) else { continue }
+            rename(url, to: title)
+        }
+    }
+
+    private func rename(_ url: URL, to name: String) {
+        if url == current?.url { save() }
+        let renamed = freeURL(for: name)
+        do {
+            try FileManager.default.moveItem(at: url, to: renamed)
+        } catch {
+            return
+        }
+        if url == current?.url { current?.url = renamed }
     }
 
     /// Writes the open design to its file.
@@ -143,9 +199,30 @@ private struct TouchDesignView: View {
                     .id(open.id)
                     .toolbar { designsMenu }
                     .onChange(of: open.document.revision) { scheduleSave() }
+                    // A plan names the board; boards from before plans did
+                    // are named from their descriptions.
+                    .task(id: open.document.design.intent.title) { await store.nameDesigns() }
                     .onChange(of: open.document.conversation.count) { scheduleSave() }
             }
         }
+        .overlay(alignment: .top) {
+            if let notice = store.notice {
+                Label(notice, systemImage: "checkmark.circle.fill")
+                    .font(.callout.weight(.medium))
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 18))
+                    .padding(.horizontal)
+                    .padding(.top, 110)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .task(id: notice) {
+                        try? await Task.sleep(for: .seconds(5))
+                        withAnimation { store.notice = nil }
+                    }
+                    .onTapGesture { withAnimation { store.notice = nil } }
+            }
+        }
+        .animation(.spring(duration: 0.35), value: store.notice)
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { store.save() }
         }
@@ -183,13 +260,15 @@ private struct TouchDesignView: View {
     private var designsMenu: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Menu {
-                Button("New Design", systemImage: "plus") { store.newDesign() }
-                Menu("New from Example", systemImage: "sparkles.rectangle.stack") {
-                    ForEach(Examples.all) { example in
-                        Button(example.title) { store.newDesign(Examples.document(example), named: example.title) }
+                Section("\(store.currentName) · saved") {
+                    Button("New Design", systemImage: "plus") { store.newDesign() }
+                    Menu("New from Example", systemImage: "sparkles.rectangle.stack") {
+                        ForEach(Examples.all) { example in
+                            Button(example.title) { store.newDesign(Examples.document(example), named: example.title) }
+                        }
                     }
+                    Button("Open from Files…", systemImage: "folder") { showsImporter = true }
                 }
-                Button("Open from Files…", systemImage: "folder") { showsImporter = true }
                 let recent = store.designs.filter { $0 != store.current?.url }.prefix(8)
                 if !recent.isEmpty {
                     Section("Recent") {
