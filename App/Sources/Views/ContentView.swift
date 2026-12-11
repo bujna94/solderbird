@@ -483,6 +483,7 @@ struct EditorView: View {
                 ZStack(alignment: .bottom) {
                     HStack {
                         ProblemsBadge(editor: editor)
+                        RouteButton(editor: editor)
                         Spacer(minLength: 0)
                     }
                     claudeBar
@@ -490,7 +491,10 @@ struct EditorView: View {
                         .padding(.horizontal, 170)
                 }
                 VStack(alignment: .leading, spacing: Theme.Spacing.small) {
-                    ProblemsBadge(editor: editor)
+                    HStack(spacing: Theme.Spacing.small) {
+                        ProblemsBadge(editor: editor)
+                        RouteButton(editor: editor)
+                    }
                     claudeBar
                 }
             }
@@ -651,6 +655,34 @@ private struct NoticeBanner: View {
                 withAnimation { editor.notice = nil }
             }
             .accessibilityAddTraits(onOpen == nil ? .isStaticText : .isButton)
+        }
+    }
+}
+
+/// Routes the board, once it has parts: an unwired board is wired first
+/// (Start), a wired one has what's left routed.
+private struct RouteButton: View {
+    let editor: EditorModel
+
+    var body: some View {
+        if editor.aiActivity == nil, editor.design.parts.count > 1 {
+            let wired = !editor.design.nets.isEmpty
+            if !wired || editor.analysis.unroutedCount > 0 {
+                Button {
+                    if wired { editor.autoroute() } else { editor.start() }
+                } label: {
+                    Label(wired ? "Route" : "Wire & Route", systemImage: wired ? "point.topleft.down.to.point.bottomright.curvepath" : "sparkles")
+                        .font(.callout.weight(.medium))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 7)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.tint)
+                .glassEffect(.regular.interactive(), in: .capsule)
+                .disabled(!wired && !editor.canStart)
+                .help(wired ? "Route the connections that aren't routed yet" : "\(AISettings.shared.assistantName) completes the circuit, then the board is routed")
+                .transition(.opacity)
+            }
         }
     }
 }
