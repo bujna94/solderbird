@@ -70,6 +70,19 @@ extension DesignEdit {
         }
     }
 
+    /// Puts `text` in place of the text with its id, all of it at once
+    /// (words, place, angle, size, side), keeping whose it is: how the AI
+    /// changes a text at the user's request.
+    public static func replaceText(_ text: BoardText) -> DesignEdit {
+        DesignEdit(name: "Change Text") { design in
+            let index = try unlockedTextIndex(text.id, in: design)
+            var text = text
+            text.text = BoardText.cleaned(text.text)
+            try validate(text)
+            design.texts[index] = text
+        }
+    }
+
     public static func removeTexts(_ ids: Set<ID<BoardText>>) -> DesignEdit {
         DesignEdit(name: ids.count == 1 ? "Delete Text" : "Delete Texts") { design in
             for id in ids {

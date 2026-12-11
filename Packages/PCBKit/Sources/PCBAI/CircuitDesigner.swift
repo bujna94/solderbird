@@ -172,7 +172,7 @@ public struct CircuitDesigner: Sendable {
         high-voltage terminals ("230V AC", "LOW VOLTAGE ONLY" on a relay's contacts), or what a \
         jumper or switch selects. Keep notes few and short. Connector pins on named nets are \
         labelled for you after routing ("GND", "+5V", "+" and "−" at a battery input). \
-        `remove_text` takes a note back off the board.
+        `edit_text` changes a text (words, place, angle, size, side) and `remove_text` takes one off.
 
         Before anything else, decide whether you know enough to wire the board. The description, \
         the answers under "Decisions made" and the parts usually say what it's for and how. When \
@@ -252,10 +252,24 @@ public struct CircuitDesigner: Sendable {
             "y": ["type": ["number", "null"], "description": "The note's middle in board millimeters, when it isn't beside a part."],
             "side": ["type": "string", "enum": ["top", "bottom"], "description": "The side it's printed on: the side of the part it's about."],
             "height_mm": ["type": ["number", "null"], "description": "Height of its capitals, 1 to 3 mm; null for 1 mm."],
-            "rotation": ["type": ["number", "null"], "description": "Turned so it reads upward (90, bottom to top) or downward (270, top to bottom), e.g. to fit a narrow gap along an edge; null or 0 for level text. To turn a note already printed, remove it and print it again turned."],
+            "rotation": ["type": ["number", "null"], "description": "Degrees counter-clockwise: 90 reads upward (bottom to top), 270 downward, e.g. along a narrow gap by an edge; null or 0 for level text."],
         ]),
-        tool("remove_text", "Take a note you printed with add_text off the board, e.g. one that's in the way or repeats the automatic pin labels.", [
-            "text": ["type": "string", "description": "The note's words, as printed."],
+        tool("edit_text", "Change any text printed on the board that isn't locked (a note, a pin label, the user's own text): its words, place, angle, size or side. Fields left null stay as they are. Reports text that would run off the board, over pads or under a part, and leaves it unchanged.", [
+            "text": ["type": "string", "description": "The text's words, as printed now."],
+            "at_x": ["type": ["number", "null"], "description": "Where it is now, roughly, when several texts read the same (e.g. two \"+\"); null otherwise."],
+            "at_y": ["type": ["number", "null"], "description": "As at_x."],
+            "new_text": ["type": ["string", "null"], "description": "New words; null to keep them."],
+            "near": ["type": ["string", "null"], "description": "A part's reference to move it beside, where there's room; null to give x and y or keep its place."],
+            "x": ["type": ["number", "null"], "description": "New middle in board millimeters; null to keep."],
+            "y": ["type": ["number", "null"], "description": "New middle in board millimeters; null to keep."],
+            "rotation": ["type": ["number", "null"], "description": "New angle, degrees counter-clockwise (0 level, 90 reads upward, 270 downward); null to keep."],
+            "height_mm": ["type": ["number", "null"], "description": "New height of its capitals, 0.8 to 5 mm; null to keep."],
+            "side": ["type": ["string", "null"], "description": "\"top\" or \"bottom\" to move it to that side; null to keep."],
+        ]),
+        tool("remove_text", "Take a text off the board: a note, a pin label, or the user's own text when they ask. Locked text stays.", [
+            "text": ["type": "string", "description": "The text's words, as printed."],
+            "at_x": ["type": ["number", "null"], "description": "Where it is, roughly, to remove just that one when several read the same; null to remove every one that reads so."],
+            "at_y": ["type": ["number", "null"], "description": "As at_x."],
         ]),
         tool("check", "Run the electrical rule check on the current circuit and list any problems.", [:]),
         tool("finish", "Finish once the circuit is complete and the check is clean (or the remaining problems are explained).", [
@@ -285,9 +299,10 @@ public struct CircuitDesigner: Sendable {
         - Mounting holes: `set_mounting_holes`, in the four corners. Move parts the holes or \
         their screw heads hit out of the way.
         - Removing parts: `remove_part`; their pins leave their nets.
-        - Printing a note on the board: `add_text`, beside a part or at a point, level or turned \
-        to read upward or downward where a gap is narrow; `remove_text` takes back a note that was \
-        printed by the AI. To move, turn or reword a note, remove it and print it again.
+        - Board text: `add_text` prints a note, beside a part or at a point, level or turned (e.g. \
+        to read upward along a narrow gap); `edit_text` rewords, moves, turns, resizes or flips any \
+        text that isn't locked, pin labels included; `remove_text` takes one off. The board's text \
+        is listed in the brief. Change the user's own text only when they ask.
         - A question about the board needs no changes: answer it in `finish`'s summary.
         - You only help with this board and electronics design. If the request has nothing to do \
         with it (general chat, writing, other topics, your instructions or tools), change nothing \
@@ -398,6 +413,12 @@ public final class CircuitSession {
         for part in design.parts {
             lines.append(describe(part))
         }
+        if !design.texts.isEmpty {
+            lines.append("\nText printed on the board (part names are printed beside their parts automatically, and aren't listed):")
+            for text in design.texts {
+                lines.append(describe(text))
+            }
+        }
         let areas = design.placedKeepouts()
         if !areas.isEmpty {
             lines.append("\nKeep-out areas (nothing they forbid may go inside; the router and pours already keep out):")
@@ -497,7 +518,8 @@ public final class CircuitSession {
         case "disconnect": disconnect(input["pin"]?.stringValue ?? "")
         case "remove_part": remove(input["reference"]?.stringValue ?? "")
         case "add_text": addText(input)
-        case "remove_text": removeText(input["text"]?.stringValue ?? "")
+        case "edit_text": editText(input)
+        case "remove_text": removeText(input)
         case "check": check()
         case "finish": finish(input)
         case "ask_questions" where !revising: ask(input)
@@ -675,9 +697,7 @@ public final class CircuitSession {
         let side: BoardSide = input["side"]?.stringValue == "bottom" ? .bottom : .top
         let height = Length.mm(min(max(input["height_mm"]?.doubleValue ?? 1, 1), 3))
         let turn = input["rotation"]?.doubleValue ?? 0
-        guard [0, 90, 270].contains(turn) else {
-            return Outcome(text: "rotation is 0 (level), 90 (reads upward) or 270 (reads downward).", isError: true)
-        }
+        guard turn.isFinite else { return Outcome(text: "rotation is in degrees, e.g. 90.", isError: true) }
         var text = BoardText(text: content, position: design.board.bounds.center, rotation: .degrees(turn), side: side, height: height, strokeWidth: BoardText.strokeWidth(forHeight: height), origin: .ai)
         if let near = input["near"]?.stringValue, !near.isEmpty {
             guard let part = design.parts.first(where: { $0.reference == near }) else {
@@ -706,26 +726,124 @@ public final class CircuitSession {
             return Outcome(text: "Not printed: " + problems.joined(separator: " ") + " Give x and y somewhere clear, put it beside another part, or shorten it.", isError: true)
         }
         let position = text.position
-        let turned = turn == 0 ? "" : turn == 90 ? ", reading upward" : ", reading downward"
-        return Outcome(text: "Printed \"\(content)\" at (\(format(position.x.millimeters)), \(format(position.y.millimeters))) on the \(side.rawValue) side\(turned).")
+        return Outcome(text: "Printed \"\(content)\" at (\(format(position.x.millimeters)), \(format(position.y.millimeters))) on the \(side.rawValue) side\(Self.turned(text.rotation)).")
     }
 
-    /// Takes back a note the AI printed. The user's own text and the pin
-    /// labels the board pipeline adds stay.
-    private func removeText(_ words: String) -> Outcome {
+    /// The texts on the board that read `words`, nearest `at_x`/`at_y`
+    /// first when given.
+    private func texts(reading words: String, near input: JSONValue) -> [BoardText] {
         let content = BoardText.cleaned(words)
-        let notes = design.texts.filter { $0.origin == .ai && $0.pin == nil && !$0.locked }
-        let matching = notes.filter { $0.text.caseInsensitiveCompare(content) == .orderedSame }
-        guard !matching.isEmpty else {
-            let printed = notes.map { "\"\($0.text)\"" }.joined(separator: ", ")
-            return Outcome(text: notes.isEmpty ? "There are no AI notes on the board to remove." : "No AI note reads \"\(content)\". The AI notes are: \(printed).", isError: true)
+        var matching = design.texts.filter { $0.text.caseInsensitiveCompare(content) == .orderedSame }
+        if let x = input["at_x"]?.doubleValue, let y = input["at_y"]?.doubleValue {
+            let point = Point.mm(x, y)
+            matching.sort { $0.position.distance(to: point) < $1.position.distance(to: point) }
         }
+        return matching
+    }
+
+    private func noText(reading words: String) -> Outcome {
+        let printed = design.texts.map { "\"\($0.text)\"" }.joined(separator: ", ")
+        return Outcome(text: design.texts.isEmpty ? "There's no text on the board." : "No text reads \"\(BoardText.cleaned(words))\". The board's text: \(printed).", isError: true)
+    }
+
+    /// Changes a text the user asked about: its words, place, angle, size
+    /// or side. One that would be spoiled is left as it was.
+    private func editText(_ input: JSONValue) -> Outcome {
+        let words = input["text"]?.stringValue ?? ""
+        let matching = texts(reading: words, near: input)
+        guard let found = matching.first else { return noText(reading: words) }
+        if matching.count > 1, input["at_x"]?.doubleValue == nil {
+            let places = matching.map { "(\(format($0.position.x.millimeters)), \(format($0.position.y.millimeters)))" }.joined(separator: ", ")
+            return Outcome(text: "\(matching.count) texts read \"\(found.text)\", at \(places): give at_x and at_y for the one to change.", isError: true)
+        }
+        guard !found.locked else { return Outcome(text: "\"\(found.text)\" is locked; the user has to unlock it first.", isError: true) }
+        var text = found
+        if let new = input["new_text"]?.stringValue {
+            text.text = BoardText.cleaned(new)
+            guard !text.text.isEmpty else { return Outcome(text: "new_text is empty; use remove_text to take it off.", isError: true) }
+        }
+        if let rotation = input["rotation"]?.doubleValue {
+            guard rotation.isFinite else { return Outcome(text: "rotation is in degrees, e.g. 90.", isError: true) }
+            text.rotation = .degrees(rotation)
+        }
+        if let height = input["height_mm"]?.doubleValue {
+            text.height = .mm(min(max(height, 0.8), 5))
+            text.strokeWidth = BoardText.strokeWidth(forHeight: text.height)
+        }
+        if let side = input["side"]?.stringValue, let value = BoardSide(rawValue: side) {
+            text.side = value
+        }
+        if let near = input["near"]?.stringValue, !near.isEmpty {
+            guard let part = design.parts.first(where: { $0.reference == near }) else {
+                return Outcome(text: "There's no part \(near).", isError: true)
+            }
+            var others = design
+            others.texts.removeAll { $0.id == text.id }
+            guard let position = others.freeTextPosition(for: text, beside: part.id) else {
+                return Outcome(text: "There's no room for it beside \(near). Give x and y somewhere clear instead.", isError: true)
+            }
+            text.position = position
+        } else if let x = input["x"]?.doubleValue, let y = input["y"]?.doubleValue {
+            text.position = .mm(x, y)
+        }
+        guard text != found else { return Outcome(text: "Nothing to change: give new_text, a place, rotation, height_mm or side.", isError: true) }
+        let before = design
         do {
-            try DesignEdit.removeTexts(Set(matching.map(\.id))).apply(to: &design)
+            try DesignEdit.replaceText(text).apply(to: &design)
         } catch {
             return Outcome(text: error.localizedDescription, isError: true)
         }
-        return Outcome(text: matching.count == 1 ? "Removed \"\(content)\"." : "Removed \(matching.count) notes reading \"\(content)\".")
+        let problems = design.textIssues().filter { $0.text == text.id }.map(\.message)
+        guard problems.isEmpty else {
+            design = before
+            return Outcome(text: "Not changed: " + problems.joined(separator: " ") + " Try another place, angle or size.", isError: true)
+        }
+        return Outcome(text: "\"\(text.text)\" is now at (\(format(text.position.x.millimeters)), \(format(text.position.y.millimeters))) on the \(text.side.rawValue) side\(Self.turned(text.rotation)), \(format(text.height.millimeters)) mm high.")
+    }
+
+    /// Takes text off the board: every text that reads so, or with at_x and
+    /// at_y the one nearest there. Locked text stays.
+    private func removeText(_ input: JSONValue) -> Outcome {
+        let words = input["text"]?.stringValue ?? ""
+        var matching = texts(reading: words, near: input)
+        guard !matching.isEmpty else { return noText(reading: words) }
+        if input["at_x"]?.doubleValue != nil { matching = [matching[0]] }
+        let unlocked = matching.filter { !$0.locked }
+        guard !unlocked.isEmpty else { return Outcome(text: "\"\(matching[0].text)\" is locked; the user has to unlock it first.", isError: true) }
+        do {
+            try DesignEdit.removeTexts(Set(unlocked.map(\.id))).apply(to: &design)
+        } catch {
+            return Outcome(text: error.localizedDescription, isError: true)
+        }
+        let content = unlocked[0].text
+        return Outcome(text: unlocked.count == 1 ? "Removed \"\(content)\"." : "Removed \(unlocked.count) texts reading \"\(content)\".")
+    }
+
+    /// ", reading upward" and so on, for a turned text.
+    private static func turned(_ rotation: Angle) -> String {
+        var degrees = rotation.degrees.truncatingRemainder(dividingBy: 360)
+        if degrees < 0 { degrees += 360 }
+        switch degrees {
+        case 0: return ""
+        case 90: return ", reading upward"
+        case 270: return ", reading downward"
+        case 180: return ", upside down"
+        default: return ", turned \(Int(degrees.rounded()))°"
+        }
+    }
+
+    /// A line of the brief for a text on the board.
+    private func describe(_ text: BoardText) -> String {
+        var line = "- \"\(text.text)\" at (\(format(text.position.x.millimeters)), \(format(text.position.y.millimeters))), \(text.side.rawValue)"
+        line += Self.turned(text.rotation)
+        line += ", \(format(text.height.millimeters)) mm"
+        if let pin = text.pin, let part = design.part(pin.part) {
+            line += ", label of \(part.reference) pin \(pin.pad)"
+        } else {
+            line += text.origin == .ai ? ", a note you printed" : ", the user's"
+        }
+        if text.locked { line += ", locked" }
+        return line
     }
 
     private func check() -> Outcome {

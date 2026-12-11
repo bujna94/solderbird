@@ -52,7 +52,9 @@ struct BoardTextToolTests {
         #expect(note.bounds.width < .mm(1.5) && note.bounds.height > .mm(2.5))
         // Level, the same note runs off the edge.
         #expect(session.handle(name: "add_text", input: ["text": "RESET", "near": nil, "x": 1.5, "y": 10, "side": "top", "height_mm": nil, "rotation": nil]).isError)
-        #expect(session.handle(name: "add_text", input: ["text": "RST", "near": nil, "x": 30, "y": 25, "side": "top", "height_mm": nil, "rotation": 45]).isError)
+        // Any angle.
+        let slanted = session.handle(name: "add_text", input: ["text": "RST", "near": nil, "x": 30, "y": 25, "side": "top", "height_mm": nil, "rotation": 45])
+        #expect(!slanted.isError && slanted.text.contains("45°"))
     }
 
     /// A note that would run past the edge or over pads isn't printed: the
@@ -75,23 +77,56 @@ struct BoardTextToolTests {
         #expect(underPart.isError && underPart.text.contains("U1"), "\(underPart.text)")
     }
 
-    /// The AI can take back its own notes, never the user's or the pin labels.
-    @Test func removesOnlyItsOwnNotes() throws {
+    /// The AI can take any unlocked text off: its notes, pin labels, the
+    /// user's text when they ask; one of several alike by where it is.
+    /// Locked text stays.
+    @Test func removesTextButNotLockedText() throws {
         var design = try wiredBoard()
         let j1 = design.parts[1].id
-        try DesignEdit.addText(BoardText(text: "MY NOTE", position: .mm(40, 25), side: .top, height: .mm(1), strokeWidth: BoardText.strokeWidth(forHeight: .mm(1)))).apply(to: &design)
-        var label = BoardText(text: "+", position: .mm(10, 25), side: .top, height: .mm(1), strokeWidth: BoardText.strokeWidth(forHeight: .mm(1)), origin: .ai)
+        let style = (height: Length.mm(1), stroke: BoardText.strokeWidth(forHeight: .mm(1)))
+        try DesignEdit.addText(BoardText(text: "MY NOTE", position: .mm(40, 25), side: .top, height: style.height, strokeWidth: style.stroke)).apply(to: &design)
+        try DesignEdit.addText(BoardText(text: "KEEP", position: .mm(40, 30), side: .top, height: style.height, strokeWidth: style.stroke, locked: true)).apply(to: &design)
+        var label = BoardText(text: "+", position: .mm(10, 25), side: .top, height: style.height, strokeWidth: style.stroke, origin: .ai)
         label.pin = PinReference(part: j1, pad: "1")
         try DesignEdit.addText(label).apply(to: &design)
+        try DesignEdit.addText(BoardText(text: "+", position: .mm(45, 5), side: .top, height: style.height, strokeWidth: style.stroke, origin: .ai)).apply(to: &design)
         let session = CircuitSession(design: design, library: library)
-        #expect(!session.handle(name: "add_text", input: ["text": "COM NO NC", "near": nil, "x": 40, "y": 5, "side": "top", "height_mm": nil, "rotation": nil]).isError)
 
-        #expect(session.handle(name: "remove_text", input: ["text": "MY NOTE"]).isError)
-        #expect(session.handle(name: "remove_text", input: ["text": "+"]).isError)
-        let removed = session.handle(name: "remove_text", input: ["text": "com no nc"])
-        #expect(!removed.isError)
-        #expect(session.design.texts.map(\.text).sorted() == ["+", "MY NOTE"])
-        #expect(session.handle(name: "remove_text", input: ["text": "COM NO NC"]).isError)
+        #expect(session.handle(name: "remove_text", input: ["text": "KEEP", "at_x": nil, "at_y": nil]).isError)
+        #expect(session.handle(name: "remove_text", input: ["text": "NOPE", "at_x": nil, "at_y": nil]).isError)
+        #expect(!session.handle(name: "remove_text", input: ["text": "my note", "at_x": nil, "at_y": nil]).isError)
+        // The "+" near (44, 6), not the pin label.
+        #expect(!session.handle(name: "remove_text", input: ["text": "+", "at_x": 44, "at_y": 6]).isError)
+        #expect(session.design.texts.map(\.text).sorted() == ["+", "KEEP"])
+        #expect(session.design.texts.first { $0.text == "+" }?.pin != nil)
+    }
+
+    /// edit_text rewords, moves, turns and resizes a text, keeping whose it
+    /// is; one that would be spoiled is left as it was.
+    @Test func editsAnyText() throws {
+        var design = try wiredBoard()
+        try DesignEdit.addText(BoardText(text: "B", position: .mm(40, 25), side: .top, height: .mm(1), strokeWidth: BoardText.strokeWidth(forHeight: .mm(1)), origin: .ai)).apply(to: &design)
+        let session = CircuitSession(design: design, library: library)
+        let none: JSONValue = .null
+        func edit(_ changes: [String: JSONValue]) -> CircuitSession.Outcome {
+            var input: [String: JSONValue] = ["text": "B", "at_x": none, "at_y": none, "new_text": none, "near": none, "x": none, "y": none, "rotation": none, "height_mm": none, "side": none]
+            for (key, value) in changes { input[key] = value }
+            return session.handle(name: "edit_text", input: .object(input))
+        }
+        let turned = edit(["new_text": "BOOT", "x": 1.5, "y": 25, "rotation": 90])
+        #expect(!turned.isError && turned.text.contains("upward"), "\(turned.text)")
+        let text = try #require(session.design.texts.first)
+        #expect(text.text == "BOOT" && text.rotation == .degrees(90) && text.position == .mm(1.5, 25) && text.origin == .ai)
+        // Level, it runs off the edge: refused, and left turned.
+        let level = edit(["text": "BOOT", "rotation": 0])
+        #expect(level.isError && level.text.contains("edge"), "\(level.text)")
+        #expect(session.design.texts.first?.rotation == .degrees(90))
+        #expect(!edit(["text": "BOOT", "x": 40, "y": 25, "rotation": 0, "height_mm": 2, "side": "bottom"]).isError)
+        let moved = try #require(session.design.texts.first)
+        #expect(moved.height == .mm(2) && moved.side == .bottom && moved.rotation == .zero)
+        #expect(edit(["text": "BOOT"]).isError, "nothing to change")
+        // The brief lists it.
+        #expect(session.brief().contains("\"BOOT\" at (40, 25), bottom, 2 mm, a note you printed"))
     }
 
     /// Start labels the connector's pins once the board is routed and

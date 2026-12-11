@@ -86,7 +86,7 @@ extension MockNetworkTests {
             let brief = first["messages"]?.arrayValue?.first?["content"]?.stringValue ?? ""
             #expect(brief.contains("1 VDD power_in @("))
             // Its tools, and asking before wiring.
-            #expect(first["tools"]?.arrayValue?.count == 11)
+            #expect(first["tools"]?.arrayValue?.count == 12)
         }
 
         /// A net of no pins or one pin connects nothing: it's refused, not
