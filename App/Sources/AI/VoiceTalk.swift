@@ -176,7 +176,7 @@ final class VoiceTalk {
 
     /// Whether the person allowed the microphone and speech recognition,
     /// asking the first time.
-    private static func allowed() async -> Bool {
+    static func allowed() async -> Bool {
         var speech = SFSpeechRecognizer.authorizationStatus()
         if speech == .notDetermined {
             speech = await requestSpeechAuthorization()

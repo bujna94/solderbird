@@ -47,16 +47,7 @@ struct AskClaudeBar: View {
                 .returnToSubmit(send)
                 .onEscape { isEditing = false }
             if showsTalk {
-                let listening = editor.voice.isDictating
-                Button { editor.voice.toggleDictation() } label: {
-                    Image(systemName: listening ? "mic.fill" : "mic")
-                        .font(.title3)
-                        .frame(width: 28, height: 28)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(listening ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                .accessibilityLabel(listening ? "Stop dictating" : "Dictate")
+                DictationButton(dictation: editor.dictation)
             }
             Button(action: send) {
                 Image(systemName: "arrow.up.circle.fill")
@@ -94,13 +85,18 @@ struct AskClaudeBar: View {
 
     /// While Claude works, what's sent is added to what it's doing.
     private var prompt: String {
+        switch editor.dictation.state {
+        case .preparing: return editor.dictation.downloading ? "Getting speech recognition ready…" : "Starting the microphone…"
+        case .listening: return "Listening… tap stop when you’re done"
+        default: break
+        }
         if editor.aiActivity != nil { return "Add to the request…" }
         return isEmptyBoard ? "Describe your board…" : "Ask \(assistant) to change something…"
     }
 
     private func send() {
         guard canSend else { return }
-        if editor.voice.isDictating { editor.voice.stop() }
+        editor.dictation.cancel()
         let request = editor.requestDraft
         // Sent while Claude works: it starts over with this added.
         if editor.aiActivity != nil {
@@ -179,5 +175,42 @@ struct OffBoardBanner: View {
         Button("Grow Board") { editor.growBoardToFit() }
             .disabled(!editor.boardIsRectangle)
             .help(editor.boardIsRectangle ? "Make the board just big enough for them" : "An imported outline keeps its shape")
+    }
+}
+
+/// Dictation's one button: a microphone when off; a red stop button,
+/// breathing, while it listens, so it's plain that it's on.
+private struct DictationButton: View {
+    let dictation: Dictation
+
+    var body: some View {
+        Button { dictation.toggle() } label: {
+            ZStack {
+                switch dictation.state {
+                case .off:
+                    Image(systemName: "mic")
+                        .font(.title3)
+                        .foregroundStyle(.secondary)
+                case .preparing, .finishing:
+                    ProgressView()
+                        .controlSize(.small)
+                case .listening:
+                    Circle()
+                        .fill(.red)
+                        .frame(width: 30, height: 30)
+                        .phaseAnimator([1, 1.18]) { circle, scale in
+                            circle.background(Circle().fill(.red.opacity(0.3)).scaleEffect(scale))
+                        } animation: { _ in .easeInOut(duration: 0.8) }
+                    Image(systemName: "stop.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(.white)
+                }
+            }
+            .frame(width: 32, height: 32)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.impact(weight: .medium), trigger: dictation.state == .listening)
+        .accessibilityLabel(dictation.state == .listening ? "Stop dictating" : "Dictate")
     }
 }

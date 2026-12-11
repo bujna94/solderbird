@@ -109,6 +109,14 @@ final class EditorModel {
         storedVoice = voice
         return voice
     }
+    @ObservationIgnored private var storedDictation: Dictation?
+    /// Dictating into the Ask field.
+    var dictation: Dictation {
+        if let dictation = storedDictation { return dictation }
+        let dictation = Dictation(editor: self)
+        storedDictation = dictation
+        return dictation
+    }
     /// Stops listening, if Talk was ever used in this window.
     func stopTalking() {
         storedVoice?.stop()

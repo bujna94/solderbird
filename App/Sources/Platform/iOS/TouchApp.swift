@@ -236,7 +236,18 @@ private struct TouchDesignView: View {
     private var designsMenu: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
             Menu {
-                Section("\(store.currentName) · saved") {
+                // The open board, and that it's safe to leave.
+                Section {
+                    Label {
+                        Text(store.currentName)
+                        Text(store.isSaved ? "Saved" : "Saving…")
+                    } icon: {
+                        Image(systemName: store.isSaved ? "checkmark.circle.fill" : "circle.dotted")
+                            .symbolRenderingMode(.palette)
+                            .foregroundStyle(.white, store.isSaved ? Color.green : Color.secondary)
+                    }
+                }
+                Section {
                     Button("New Design", systemImage: "plus") { store.newDesign() }
                     Menu("New from Example", systemImage: "sparkles.rectangle.stack") {
                         ForEach(Examples.all) { example in
