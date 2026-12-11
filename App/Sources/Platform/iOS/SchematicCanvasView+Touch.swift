@@ -74,7 +74,7 @@ extension SchematicCanvasView: UIContextMenuInteractionDelegate {
         }
         guard let touch = touches.first, touching == nil else { return }
         let point = flipped(touch.location(in: self))
-        if pressHitsSomething(at: point) {
+        if touchGrabs(at: point) {
             touching = .pressing(touch)
             pointerDown(at: point)
         } else {
@@ -116,7 +116,8 @@ extension SchematicCanvasView: UIContextMenuInteractionDelegate {
             if touch.tapCount == 2 {
                 zoomToFit()
             } else {
-                // A tap on empty sheet clears the selection, as a click does.
+                // A tap selects the symbol under it, or on empty sheet
+                // clears the selection, as a click does.
                 pointerDown(at: flipped(touch.location(in: self)))
                 pointerUp()
             }

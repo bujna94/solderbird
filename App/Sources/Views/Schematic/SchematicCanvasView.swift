@@ -148,6 +148,17 @@ final class SchematicCanvasView: PlatformView {
         return sheet.pin(at: point, reach: pinReach, design: design) != nil || sheet.symbol(at: point, design: design) != nil
     }
 
+    /// Whether a finger here takes hold of something to drag: a pin's end
+    /// (to draw a wire), or a symbol that's already selected. A finger on
+    /// another symbol moves the sheet, and a tap selects it, as on the board.
+    func touchGrabs(at location: CGPoint) -> Bool {
+        let point = sheetPoint(location)
+        guard let sheet else { return false }
+        if sheet.pin(at: point, reach: pinReach, design: design) != nil { return true }
+        guard let symbol = sheet.symbol(at: point, design: design) else { return false }
+        return selected.map { $0.0 == symbol.part && $0.1 == symbol.unit } ?? false
+    }
+
     func pointerDown(at location: CGPoint) {
         takeFocus()
         let point = sheetPoint(location)

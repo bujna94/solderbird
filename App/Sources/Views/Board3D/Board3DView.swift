@@ -605,6 +605,11 @@ struct Board3DView: View {
         guard let id = part(at: location, in: size), let grab = boardPoint(at: location, in: size),
               let anchor = editor.design.part(id)?.placement.position
         else { return .orbit(from: camera) }
+        #if os(iOS)
+        // By touch only what's selected moves, as in 2D: a finger on
+        // another part turns the board, and a tap selects it.
+        if !editor.selection.contains(id) { return .orbit(from: camera) }
+        #endif
         // Dragging a selected part moves the whole selection, as in 2D.
         let parts = editor.selection.contains(id) ? editor.selection : [id]
         if parts.contains(where: { editor.design.part($0)?.locked == true }) {
