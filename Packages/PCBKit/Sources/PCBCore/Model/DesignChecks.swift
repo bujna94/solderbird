@@ -50,6 +50,51 @@ extension Design {
         footprint(of: part)?.outline.transformed(by: part.placement)
     }
 
+    /// What a pin or peg poking through from the other side would touch: the
+    /// part's pads and its body, as its fabrication drawing outlines it.
+    /// The courtyard is wider than both (an assembly margin), so a pin
+    /// beside a part isn't under it. Without a drawing, the courtyard.
+    static func underside(of footprint: Footprint, placed placement: Placement) -> [Contour] {
+        var points: [Point] = []
+        for graphic in footprint.graphics where graphic.layer == .fabrication {
+            switch graphic.shape {
+            case .line(let from, let to): points += [from, to]
+            case .arc(let center, let from, let to, _):
+                let radius = center.distance(to: from)
+                points += [from, to, center + Point(x: radius, y: radius), center - Point(x: radius, y: radius)]
+            case .circle(let center, let radius): points += [center + Point(x: radius, y: radius), center - Point(x: radius, y: radius)]
+            case .polygon(let corners): points += corners
+            }
+        }
+        let pads = footprint.pads.filter { $0.kind == .smd || $0.drill != nil }.map { Contour.rectangle($0.contour.bounds) }
+        guard let drawn = Rect.bounding(points) else {
+            return [footprint.outline.transformed(by: placement)]
+        }
+        return ([Contour.rectangle(drawn)] + pads).map { $0.transformed(by: placement) }
+    }
+
+    /// What comes through to the other side: soldered pins and legs (and
+    /// copper on the back), which matter under another part's pads or body,
+    /// and locating pegs, short posts in plain holes that matter only on
+    /// another part's pads. Each with room for its solder.
+    static func throughHoles(of footprint: Footprint, placed placement: Placement) -> (pins: [Contour], pegs: [Contour]) {
+        var pins: [Contour] = [], pegs: [Contour] = []
+        for pad in footprint.pads where pad.drill != nil || (pad.kind == .smd && pad.side == .bottom) {
+            let box = pad.contour.transformed(by: placement).bounds
+            let grown = Contour.rectangle(Rect(box.min - Point(x: solderFillet, y: solderFillet), box.max + Point(x: solderFillet, y: solderFillet)))
+            if pad.kind == .mechanical { pegs.append(grown) } else { pins.append(grown) }
+        }
+        return (pins, pegs)
+    }
+
+    /// The part's copper pads, on its own side.
+    static func copper(of footprint: Footprint, placed placement: Placement) -> [Contour] {
+        footprint.pads.filter { $0.kind == .smd || $0.kind == .throughHole }.map { Contour.rectangle($0.contour.transformed(by: placement).bounds) }
+    }
+
+    /// Room around a pin through the board for its solder.
+    static let solderFillet = Length.mm(0.2)
+
     /// Checks every part against the board edge, mounting-hole keepouts and the
     /// other parts on the same side. Parts on opposite sides may overlap,
     /// except over holes and back copper that come through to the other side,
@@ -58,7 +103,7 @@ extension Design {
     public func placementIssues() -> [PlacementIssue] {
         var issues: [PlacementIssue] = []
         let boardContour = board.outline.contour
-        var placed: [(part: Part, courtyard: Contour, through: [Contour])] = []
+        var placed: [(part: Part, courtyard: Contour, through: [Contour], pegs: [Contour], body: [Contour], pads: [Contour])] = []
 
         for part in parts {
             guard let courtyard = courtyard(of: part) else {
@@ -73,17 +118,23 @@ extension Design {
             for hole in board.holes where courtyard.intersects(.circle(center: hole.position, radius: hole.keepoutDiameter / 2)) {
                 issues.append(.partOverHole(part.id, hole.id))
             }
-            let through = footprint(of: part).map { Arranger.throughPads(of: $0, placed: part.placement).map { Contour.rectangle($0) } } ?? []
+            let footprint = footprint(of: part)
+            let (through, pegs) = footprint.map { Self.throughHoles(of: $0, placed: part.placement) } ?? ([], [])
+            let body = footprint.map { Self.underside(of: $0, placed: part.placement) } ?? [courtyard]
+            let pads = footprint.map { Self.copper(of: $0, placed: part.placement) } ?? []
+            func hits(_ pins: [Contour], _ pegs: [Contour], body: [Contour], pads: [Contour]) -> Bool {
+                pins.contains { pin in body.contains(where: pin.intersects) } || pegs.contains { peg in pads.contains(where: peg.intersects) }
+            }
             for other in placed {
                 if other.part.placement.side == part.placement.side {
                     if other.courtyard.intersects(courtyard) { issues.append(.partsOverlap(other.part.id, part.id)) }
-                } else if other.through.contains(where: courtyard.intersects) {
+                } else if hits(other.through, other.pegs, body: body, pads: pads) {
                     issues.append(.partOverPins(part.id, other.part.id))
-                } else if through.contains(where: other.courtyard.intersects) {
+                } else if hits(through, pegs, body: other.body, pads: other.pads) {
                     issues.append(.partOverPins(other.part.id, part.id))
                 }
             }
-            placed.append((part, courtyard, through))
+            placed.append((part, courtyard, through, pegs, body, pads))
         }
 
         // Other parts' bodies in keep-out areas that don't allow parts. Less
