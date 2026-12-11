@@ -124,6 +124,14 @@ struct ClaudeConversationPanel: View {
             .onChange(of: editor.aiActivity == nil) {
                 scrollToLatest(proxy)
             }
+            #if os(iOS)
+            // The keyboard coming up (and the sheet growing for it) leaves
+            // the newest lines under the field: back to the end, to see what
+            // the reply is to.
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { _ in
+                withAnimation(.easeOut(duration: 0.25)) { proxy.scrollTo("end", anchor: .bottom) }
+            }
+            #endif
         }
     }
 
