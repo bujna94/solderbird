@@ -396,6 +396,32 @@ extension Design {
     /// the pin labels go in) beside the nearest
     /// part with room for them. A note with nowhere better to go stays, and
     /// the text check reports it. Returns how many moved.
+    /// Moves a text that's past the edge, over pads, under a part or over
+    /// other text to the nearest clear spot: beside its pin's part for a pin
+    /// label (nowhere else), else beside the nearest part with room. False
+    /// if there's none.
+    @discardableResult
+    public mutating func moveTextClear(_ id: ID<BoardText>) -> Bool {
+        guard let index = texts.firstIndex(where: { $0.id == id }) else { return false }
+        let text = texts[index]
+        var others = self
+        others.texts.remove(at: index)
+        let distance = { (part: Part) -> Double in
+            let offset = part.placement.position - text.position
+            return offset.x.millimeters * offset.x.millimeters + offset.y.millimeters * offset.y.millimeters
+        }
+        var candidates = parts.filter { $0.placement.side == text.side }.sorted { distance($0) < distance($1) } + parts.filter { $0.placement.side != text.side }
+        // A pin's label means nothing away from its pin.
+        if let owner = text.pin?.part { candidates = candidates.filter { $0.id == owner } }
+        for part in candidates {
+            if let position = others.freeTextPosition(for: text, beside: part.id) {
+                texts[index].position = position
+                return true
+            }
+        }
+        return false
+    }
+
     @discardableResult
     public mutating func moveAINotesClear() -> Int {
         var moved = 0
@@ -494,8 +520,11 @@ struct LabelObstacles {
             let box = pad.contour.bounds
             return (Rect(Point(x: box.min.x - margin, y: box.min.y - margin), Point(x: box.max.x + margin, y: box.max.y + margin)), pad.layers.contains(.top), pad.layers.contains(bottom))
         }
+        // A part that's only copper (wire pads, a test point) hides
+        // nothing; its pads are kept clear above.
         courtyards = design.parts.compactMap { part in
-            design.courtyard(of: part).map { (part.id, part.placement.side, $0, $0.bounds) }
+            guard design.footprint(of: part)?.isBareCopper != true else { return nil }
+            return design.courtyard(of: part).map { (part.id, part.placement.side, $0, $0.bounds) }
         }
         holes = design.board.holes.map { ($0.position, $0.keepoutDiameter / 2) }
         texts = design.texts.map { ($0.bounds, $0.side) }

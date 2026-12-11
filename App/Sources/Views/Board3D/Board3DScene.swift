@@ -350,7 +350,7 @@ final class Board3DScene {
     /// Footprints that are only copper, with nothing on top: wire pads,
     /// test points, mounting holes. They get no stand-in block.
     private static func isBareCopper(_ footprint: Footprint) -> Bool {
-        footprint.height == .zero && ["TestPoint:", "Connector_Wire:", "MountingHole:"].contains { footprint.id.hasPrefix($0) }
+        footprint.isBareCopper
     }
 
     /// A rounded block the size of the courtyard, for parts without a 3D model.

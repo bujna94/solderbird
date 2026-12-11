@@ -812,6 +812,8 @@ private struct RouteButton: View {
 /// parts involved.
 private struct ProblemsBadge: View {
     @Bindable var editor: EditorModel
+    /// The list's height, so on a phone the sheet is as tall as it needs.
+    @State private var listHeight: CGFloat = 120
 
     var body: some View {
         let problems = editor.analysis.problems
@@ -840,20 +842,42 @@ private struct ProblemsBadge: View {
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .capsule)
         .disabled(problems.isEmpty)
+        #if DEBUG
+        // `-problems YES` opens the list, for screenshots.
+        .task {
+            guard UserDefaults.standard.bool(forKey: "problems") else { return }
+            try? await Task.sleep(for: .seconds(2))
+            editor.showsProblemList = true
+        }
+        #endif
         .popover(isPresented: $editor.showsProblemList, arrowEdge: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 2) {
                     ForEach(problems) { problem in
-                        ProblemRow(problem: problem, icon: icon(for: problem.severity)) {
-                            editor.showsProblemList = false
-                            editor.focus(on: problem)
-                        }
+                        ProblemRow(
+                            problem: problem,
+                            icon: icon(for: problem.severity),
+                            show: {
+                                editor.showsProblemList = false
+                                editor.focus(on: problem)
+                            },
+                            fix: problem.text.map { text in { editor.moveTextClear(text) } }
+                        )
                     }
                 }
                 .padding(10)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
             }
+            #if os(macOS)
             .frame(width: 380)
             .frame(maxHeight: 420)
+            #else
+            // On a phone, a sheet just tall enough for the list.
+            .padding(.top, Theme.Spacing.regular)
+            .presentationCompactAdaptation(.sheet)
+            .presentationDetents([.height(min(listHeight + 44, 560))])
+            .presentationDragIndicator(.visible)
+            #endif
         }
     }
 
@@ -873,24 +897,34 @@ private struct ProblemRow: View {
     let problem: DesignAnalysis.Problem
     let icon: String
     let show: () -> Void
+    /// Puts it right, for a problem the app can fix itself.
+    var fix: (() -> Void)?
     @State private var isHovered = false
 
     private var canShow: Bool { !problem.parts.isEmpty || problem.location != nil }
 
     var body: some View {
-        Button(action: show) {
-            Label(problem.message, systemImage: icon)
-                .foregroundStyle(.primary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 6)
-                .padding(.vertical, 4)
-                .background(isHovered && canShow ? Color.primary.opacity(0.07) : .clear, in: .rect(cornerRadius: Theme.Radius.control))
-                .contentShape(.rect)
+        HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.small) {
+            Button(action: show) {
+                Label(problem.message, systemImage: icon)
+                    .foregroundStyle(.primary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 6)
+                    .padding(.vertical, 4)
+                    .background(isHovered && canShow ? Color.primary.opacity(0.07) : .clear, in: .rect(cornerRadius: Theme.Radius.control))
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .disabled(!canShow)
+            .onHover { isHovered = $0 }
+            .help(canShow ? "Show where it is" : "")
+            if let fix {
+                Button("Fix", action: fix)
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+                    .help("Move it to the nearest clear spot")
+            }
         }
-        .buttonStyle(.plain)
-        .disabled(!canShow)
-        .onHover { isHovered = $0 }
-        .help(canShow ? "Show where it is" : "")
     }
 }
 

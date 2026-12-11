@@ -185,6 +185,18 @@ final class EditorModel {
 
     var design: Design { document.design }
 
+    /// Moves a text the checks flag (under a part, over pads, past the
+    /// edge) to the nearest clear spot, as one undoable step.
+    func moveTextClear(_ id: ID<BoardText>) {
+        var moved = design
+        guard moved.moveTextClear(id) else {
+            show("There's no clear spot for it nearby. Drag it somewhere clear, or make room.")
+            return
+        }
+        let result = moved
+        perform(DesignEdit(name: "Move Text Clear") { $0 = result })
+    }
+
     var selectedParts: [Part] {
         design.parts.filter { selection.contains($0.id) }
     }

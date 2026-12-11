@@ -63,3 +63,18 @@ struct AdoptLibraryModelsTests {
         #expect(!adopted)
     }
 }
+
+struct BareCopperTextTests {
+    /// Wire pads and test points have nothing on them to hide text.
+    @Test func textBesideWirePadsIsntUnderAPart() throws {
+        let library = PartLibrary.builtIn
+        var design = Design(board: .rectangular(width: .mm(30), height: .mm(30)))
+        try DesignEdit.place(try #require(library.part(id: "battery-pads")), at: Placement(position: .mm(15, 15))).apply(to: &design)
+        let pads = design.parts[0]
+        let courtyard = try #require(design.courtyard(of: pads)?.bounds)
+        // In the courtyard, clear of the pads.
+        let text = BoardText(text: "BAT", position: Point(x: courtyard.center.x, y: courtyard.max.y - .mm(0.4)), height: .mm(0.6), strokeWidth: .mm(0.1))
+        design.texts = [text]
+        #expect(design.partsUnder(text).isEmpty)
+    }
+}

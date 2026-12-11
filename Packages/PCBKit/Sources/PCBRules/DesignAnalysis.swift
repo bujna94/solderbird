@@ -15,6 +15,9 @@ public struct DesignAnalysis: Sendable {
         public let message: String
         public let parts: [PCBCore.ID<Part>]
         public let location: Point?
+        /// The text it's about, for a text the fab would spoil: it can be
+        /// moved clear.
+        public var text: PCBCore.ID<BoardText>? = nil
     }
 
     public let revision: Int
@@ -60,8 +63,8 @@ public struct DesignAnalysis: Sendable {
         placementIssues = design.placementIssues()
 
         var problems: [Problem] = []
-        func add(_ severity: Problem.Severity, _ message: String, parts: [ID<Part>] = [], location: Point? = nil) {
-            problems.append(Problem(id: problems.count, severity: severity, message: message, parts: parts, location: location))
+        func add(_ severity: Problem.Severity, _ message: String, parts: [ID<Part>] = [], location: Point? = nil, text: ID<BoardText>? = nil) {
+            problems.append(Problem(id: problems.count, severity: severity, message: message, parts: parts, location: location, text: text))
         }
         for issue in design.board.validate() {
             add(.error, issue.message)
@@ -80,7 +83,7 @@ public struct DesignAnalysis: Sendable {
         }
         // Text the fab would cut short, as a part past the edge is a warning.
         for issue in design.textIssues(profile: profile) {
-            add(.warning, issue.message, parts: issue.parts, location: issue.location)
+            add(.warning, issue.message, parts: issue.parts, location: issue.location, text: issue.kind == .tooSmall ? nil : issue.text)
         }
         // Good practice the board doesn't follow yet. A net's current is set
         // by the AI; the user can't act on it here.
@@ -101,7 +104,7 @@ public struct DesignAnalysis: Sendable {
             if let index = indexByMessage[problem.message] {
                 counts[index] += 1
                 let existing = grouped[index]
-                grouped[index] = Problem(id: existing.id, severity: min(existing.severity, problem.severity), message: existing.message, parts: Array(Set(existing.parts + problem.parts)), location: existing.location)
+                grouped[index] = Problem(id: existing.id, severity: min(existing.severity, problem.severity), message: existing.message, parts: Array(Set(existing.parts + problem.parts)), location: existing.location, text: existing.text)
             } else {
                 indexByMessage[problem.message] = grouped.count
                 grouped.append(problem)
@@ -110,7 +113,7 @@ public struct DesignAnalysis: Sendable {
         }
         for index in grouped.indices where counts[index] > 1 {
             let problem = grouped[index]
-            grouped[index] = Problem(id: problem.id, severity: problem.severity, message: "\(problem.message) (×\(counts[index]))", parts: problem.parts, location: problem.location)
+            grouped[index] = Problem(id: problem.id, severity: problem.severity, message: "\(problem.message) (×\(counts[index]))", parts: problem.parts, location: problem.location, text: problem.text)
         }
         self.problems = grouped.sorted { $0.severity < $1.severity }
         problemParts = Set(placementIssues.flatMap(\.parts))

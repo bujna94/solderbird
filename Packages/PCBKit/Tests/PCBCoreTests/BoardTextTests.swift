@@ -392,6 +392,28 @@ struct PinLabelTests {
         #expect(position.y < r1.placement.position.y)
     }
 
+    /// Fix on a text problem: the user's note goes beside the nearest part
+    /// with room; a pin label only beside its own part.
+    @Test func aTextUnderAPartMovesClear() throws {
+        var design = Self.board()
+        let r1 = design.parts.first { $0.reference == "R1" }!
+        let note = BoardText(text: "MINE", position: r1.placement.position)
+        var label = BoardText(text: "+", position: r1.placement.position)
+        label.pin = PinReference(part: r1.id, pad: "1")
+        design.texts = [note, label]
+        let noteMoved = design.moveTextClear(note.id)
+        let labelMoved = design.moveTextClear(label.id)
+        #expect(noteMoved && labelMoved)
+        for text in design.texts {
+            var others = LabelObstacles(design: design)
+            others.texts.removeAll { $0.bounds == text.bounds }
+            #expect(!others.spoils(text.bounds, side: text.side), "\(text.text)")
+        }
+        let moved = try #require(design.texts.first { $0.id == label.id })
+        let courtyard = try #require(design.courtyard(of: r1)?.bounds)
+        #expect(moved.position.distance(to: courtyard.center) < .mm(6), "beside R1")
+    }
+
     /// An AI note the parts moved onto (or one past the edge) is moved
     /// beside the nearest part with room; the user's notes and notes that
     /// are fine stay where they are.

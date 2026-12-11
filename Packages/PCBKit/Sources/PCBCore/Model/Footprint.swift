@@ -332,3 +332,11 @@ extension Contour {
         )
     }
 }
+
+extension Footprint {
+    /// Just copper on the board, with nothing standing on it: a test point,
+    /// wire pads, a mounting hole. Text beside its pads isn't hidden.
+    public var isBareCopper: Bool {
+        height == .zero && ["TestPoint:", "Connector_Wire:", "MountingHole:"].contains { id.hasPrefix($0) }
+    }
+}
