@@ -391,11 +391,6 @@ extension Design {
         LabelObstacles(design: self).parts(under: text.bounds, side: text.side)
     }
 
-    /// Moves the AI's notes that layout left past the board edge, over pads,
-    /// under a part or over other text (the AI prints them before the parts settle and
-    /// the pin labels go in) beside the nearest
-    /// part with room for them. A note with nowhere better to go stays, and
-    /// the text check reports it. Returns how many moved.
     /// Moves a text that's past the edge, over pads, under a part or over
     /// other text to the nearest clear spot: beside its pin's part for a pin
     /// label (nowhere else), else beside the nearest part with room. False
@@ -422,6 +417,11 @@ extension Design {
         return false
     }
 
+    /// Moves the AI's notes that layout left past the board edge, over pads,
+    /// under a part or over other text (the AI prints them before the parts settle and
+    /// the pin labels go in) beside the nearest
+    /// part with room for them. A note with nowhere better to go stays, and
+    /// the text check reports it. Returns how many moved.
     @discardableResult
     public mutating func moveAINotesClear() -> Int {
         var moved = 0
@@ -444,6 +444,16 @@ extension Design {
             }
         }
         return moved
+    }
+
+    /// After parts move or the board changes, the AI's notes that ended up
+    /// under a part, over pads or past the edge move beside the nearest part
+    /// with room, as after Wire & Route. The user's text, and a note the user
+    /// moved themselves, stay where they are.
+    mutating func keepAINotesClear(previous: Design) {
+        guard texts.contains(where: { $0.origin == .ai && !$0.locked && $0.pin == nil }) else { return }
+        guard parts.map(\.placement) != previous.parts.map(\.placement) || board != previous.board else { return }
+        moveAINotesClear()
     }
 
     /// Keeps connector labels with their pins after an edit: a labelled

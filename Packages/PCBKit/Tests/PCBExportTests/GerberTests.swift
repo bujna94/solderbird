@@ -230,24 +230,4 @@ struct GerberTests {
         #expect(StrokeFont.polylines("é").count == StrokeFont.polylines("?").count)
 
     }
-
-    @Test func referenceLabelPlacement() {
-        let style = ExportOptions.ReferenceText()
-        let board = Rect(.mm(0, 0), .mm(50, 40))
-        func place(_ text: String, _ courtyard: Rect, pads: [Rect] = [], side: BoardSide = .top) -> LabelPlacement? {
-            ReferenceLabel.placement(text: text, courtyard: courtyard, pads: pads, board: board, side: side, style: style)
-        }
-
-        let roomy = Rect(.mm(10, 10), .mm(14, 12))
-        #expect(place("R1", roomy) == LabelPlacement(center: .mm(12, 11), vertical: false, mirrored: false))
-        // Tall courtyards get vertical text; bottom text is mirrored.
-        #expect(place("U1", Rect(.mm(10, 10), .mm(12, 16)), side: .bottom) == LabelPlacement(center: .mm(11, 13), vertical: true, mirrored: true))
-        // Over a pad, or too big for the courtyard: just above the courtyard,
-        // one stroke width clear of it.
-        let above = LabelPlacement(center: .mm(12, 12 + 0.15 + 0.575), vertical: false, mirrored: false)
-        #expect(place("R1", roomy, pads: [Rect(.mm(11.5, 10.5), .mm(12.5, 11.5))]) == above)
-        #expect(place("R123", Rect(.mm(11.2, 11.6), .mm(12.8, 12))) == above)
-        // Never off the board.
-        #expect(place("R1", Rect(.mm(10, 38), .mm(11, 39.5))) == nil)
-    }
 }

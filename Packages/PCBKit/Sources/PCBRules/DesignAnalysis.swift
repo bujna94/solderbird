@@ -34,6 +34,8 @@ public struct DesignAnalysis: Sendable {
 
     /// Parts to outline in red on the canvas.
     public let problemParts: Set<ID<Part>>
+    /// Each part's name as it's printed, beside the part.
+    public let partNames: [ID<Part>: PartName]
 
     public var unroutedCount: Int { ratsnest.count }
 
@@ -116,6 +118,7 @@ public struct DesignAnalysis: Sendable {
             grouped[index] = Problem(id: problem.id, severity: problem.severity, message: "\(problem.message) (×\(counts[index]))", parts: problem.parts, location: problem.location, text: problem.text)
         }
         self.problems = grouped.sorted { $0.severity < $1.severity }
+        partNames = design.partNames()
         problemParts = Set(placementIssues.flatMap(\.parts))
             .union(drc.violations.filter { $0.kind == .short || $0.kind == .keepoutArea }.flatMap(\.parts))
     }

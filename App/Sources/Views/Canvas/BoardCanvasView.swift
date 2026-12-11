@@ -982,7 +982,7 @@ final class BoardCanvasView: PlatformView {
                     problem: problemParts.contains(part.id),
                     locked: part.locked
                 )
-                renderer.drawPart(footprint, reference: part.reference, placement: placement, state: state)
+                renderer.drawPart(footprint, reference: part.reference, placement: placement, state: state, name: analysis?.partNames[part.id]?.text(at: placement))
             }
             for text in design.texts where text.side == side {
                 let isSelected = selectedTexts.contains(text.id)

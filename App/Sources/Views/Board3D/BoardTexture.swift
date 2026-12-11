@@ -26,8 +26,9 @@ enum BoardTexture {
         let bounds = design.board.bounds
         guard bounds.width > .zero, bounds.height > .zero else { return nil }
         let density = min(maximumDensity, Double(maximumSize) / max(bounds.width.millimeters, bounds.height.millimeters))
-        guard let top = face(.top, of: design, fills: fills, dead: dead, density: density),
-              let bottom = face(.bottom, of: design, fills: fills, dead: dead, density: density)
+        let names = design.partNames()
+        guard let top = face(.top, of: design, fills: fills, names: names, dead: dead, density: density),
+              let bottom = face(.bottom, of: design, fills: fills, names: names, dead: dead, density: density)
         else { return nil }
         return Faces(top: top, bottom: bottom)
     }
@@ -44,7 +45,7 @@ enum BoardTexture {
         return base.blended(withFraction: mask == .white || mask == .yellow ? 0.12 : 0.18, of: copper) ?? base
     }
 
-    private static func face(_ face: Face, of design: Design, fills: [ID<Zone>: PolygonSet], dead: DeadCopper, density: Double) -> CGImage? {
+    private static func face(_ face: Face, of design: Design, fills: [ID<Zone>: PolygonSet], names: [ID<Part>: PartName], dead: DeadCopper, density: Double) -> CGImage? {
         let bounds = design.board.bounds
         let width = Int((bounds.width.millimeters * density).rounded(.up))
         let height = Int((bounds.height.millimeters * density).rounded(.up))
@@ -98,14 +99,14 @@ enum BoardTexture {
             drawBrokenVia(via, renderer: renderer, density: density)
         }
 
-        // Silkscreen and references.
+        // Silkscreen, and each part's name where it's printed.
         for part in design.parts where part.placement.side == side {
             guard let footprint = design.footprint(of: part) else { continue }
             for graphic in footprint.graphics where graphic.layer == .silkscreen {
                 renderer.stroke(graphic, placement: part.placement, color: silkscreen)
             }
-            if let bounds = design.courtyard(of: part)?.bounds {
-                drawReference(part.reference, in: bounds, mirrored: face == .bottom, color: silkscreen, renderer: renderer, density: density)
+            if let name = names[part.id]?.text {
+                renderer.drawText(name, color: silkscreen)
             }
         }
         // Board text; bottom text is already mirrored, to read from below.
@@ -147,21 +148,6 @@ enum BoardTexture {
         context.setStrokeColor(Theme.Canvas.broken.cgColor)
         context.setLineWidth(line)
         context.strokeEllipse(in: CGRect(x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2))
-        context.restoreGState()
-    }
-
-    /// Silkscreen-sized text (about 1 mm high, smaller to fit small parts)
-    /// in the middle of the part.
-    private static func drawReference(_ reference: String, in bounds: Rect, mirrored: Bool, color: PlatformColor, renderer: CanvasRenderer, density: Double) {
-        let heightMM = min(1.2, bounds.height.millimeters * 0.45, bounds.width.millimeters / Double(max(reference.count, 2)) * 1.4)
-        guard heightMM >= 0.5 else { return }
-        let style = CanvasText.Style(size: CGFloat(heightMM * density * 1.25), weight: .bold, color: color.cgColor)
-        let center = renderer.map(bounds.center)
-        let context = renderer.context
-        context.saveGState()
-        context.translateBy(x: center.x, y: center.y)
-        if mirrored { context.scaleBy(x: -1, y: 1) }
-        CanvasText.draw(reference, style, centeredAt: .zero, in: context)
         context.restoreGState()
     }
 }

@@ -38,6 +38,7 @@ public struct DesignEdit: Sendable {
         try body(&working)
         working.maintainDimensions(previous: design)
         working.maintainPinLabels(previous: design)
+        working.keepAINotesClear(previous: design)
         design = working
     }
 }

@@ -122,7 +122,10 @@ struct CanvasRenderer {
 
     // MARK: - Parts
 
-    func drawPart(_ footprint: Footprint, reference: String, placement: Placement, state: PartState) {
+    /// `name` is the part's name as it's printed, beside it. A part
+    /// without one (no room for it) shows its name inside while it's
+    /// pointed at or selected, so it can still be told apart.
+    func drawPart(_ footprint: Footprint, reference: String, placement: Placement, state: PartState, name: BoardText? = nil) {
         let isBottom = placement.side == .bottom
         let courtyard = footprint.outline.transformed(by: placement)
 
@@ -186,7 +189,13 @@ struct CanvasRenderer {
             }
         }
 
-        drawReference(reference, in: courtyard.bounds, locked: state.locked, dimmed: isBottom)
+        if let name {
+            drawText(name, color: silkscreen)
+        }
+        let showsInside = name == nil && (state.selected || state.hovered)
+        if showsInside || state.locked {
+            drawReference(showsInside ? reference : "", in: courtyard.bounds, locked: state.locked, dimmed: isBottom)
+        }
     }
 
     /// The footprint's keep-out areas (an RF module's antenna area), as
@@ -293,7 +302,8 @@ struct CanvasRenderer {
         let boxHeight = bounds.height.millimeters * scale
         let fontSize = min(boxHeight * 0.32, boxWidth / CGFloat(max(reference.count, 2)) * 1.3, 16)
         guard fontSize >= 6 else { return }
-        let text = locked ? "\(reference) 🔒" : reference
+        let text = [reference, locked ? "🔒" : ""].filter { !$0.isEmpty }.joined(separator: " ")
+        guard !text.isEmpty else { return }
         let style = CanvasText.Style(size: fontSize, weight: .semibold, color: PlatformColor.white.withAlphaComponent(dimmed ? 0.45 : 0.9).cgColor)
         context.saveGState()
         context.setShadow(offset: .zero, blur: 2, color: PlatformColor.black.withAlphaComponent(0.6).cgColor)

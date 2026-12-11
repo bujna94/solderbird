@@ -168,6 +168,8 @@ enum GerberExport {
     }
 
     private static func drawSilkscreen(side: BoardSide, model: ExportModel, options: ExportOptions, into writer: inout GerberWriter) {
+        // Each part's name beside it, where the editor shows it.
+        let names = options.referenceText.isEnabled ? model.design.partNames(height: options.referenceText.height) : [:]
         for part in model.design.parts {
             guard let footprint = model.footprint(of: part) else { continue }
             let placement = part.placement
@@ -178,23 +180,9 @@ enum GerberExport {
                 }
             }
 
-            guard options.referenceText.isEnabled, placement.side == side,
-                  let courtyard = model.design.courtyard(of: part) else { continue }
-            let style = options.referenceText
-            let pads = model.pads
-                .filter { $0.part.id == part.id && $0.isExposed(on: side) }
-                .map { $0.pad.contour.transformed(by: placement).bounds }
-            if let label = ReferenceLabel.placement(
-                text: part.reference,
-                courtyard: courtyard.bounds,
-                pads: pads,
-                board: model.design.board.bounds,
-                side: side,
-                style: style
-            ) {
-                for line in ReferenceLabel.strokes(text: part.reference, at: label, style: style) {
-                    writer.stroke(polyline: line, width: style.strokeWidth)
-                }
+            guard placement.side == side, let name = names[part.id]?.text else { continue }
+            for line in name.strokes where !line.isEmpty {
+                writer.stroke(polyline: line, width: name.strokeWidth)
             }
         }
 
