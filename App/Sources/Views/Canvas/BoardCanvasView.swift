@@ -600,6 +600,27 @@ final class BoardCanvasView: PlatformView {
             || hole(at: location) != nil
     }
 
+    /// Whether a finger here takes hold of something to drag. By touch only
+    /// what's already selected moves: a finger on anything else moves the
+    /// board, and a tap selects it, so moving the board never drags a part
+    /// by accident. Tools other than Select, the board's size labels and its
+    /// corners take hold as a press does.
+    func touchGrabs(at location: CGPoint) -> Bool {
+        if tool != .select || dimensionLabel(at: location) != nil || boardSizeLabel(at: location) != nil || boardCorner(at: location) != nil {
+            return true
+        }
+        if let hole = hole(at: location) { return selectedHoles.contains(hole.id) }
+        if let text = text(at: location) { return selectedTexts.contains(text.id) }
+        if let hit = copper(at: location) {
+            switch hit {
+            case .track(let id): return selectedTracks.contains(id)
+            case .via(let id): return selectedVias.contains(id)
+            }
+        }
+        if let part = part(at: location) { return selection.contains(part.id) }
+        return false
+    }
+
     /// The mounting hole at `point`, give or take a fingertip, unless a
     /// part is there.
     func hole(at point: CGPoint) -> MountingHole? {

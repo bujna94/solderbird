@@ -1,7 +1,9 @@
 import UIKit
 
-/// The 2D board by touch: a finger on a part, text or copper picks and drags
-/// it, on empty board it pans, and a tap clears the selection; two fingers
+/// The 2D board by touch: a tap selects a part, text or copper, and a finger
+/// on what's selected drags it; anywhere else a finger pans, so the board
+/// moves without dragging parts by accident, and a tap on empty board
+/// clears the selection; two fingers
 /// pan and pinch to zoom, two taps on empty board fit it; a long press opens
 /// the part menu. The iPad's pointer hovers, its trackpad scrolls and
 /// pinches, and a hardware keyboard has the Mac's keys.
@@ -97,7 +99,7 @@ extension BoardCanvasView: UITextFieldDelegate, UIContextMenuInteractionDelegate
         }
         guard let touch = touches.first, touching == nil else { return }
         let point = flipped(touch.location(in: self))
-        if pressHitsSomething(at: point) {
+        if touchGrabs(at: point) {
             touching = .pressing(touch)
             pointerDown(at: point, clickCount: touch.tapCount, modifiers: [])
         } else {
@@ -140,7 +142,8 @@ extension BoardCanvasView: UITextFieldDelegate, UIContextMenuInteractionDelegate
             if touch.tapCount == 2 {
                 zoomToFit(animated: true)
             } else {
-                // A tap on empty board clears the selection, as a click does.
+                // A tap selects what's under it, or on empty board clears
+                // the selection, as a click does.
                 pointerDown(at: point, clickCount: 1, modifiers: [])
                 pointerUp(at: point)
             }
