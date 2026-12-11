@@ -34,8 +34,9 @@ final class DesignStore {
     private(set) var current: Open?
     /// Why the last design couldn't be opened or saved, to show.
     var problem: String?
-    /// Said for a moment after leaving a design: that it's kept, and where.
-    var notice: String?
+    /// Whether the open design's file has every change: shown by the
+    /// designs menu, so leaving it for a new one is plainly safe.
+    var isSaved = true
 
     /// The open design's name.
     var currentName: String {
@@ -75,7 +76,6 @@ final class DesignStore {
 
     func newDesign(_ document: PCBDocument = .blank(), named name: String = "Board") {
         save()
-        sayKept()
         let url = freeURL(for: name)
         current = Open(url: url, document: document)
         save()
@@ -83,7 +83,6 @@ final class DesignStore {
 
     func open(_ url: URL) {
         save()
-        if url != current?.url { sayKept() }
         // A design from elsewhere (Files, Mail) is copied in, so it's
         // saved here like the rest.
         var local = url
@@ -99,13 +98,6 @@ final class DesignStore {
             }
         }
         if let open = load(local) { current = open }
-    }
-
-    /// Leaving a design with something on it: it's saved, and found in the
-    /// designs menu.
-    private func sayKept() {
-        guard let current, !PCBDocument.isBlank(current.document.design) else { return }
-        notice = "“\(currentName)” is saved. Open it again from the designs menu, top left."
     }
 
     // MARK: Names
@@ -154,7 +146,9 @@ final class DesignStore {
         do {
             let wrapper = try DesignArchive.fileWrapper(for: document.design, conversation: document.conversation, generator: PCBDocument.generator)
             try wrapper.write(to: current.url, options: .atomic, originalContentsURL: nil)
+            isSaved = true
         } catch {
+            isSaved = false
             problem = "Couldn't save “\(current.url.deletingPathExtension().lastPathComponent)”: \(error.localizedDescription)"
         }
     }
@@ -205,24 +199,6 @@ private struct TouchDesignView: View {
                     .onChange(of: open.document.conversation.count) { scheduleSave() }
             }
         }
-        .overlay(alignment: .top) {
-            if let notice = store.notice {
-                Label(notice, systemImage: "checkmark.circle.fill")
-                    .font(.callout.weight(.medium))
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 8)
-                    .glassEffect(.regular, in: .rect(cornerRadius: 18))
-                    .padding(.horizontal)
-                    .padding(.top, 110)
-                    .transition(.move(edge: .top).combined(with: .opacity))
-                    .task(id: notice) {
-                        try? await Task.sleep(for: .seconds(5))
-                        withAnimation { store.notice = nil }
-                    }
-                    .onTapGesture { withAnimation { store.notice = nil } }
-            }
-        }
-        .animation(.spring(duration: 0.35), value: store.notice)
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { store.save() }
         }
@@ -280,7 +256,17 @@ private struct TouchDesignView: View {
                 Divider()
                 Button("Settings", systemImage: "gear") { showsSettings = true }
             } label: {
-                Label("Designs", systemImage: "square.grid.2x2")
+                // A green tick once every change is in the file.
+                HStack(spacing: 5) {
+                    Image(systemName: "square.grid.2x2")
+                    Image(systemName: store.isSaved ? "checkmark.circle.fill" : "circle.dotted")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(store.isSaved ? Color.green : Color.secondary)
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("Designs")
+                .accessibilityValue(store.isSaved ? "\(store.currentName), saved" : "Saving")
             }
         }
     }
@@ -296,6 +282,7 @@ private struct TouchDesignView: View {
 
     private func scheduleSave() {
         pendingSave?.cancel()
+        store.isSaved = false
         pendingSave = Task {
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
