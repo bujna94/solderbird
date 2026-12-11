@@ -198,13 +198,16 @@ public enum StartPipeline {
     /// Completes the circuit of a design, giving back what the call used.
     public typealias Complete = @Sendable (Design) async throws -> (result: CircuitResult, usage: ClaudeUsage)
 
-    /// Runs Start on `design`. Nil if routing was cancelled.
+    /// Runs Start on `design`. Nil if routing was cancelled. `wired` gets
+    /// the board as soon as the circuit is complete, before routing, so the
+    /// AI's work can be kept if what follows is cut off.
     public static func run(
         _ design: Design,
         complete: Complete,
         revise: DoubleCheck.Revise,
         status: @escaping @Sendable (PipelineStatus) -> Void,
-        routingProgress: @escaping @Sendable (String) -> Void
+        routingProgress: @escaping @Sendable (String) -> Void,
+        wired: (@Sendable (Design, CircuitResult) -> Void)? = nil
     ) async throws -> Outcome? {
         status(PipelineStatus("Step 1 of 3 · Completing the circuit…"))
         let (result, usage) = try await complete(design)
@@ -225,6 +228,7 @@ public enum StartPipeline {
         // Its pins' labels will have room beside them.
         completed.makeRoomForPinLabels()
         completed.addGroundPours()
+        wired?(completed, result)
 
         status(PipelineStatus("Step 3 of 3 · Routing…"))
         let routing = await Routing.route(completed, progress: routingProgress)

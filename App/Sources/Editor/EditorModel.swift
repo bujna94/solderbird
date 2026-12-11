@@ -85,6 +85,9 @@ final class EditorModel {
     /// Replies since the conversation was last on screen.
     var unreadReplies = 0
     @ObservationIgnored var startTask: Task<Void, Never>?
+    /// Start's board once the AI has wired it, before routing: kept if
+    /// routing is then cut off, so only routing is left to do.
+    @ObservationIgnored var wiredCheckpoint: (from: Design, wired: Design, summary: String)?
     /// Counts the AI and routing jobs started or cancelled, so one that was
     /// cancelled can tell it's no longer the one the busy state belongs to.
     @ObservationIgnored var jobCount = 0

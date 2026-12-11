@@ -2,6 +2,9 @@ import Foundation
 import PCBAI
 import PCBCore
 import PCBRules
+#if os(iOS)
+import UIKit
+#endif
 
 extension EditorModel {
     /// Whether Start can run: an API key and at least one wireable part.
@@ -30,6 +33,13 @@ extension EditorModel {
 
         let status = pipelineStatus
         let job = beginJob()
+        wiredCheckpoint = nil
+        let wired: @Sendable (Design, CircuitResult) -> Void = { [weak self] design, result in
+            Task { @MainActor in
+                guard let self, self.isCurrent(job) else { return }
+                self.wiredCheckpoint = (original, design, result.summary)
+            }
+        }
         startTask = Task { [weak self] in
             do {
                 let outcome = try await StartPipeline.run(
@@ -37,9 +47,11 @@ extension EditorModel {
                     complete: { design in try await designer.complete(design, onEvent: progress) },
                     revise: Self.revise(with: designer, onEvent: progress),
                     status: status,
-                    routingProgress: routingProgress
+                    routingProgress: routingProgress,
+                    wired: wired
                 )
                 guard let self, isCurrent(job) else { return }
+                wiredCheckpoint = nil
                 aiActivity = nil
                 guard let outcome else { return }
                 let result = outcome.circuit, check = outcome.check
@@ -102,6 +114,9 @@ extension EditorModel {
         // The bar says what it sent once the job is under way.
         if old == nil, aiActivity != nil { lastRequest = nil }
         #if os(iOS)
+        // The phone doesn't lock while waiting: locked, the app is in the
+        // background, where iOS can end the job.
+        UIApplication.shared.isIdleTimerDisabled = aiActivity != nil
         switch (old, aiActivity) {
         case (nil, let now?):
             AIBackgroundRun.shared.begin(title: now.title) { [weak self] in self?.stoppedInBackground() }
@@ -126,8 +141,22 @@ extension EditorModel {
         startTask = nil
         jobCount += 1
         aiActivity = nil
+        if keepWiring(because: "iOS stopped routing while Solderbird was in the background") { return }
         say(.problem, "iOS stopped \(AISettings.shared.assistantName) while Solderbird was in the background. Your request is back in the bar: send it again.")
         restoreRequest()
+    }
+
+    /// Start was cut off after the AI wired the board: the wiring is kept,
+    /// as its own undoable step, and only routing is left (Route). False if
+    /// it hadn't got that far, or the board changed since.
+    func keepWiring(because reason: String) -> Bool {
+        guard let checkpoint = wiredCheckpoint else { return false }
+        wiredCheckpoint = nil
+        guard design == checkpoint.from, perform(DesignEdit(name: "Wire (AI)") { $0 = checkpoint.wired }.byAI) else { return false }
+        lastRequest = nil
+        if !checkpoint.summary.isEmpty { say(.claude, checkpoint.summary) }
+        reply(.problem, "\(reason). The circuit is wired and kept: tap Route to finish the board.")
+        return true
     }
 
     /// A request that didn't go through goes back where it was typed.
@@ -137,6 +166,7 @@ extension EditorModel {
     }
 
     func cancelStart() {
+        wiredCheckpoint = nil
         if aiActivity != nil {
             say(.problem, "Stopped. The board is as it was.")
         }
@@ -165,6 +195,7 @@ extension EditorModel {
         guard isCurrent(job) else { return }
         aiActivity = nil
         if !(error is CancellationError) {
+            if keepWiring(because: error.localizedDescription) { return }
             reply(.problem, error.localizedDescription)
             restoreRequest()
         }

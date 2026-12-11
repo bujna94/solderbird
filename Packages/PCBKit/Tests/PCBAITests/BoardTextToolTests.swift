@@ -1,3 +1,4 @@
+import Synchronization
 import Foundation
 import PCBCore
 import PCBLibrary
@@ -95,5 +96,22 @@ struct BoardTextToolTests {
         let labels = outcome.design.texts.filter { $0.pin?.part == j1.id }
         #expect(labels.sorted { $0.pin!.pad < $1.pin!.pad }.map(\.text) == ["+", "−"])
         #expect(labels.allSatisfy { $0.origin == .ai })
+    }
+
+    /// Start hands over the wired board before routing, unrouted, so it can
+    /// be kept if routing is cut off.
+    @Test func startHandsOverTheWiredBoardBeforeRouting() async throws {
+        let design = try wiredBoard()
+        let handed = Mutex<Design?>(nil)
+        _ = try await StartPipeline.run(
+            Design(board: design.board),
+            complete: { _ in (CircuitResult(design: design, summary: "", notes: [], addedParts: []), ClaudeUsage()) },
+            revise: { _, _ in throw ClaudeError.overloaded },
+            status: { _ in },
+            routingProgress: { _ in },
+            wired: { board, _ in handed.withLock { $0 = board } }
+        )
+        let wired = try #require(handed.withLock { $0 })
+        #expect(wired.nets.count == design.nets.count && wired.tracks.isEmpty)
     }
 }
