@@ -333,7 +333,7 @@ final class Board3DScene {
                 * simd_quatf(angle: rotation[safe: 1] ?? 0, axis: [0, 1, 0])
                 * simd_quatf(angle: rotation[safe: 0] ?? 0, axis: [1, 0, 0])
             container.addChild(body)
-        } else {
+        } else if !Self.isBareCopper(footprint) {
             container.addChild(placeholderBody(for: footprint))
         }
         addPads(of: footprint, to: container)
@@ -345,6 +345,12 @@ final class Board3DScene {
             container.components.set(InputTargetComponent())
         }
         return container
+    }
+
+    /// Footprints that are only copper, with nothing on top: wire pads,
+    /// test points, mounting holes. They get no stand-in block.
+    private static func isBareCopper(_ footprint: Footprint) -> Bool {
+        footprint.height == .zero && ["TestPoint:", "Connector_Wire:", "MountingHole:"].contains { footprint.id.hasPrefix($0) }
     }
 
     /// A rounded block the size of the courtyard, for parts without a 3D model.
