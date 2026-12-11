@@ -1059,7 +1059,7 @@ private struct SnapshotContent: View {
     let editor: EditorModel
 
     var body: some View {
-        EditorView(editor: editor, showsLibrary: .constant(true), showsInspector: .constant(true))
+        EditorView(editor: editor, showsLibrary: .constant(true), showsInspector: .constant(true), sheetTab: .constant(.settings))
     }
 }
 #endif

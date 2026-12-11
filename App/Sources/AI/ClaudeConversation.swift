@@ -49,6 +49,8 @@ extension EditorModel {
 /// the field for the next request always at the foot.
 struct ClaudeConversationPanel: View {
     let editor: EditorModel
+    /// Off under a tab that already says who this is.
+    var showsTitle = true
 
     private var hasHistory: Bool {
         !editor.conversation.isEmpty || editor.aiActivity != nil || !editor.design.intent.decisions.isEmpty
@@ -62,12 +64,14 @@ struct ClaudeConversationPanel: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.small) {
             HStack {
-                Label {
-                    Text(AISettings.shared.assistantName)
-                } icon: {
-                    Image(systemName: "sparkles").foregroundStyle(.tint)
+                if showsTitle {
+                    Label {
+                        Text(AISettings.shared.assistantName)
+                    } icon: {
+                        Image(systemName: "sparkles").foregroundStyle(.tint)
+                    }
+                    .font(.headline)
                 }
-                .font(.headline)
                 Spacer()
                 if !editor.conversation.isEmpty {
                     Button("Clear") { editor.clearConversation() }
@@ -145,8 +149,9 @@ struct ClaudeConversationPanel: View {
             }
             if let activity = editor.aiActivity {
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.small) {
-                    ProgressView()
-                        .controlSize(.mini)
+                    // On the first line of the text, centred on it.
+                    Text(verbatim: "A").font(.callout).hidden()
+                        .overlay { ProgressView().controlSize(.mini) }
                     Text(activity.detail.isEmpty ? activity.title : activity.detail)
                         .font(.callout)
                         .foregroundStyle(.secondary)

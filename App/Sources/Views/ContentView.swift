@@ -3,10 +3,14 @@ import PCBLibrary
 import PCBRules
 import SwiftUI
 
+/// What the phone's sheet shows: the conversation, or the settings.
+enum SheetTab { case claude, settings }
+
 struct ContentView: View {
     @State private var editor: EditorModel
     @State private var showsLibrary = true
     @State private var showsInspector = true
+    @State private var sheetTab = SheetTab.settings
     @Environment(\.undoManager) private var undoManager
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -34,9 +38,19 @@ struct ContentView: View {
     }
 
     var body: some View {
-        EditorView(editor: editor, showsLibrary: $showsLibrary, showsInspector: $showsInspector)
+        EditorView(editor: editor, showsLibrary: $showsLibrary, showsInspector: $showsInspector, sheetTab: $sheetTab)
             .toolbar { toolbar }
             .focusedSceneValue(\.editor, editor)
+            #if DEBUG && os(iOS)
+            // `-sheet claude` or `-sheet settings` opens the phone's sheet,
+            // for screenshots.
+            .task {
+                guard let tab = UserDefaults.standard.string(forKey: "sheet") else { return }
+                try? await Task.sleep(for: .seconds(1))
+                sheetTab = tab == "claude" ? .claude : .settings
+                showsInspector = true
+            }
+            #endif
             .sheet(isPresented: $editor.showsSafetyReview, onDismiss: { editor.pendingRelease = nil }) {
                 SafetyReviewSheet(editor: editor)
             }
@@ -113,7 +127,10 @@ struct ContentView: View {
             // The board's settings (or the selection's) and Claude's
             // questions, in a sheet.
             ToolbarItem(placement: .primaryAction) {
-                Button { showsInspector.toggle() } label: { RoundIcon("Settings", systemImage: "slider.horizontal.3") }
+                Button {
+                    sheetTab = .settings
+                    showsInspector.toggle()
+                } label: { RoundIcon("Settings", systemImage: "slider.horizontal.3") }
             }
         } else {
             ToolbarItem(placement: .primaryAction) {
@@ -244,6 +261,7 @@ struct EditorView: View {
     /// over the board, so it's fitted between them.
     @State private var topControlsHeight: CGFloat = 0
     @State private var bottomControlsHeight: CGFloat = 0
+    @Binding var sheetTab: SheetTab
     #if os(iOS)
     @State private var librarySheetSize = Self.sheetTall
     @State private var inspectorSheetSize = Self.sheetTall
@@ -328,7 +346,10 @@ struct EditorView: View {
             // which on a phone is a sheet: bring it up, half height, so
             // they're seen.
             .onChange(of: editor.design.intent.decisions.map(\.id)) { old, new in
-                if isCompact && !new.isEmpty && new != old && editor.aiActivity == nil { showsInspector = true }
+                if isCompact && !new.isEmpty && new != old && editor.aiActivity == nil {
+                    sheetTab = .claude
+                    showsInspector = true
+                }
             }
             // Each time a sheet comes up, it's three quarters tall; half
             // is a swipe down.
@@ -388,13 +409,25 @@ struct EditorView: View {
     private var compactInspector: some View {
         let talking = !editor.conversation.isEmpty || !editor.design.intent.decisions.isEmpty
         return VStack(spacing: 0) {
+            // Each with the whole sheet: a phone has no room for both.
             if talking {
-                ClaudeConversationPanel(editor: editor)
-                    .frame(maxHeight: .infinity)
-                Divider()
+                Picker("Show", selection: $sheetTab) {
+                    Text(AISettings.shared.assistantName).tag(SheetTab.claude)
+                    Text("Settings").tag(SheetTab.settings)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .padding(.horizontal, Theme.Spacing.regular)
+                .padding(.top, Theme.Spacing.large)
+                .padding(.bottom, Theme.Spacing.small)
             }
-            inspector
-                .frame(maxHeight: talking ? 280 : .infinity)
+            if talking && sheetTab == .claude {
+                ClaudeConversationPanel(editor: editor, showsTitle: false)
+                    .frame(maxHeight: .infinity)
+            } else {
+                inspector
+                    .frame(maxHeight: .infinity)
+            }
         }
     }
 
