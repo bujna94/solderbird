@@ -134,6 +134,34 @@ extension EditorModel {
         #endif
     }
 
+    #if os(iOS)
+    /// iOS lets an app in the background use about half a processor at
+    /// most, and ends its work when routing takes more. Waiting for Claude
+    /// is fine there; routing waits until the app is back on screen.
+    func appIsActive(_ active: Bool) {
+        if active {
+            guard routesWhenBack else { return }
+            routesWhenBack = false
+            if aiActivity == nil, !design.nets.isEmpty { autoroute() }
+            return
+        }
+        guard let activity = aiActivity else { return }
+        let autorouting = activity.title == Self.autorouteTitle
+        guard autorouting || wiredCheckpoint != nil else { return }
+        startTask?.cancel()
+        startTask = nil
+        jobCount += 1
+        aiActivity = nil
+        let why = "Routing waits while Solderbird is in the background, as iOS allows little work there"
+        if autorouting {
+            say(.problem, why + ". It carries on when you open Solderbird.")
+            routesWhenBack = true
+        } else if keepWiring(because: why, next: "routing carries on when you open Solderbird") {
+            routesWhenBack = true
+        }
+    }
+    #endif
+
     /// iOS ended a job's time in the background before it finished.
     /// True if the AI's wiring was kept.
     private func stoppedInBackground() -> Bool {
@@ -151,13 +179,13 @@ extension EditorModel {
     /// Start was cut off after the AI wired the board: the wiring is kept,
     /// as its own undoable step, and only routing is left (Route). False if
     /// it hadn't got that far, or the board changed since.
-    func keepWiring(because reason: String) -> Bool {
+    func keepWiring(because reason: String, next: String = "tap Route to finish the board") -> Bool {
         guard let checkpoint = wiredCheckpoint else { return false }
         wiredCheckpoint = nil
         guard design == checkpoint.from, perform(DesignEdit(name: "Wire (AI)") { $0 = checkpoint.wired }.byAI) else { return false }
         lastRequest = nil
         if !checkpoint.summary.isEmpty { say(.claude, checkpoint.summary) }
-        reply(.problem, "\(reason). The circuit is wired and kept: tap Route to finish the board.")
+        reply(.problem, "\(reason). The circuit is wired and kept: \(next).")
         return true
     }
 

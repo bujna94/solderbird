@@ -258,6 +258,7 @@ struct EditorView: View {
     @Binding var showsInspector: Bool
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.scenePhase) private var scenePhase
     /// An iPhone, or an iPad app in a narrow split: the board fills the
     /// screen and the library and inspector come up as sheets.
     private var isCompact: Bool { sizeClass == .compact }
@@ -340,6 +341,10 @@ struct EditorView: View {
                 editor.repliesAsBadge = compact
             }
             #if os(iOS)
+            .onChange(of: scenePhase) { _, phase in
+                if phase == .background { editor.appIsActive(false) }
+                if phase == .active { editor.appIsActive(true) }
+            }
             .onAppear {
                 // A phone starts on the board alone; an iPad without room
                 // for both cards starts with the inspector.

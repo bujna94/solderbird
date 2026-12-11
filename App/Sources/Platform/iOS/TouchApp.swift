@@ -214,11 +214,14 @@ private struct TouchDesignView: View {
                 ContentView(document: open.document, fileURL: open.url, viewMode: Self.launchViewMode)
                     .id(open.id)
                     .toolbar { designsMenu }
-                    .onChange(of: open.document.revision) { scheduleSave() }
+                    // In the background the app may be suspended any moment:
+                    // a change made there (work kept when a job stops) is
+                    // saved at once.
+                    .onChange(of: open.document.revision) { if scenePhase == .active { scheduleSave() } else { store.save() } }
                     // A plan names the board; boards from before plans did
                     // are named from their descriptions.
                     .task(id: open.document.design.intent.title) { await store.nameDesigns() }
-                    .onChange(of: open.document.conversation.count) { scheduleSave() }
+                    .onChange(of: open.document.conversation.count) { if scenePhase == .active { scheduleSave() } else { store.save() } }
             }
         }
         .onChange(of: scenePhase) { _, phase in

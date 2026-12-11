@@ -42,12 +42,14 @@ extension EditorModel {
         }
     }
 
+    static let autorouteTitle = "Routing…"
+
     /// Routes everything that isn't routed yet, as one undoable step.
     func autoroute() {
         guard aiActivity == nil, !design.nets.isEmpty else { return }
         let design = design
         tool = .select
-        aiActivity = AIActivity(title: "Routing…")
+        aiActivity = AIActivity(title: Self.autorouteTitle)
         let progress: @Sendable (String) -> Void = { [weak self] text in
             Task { @MainActor in self?.aiActivity?.detail = text }
         }
