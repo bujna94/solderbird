@@ -92,7 +92,7 @@ final class AIBackgroundRun {
         guard UIApplication.shared.applicationState != .active else { return }
         let kept = stop?() ?? false
         notify(title: "\(AISettings.shared.assistantName) stopped", body: kept
-            ? "iOS ended the work while Solderbird was in the background. The circuit is wired and kept: open Solderbird and tap Route to finish."
+            ? "iOS ended the work while Solderbird was in the background. The circuit is wired and kept: routing finishes when you open Solderbird."
             : "iOS ended the work while Solderbird was in the background. Your request is back in the bar: send it again.")
     }
 

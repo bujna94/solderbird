@@ -2,6 +2,7 @@ import Foundation
 import PCBAI
 import PCBCore
 import PCBRules
+import PCBRoute
 #if os(iOS)
 import UIKit
 #endif
@@ -38,10 +39,6 @@ extension EditorModel {
             Task { @MainActor in
                 guard let self, self.isCurrent(job) else { return }
                 self.wiredCheckpoint = (original, design, result.summary)
-                // Wired while away: routing waits for the app to be back.
-                #if os(iOS)
-                if self.isInBackground { self.pauseRouting() }
-                #endif
             }
         }
         startTask = Task { [weak self] in
@@ -140,49 +137,35 @@ extension EditorModel {
 
     #if os(iOS)
     /// iOS lets an app in the background use about half a processor at
-    /// most, and ends its work when routing takes more. Waiting for Claude
-    /// is fine there; routing waits until the app is back on screen.
+    /// most, and ends its work when routing takes more. Away from the app,
+    /// routing goes gently, under that; if iOS ends it anyway, the wiring
+    /// is kept and routing carries on when the app is back on screen.
     func appIsActive(_ active: Bool) {
         isInBackground = !active
-        if active {
-            guard routesWhenBack else { return }
-            routesWhenBack = false
-            if aiActivity == nil, !design.nets.isEmpty { autoroute() }
-            return
-        }
-        pauseRouting()
-    }
-
-    /// Stops routing, or Start once it's wired, keeping the wiring, to
-    /// route when the app is back on screen. Nothing while Claude is still
-    /// wiring.
-    private func pauseRouting() {
-        guard let activity = aiActivity else { return }
-        let autorouting = activity.title == Self.autorouteTitle
-        guard autorouting || wiredCheckpoint != nil else { return }
-        startTask?.cancel()
-        startTask = nil
-        jobCount += 1
-        aiActivity = nil
-        let why = "Routing waits while Solderbird is in the background, as iOS allows little work there"
-        if autorouting {
-            say(.problem, why + ". It carries on when you open Solderbird.")
-            routesWhenBack = true
-        } else if keepWiring(because: why, next: "routing carries on when you open Solderbird") {
-            routesWhenBack = true
-        }
+        RoutingPace.setGentle(!active)
+        guard active, routesWhenBack else { return }
+        routesWhenBack = false
+        if aiActivity == nil, !design.nets.isEmpty { autoroute() }
     }
     #endif
 
     /// iOS ended a job's time in the background before it finished.
     /// True if the AI's wiring was kept.
     private func stoppedInBackground() -> Bool {
-        guard aiActivity != nil else { return false }
+        guard let activity = aiActivity else { return false }
         startTask?.cancel()
         startTask = nil
         jobCount += 1
         aiActivity = nil
-        if keepWiring(because: "iOS stopped routing while Solderbird was in the background") { return true }
+        if activity.title == Self.autorouteTitle {
+            say(.problem, "iOS stopped routing while Solderbird was in the background. It carries on when you open Solderbird.")
+            routesWhenBack = true
+            return true
+        }
+        if keepWiring(because: "iOS stopped routing while Solderbird was in the background", next: "routing carries on when you open Solderbird") {
+            routesWhenBack = true
+            return true
+        }
         say(.problem, "iOS stopped \(AISettings.shared.assistantName) while Solderbird was in the background. Your request is back in the bar: send it again.")
         restoreRequest()
         return false

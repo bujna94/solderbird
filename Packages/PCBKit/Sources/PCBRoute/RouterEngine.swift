@@ -536,6 +536,7 @@ final class RouterEngine {
         }
 
         var expansions = 0
+        RoutingPace.breathe()
         var conflicts = conflictScratch
         defer { conflictScratch = conflicts }
 
@@ -561,9 +562,12 @@ final class RouterEngine {
                 return path.reversed()
             }
             expansions += 1
-            if expansions & 0x1fff == 0, Task.isCancelled {
-                cancelled = true
-                return nil
+            if expansions & 0x3ff == 0 {
+                if Task.isCancelled {
+                    cancelled = true
+                    return nil
+                }
+                RoutingPace.breathe()
             }
             let base = cost[current]
 
@@ -812,6 +816,7 @@ final class RouterEngine {
 
         for (group, _) in plan.order where !handled[group] {
             if Task.isCancelled { cancelled = true; break }
+            RoutingPace.breathe()
             let rootPiece = pieces.find(root)
             let piece = pieces.find(group)
             if piece == rootPiece { continue }
