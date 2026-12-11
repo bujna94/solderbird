@@ -238,13 +238,11 @@ private struct TouchDesignView: View {
             Menu {
                 // The open board, and that it's safe to leave.
                 Section {
-                    Label {
+                    // A menu's second line is plain text: the tick is the
+                    // green emoji, which keeps its colour there.
+                    Button {} label: {
                         Text(store.currentName)
-                        Text(store.isSaved ? "Saved" : "Saving…")
-                    } icon: {
-                        Image(systemName: store.isSaved ? "checkmark.circle.fill" : "circle.dotted")
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(.white, store.isSaved ? Color.green : Color.secondary)
+                        Text(store.isSaved ? "Saved ✅" : "Saving…")
                     }
                 }
                 Section {
