@@ -331,8 +331,13 @@ struct EditorView: View {
                 // On a phone the bottom bar describes; no sheet for it.
                 if shows && !isCompact { showsInspector = true }
             }
-            .onChange(of: showsInspector && showsConversation, initial: true) { _, shows in
+            // On a phone the conversation is on screen only under the
+            // sheet's Claude tab.
+            .onChange(of: conversationOnScreen, initial: true) { _, shows in
                 editor.showsConversation = shows
+            }
+            .onChange(of: isCompact, initial: true) { _, compact in
+                editor.repliesAsBadge = compact
             }
             #if os(iOS)
             .onAppear {
@@ -572,6 +577,12 @@ struct EditorView: View {
     /// The conversation with Claude, at the top of the sidebar, once
     /// there's a board to talk about. It holds the questions and the field
     /// for the next request, so the one over the board steps aside.
+    private var conversationOnScreen: Bool {
+        guard isCompact else { return showsInspector && showsConversation }
+        let talking = !editor.conversation.isEmpty || !editor.design.intent.decisions.isEmpty
+        return showsInspector && talking && sheetTab == .claude
+    }
+
     private var showsConversation: Bool {
         !editor.showsDescribePanel && (!editor.design.parts.isEmpty || !editor.conversation.isEmpty || !editor.design.intent.decisions.isEmpty)
     }

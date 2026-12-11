@@ -40,7 +40,8 @@ extension EditorModel {
     /// while the conversation is hidden.
     func reply(_ role: ChatEntry.Role, _ text: String, footnote: String? = nil, notice: String? = nil) {
         say(role, text, footnote: footnote)
-        if !showsConversation { show(notice ?? text) }
+        guard !showsConversation else { return }
+        if repliesAsBadge { unreadReplies += 1 } else { show(notice ?? text) }
     }
 }
 

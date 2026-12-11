@@ -76,7 +76,14 @@ final class EditorModel {
     var plannedAnswers: [String: String] = [:]
     /// Whether the conversation with Claude is on screen, where replies go
     /// instead of a notice over the board.
-    var showsConversation = false
+    var showsConversation = false {
+        didSet { if showsConversation { unreadReplies = 0 } }
+    }
+    /// On a phone a reply isn't a notice over the board but a count on the
+    /// conversation button, until the conversation is opened.
+    @ObservationIgnored var repliesAsBadge = false
+    /// Replies since the conversation was last on screen.
+    var unreadReplies = 0
     @ObservationIgnored var startTask: Task<Void, Never>?
     /// Counts the AI and routing jobs started or cancelled, so one that was
     /// cancelled can tell it's no longer the one the busy state belongs to.

@@ -33,7 +33,24 @@ struct AskClaudeBar: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(.tint)
-                .accessibilityLabel("Conversation")
+                // Replies not yet read, as on an app icon.
+                .overlay(alignment: .topTrailing) {
+                    let unread = editor.unreadReplies
+                    if unread > 0 {
+                        Text(unread > 9 ? "9+" : "\(unread)")
+                            .font(.caption2.weight(.bold))
+                            .monospacedDigit()
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, unread > 9 ? 4 : 0)
+                            .frame(minWidth: 17, minHeight: 17)
+                            .background(Capsule().fill(.red))
+                            .offset(x: 7, y: -6)
+                            .transition(.scale.combined(with: .opacity))
+                            .accessibilityHidden(true)
+                    }
+                }
+                .animation(.spring(duration: 0.3), value: editor.unreadReplies)
+                .accessibilityLabel(editor.unreadReplies > 0 ? "Conversation, \(editor.unreadReplies) new" : "Conversation")
             } else {
                 Image(systemName: "sparkles")
                     .foregroundStyle(.tint)
