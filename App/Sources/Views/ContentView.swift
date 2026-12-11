@@ -477,6 +477,13 @@ struct EditorView: View {
                 bottomControls
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bottomControlsHeight = $0 }
             }
+            #if os(iOS)
+            // Without a keyboard there's no ⌘Z: Undo and Redo on the board.
+            .overlay(alignment: .topLeading) {
+                UndoButtons(editor: editor)
+                    .padding(.top, topControlsHeight + Theme.Spacing.small)
+            }
+            #endif
             .animation(.spring(duration: 0.35), value: editor.aiActivity == nil)
     }
 
@@ -586,6 +593,53 @@ private struct FloatingCard<Content: View>: View {
 }
 
 /// 2D, 3D or schematic, floating at the top of the editor.
+#if os(iOS)
+/// Undo and Redo, floating at the board's corner while there's something
+/// to undo or redo.
+private struct UndoButtons: View {
+    let editor: EditorModel
+    /// Bumped when the undo stack changes, which isn't observable.
+    @State private var changes = 0
+
+    var body: some View {
+        let _ = changes
+        let _ = editor.design
+        let manager = editor.undoManager
+        let canUndo = manager?.canUndo ?? false, canRedo = manager?.canRedo ?? false
+        Group {
+            if canUndo || canRedo {
+                VStack(spacing: 0) {
+                    Button { manager?.undo() } label: {
+                        Image(systemName: "arrow.uturn.backward")
+                            .frame(width: 40, height: 38)
+                            .contentShape(.rect)
+                    }
+                    .disabled(!canUndo)
+                    .accessibilityLabel(manager.map { $0.undoActionName.isEmpty ? "Undo" : "Undo \($0.undoActionName)" } ?? "Undo")
+                    Divider().frame(width: 22)
+                    Button { manager?.redo() } label: {
+                        Image(systemName: "arrow.uturn.forward")
+                            .frame(width: 40, height: 38)
+                            .contentShape(.rect)
+                    }
+                    .disabled(!canRedo)
+                    .accessibilityLabel("Redo")
+                }
+                .font(.body.weight(.medium))
+                .buttonStyle(.plain)
+                .foregroundStyle(.primary)
+                .glassEffect(.regular.interactive(), in: .capsule)
+                .transition(.scale(scale: 0.8).combined(with: .opacity))
+            }
+        }
+        .animation(.spring(duration: 0.3), value: canUndo || canRedo)
+        .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidCloseUndoGroup)) { _ in changes += 1 }
+        .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidUndoChange)) { _ in changes += 1 }
+        .onReceive(NotificationCenter.default.publisher(for: .NSUndoManagerDidRedoChange)) { _ in changes += 1 }
+    }
+}
+#endif
+
 private struct ViewModeSwitcher: View {
     @Bindable var editor: EditorModel
     @Namespace private var highlight
