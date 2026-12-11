@@ -483,6 +483,25 @@ struct EditorView: View {
                 UndoButtons(editor: editor)
                     .padding(.top, topControlsHeight + Theme.Spacing.small)
             }
+            // Rotating the selection without opening a menu.
+            .overlay(alignment: .topTrailing) {
+                Group {
+                    if editor.hasMovableSelection && editor.viewMode != .schematic {
+                        Button { editor.rotateSelection() } label: {
+                            Image(systemName: "rotate.left")
+                                .font(.body.weight(.medium))
+                                .frame(width: 44, height: 44)
+                                .contentShape(.circle)
+                        }
+                        .buttonStyle(.plain)
+                        .glassEffect(.regular.interactive(), in: .circle)
+                        .accessibilityLabel("Rotate 90°")
+                        .transition(.scale(scale: 0.8).combined(with: .opacity))
+                    }
+                }
+                .padding(.top, topControlsHeight + Theme.Spacing.small)
+                .animation(.spring(duration: 0.3), value: editor.hasMovableSelection)
+            }
             #endif
             .animation(.spring(duration: 0.35), value: editor.aiActivity == nil)
     }
