@@ -431,7 +431,7 @@ struct EditorView: View {
                 .padding(.bottom, Theme.Spacing.small)
             }
             if talking && sheetTab == .claude {
-                ClaudeConversationPanel(editor: editor, showsTitle: false)
+                ClaudeConversationPanel(editor: editor, showsTitle: false, showsTalk: true)
                     .frame(maxHeight: .infinity)
             } else {
                 inspector
@@ -560,7 +560,7 @@ struct EditorView: View {
     private var claudeBar: some View {
         VStack(spacing: Theme.Spacing.small) {
             if editor.aiActivity != nil {
-                AIActivityBar(editor: editor, describeCardShowing: editor.showsDescribePanel && showsInspector)
+                AIActivityBar(editor: editor, describeCardShowing: editor.showsDescribePanel && showsInspector, onOpen: conversationOpener)
             }
             if showsAskBar {
                 AskClaudeBar(editor: editor, showsTalk: isCompact, onShowConversation: conversationOpener)

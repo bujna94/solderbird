@@ -51,6 +51,8 @@ struct ClaudeConversationPanel: View {
     let editor: EditorModel
     /// Off under a tab that already says who this is.
     var showsTitle = true
+    /// The bar's dictation button, on a phone.
+    var showsTalk = false
 
     private var hasHistory: Bool {
         !editor.conversation.isEmpty || editor.aiActivity != nil || !editor.design.intent.decisions.isEmpty
@@ -93,7 +95,7 @@ struct ClaudeConversationPanel: View {
             if editor.answersChanged && !editor.design.intent.decisions.isEmpty {
                 UpdateBoardButton(editor: editor)
             }
-            AskClaudeBar(editor: editor, style: .inline)
+            AskClaudeBar(editor: editor, style: .inline, showsTalk: showsTalk)
         }
     }
 
@@ -104,9 +106,13 @@ struct ClaudeConversationPanel: View {
             }
             .scrollIndicators(.automatic)
             #if os(iOS)
-            // Reading wants the room the keyboard takes: a tap or a scroll
-            // puts it away. Buttons in the conversation still work.
-            .scrollDismissesKeyboard(.immediately)
+            // Reading wants the room the keyboard takes: a tap puts it
+            // away, and scrolling down pulls it away under the finger, as in
+            // Messages, rather than snapping it shut and the text with it.
+            .scrollDismissesKeyboard(.interactively)
+            // The keyboard coming and going keeps the latest lines in view,
+            // just above the field, instead of uncovering the top.
+            .defaultScrollAnchor(.bottom, for: .sizeChanges)
             .simultaneousGesture(TapGesture().onEnded {
                 UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
             })

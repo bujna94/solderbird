@@ -7,6 +7,8 @@ struct AIActivityBar: View {
     /// The Describe card is on screen, showing the progress itself. On
     /// iPhone it lives in a sheet, so it can be "open" without showing.
     var describeCardShowing: Bool
+    /// Opens the conversation, on a phone, where it isn't on screen.
+    var onOpen: (() -> Void)?
 
     var body: some View {
         if let activity = editor.aiActivity, !describeCardShowing {
@@ -27,7 +29,10 @@ struct AIActivityBar: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .glassEffect(.regular, in: .capsule)
+            .contentShape(.capsule)
+            .glassEffect(onOpen == nil ? .regular : .regular.interactive(), in: .capsule)
+            .onTapGesture { onOpen?() }
+            .accessibilityAction(named: "Show the conversation") { onOpen?() }
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }
