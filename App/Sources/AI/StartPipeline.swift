@@ -38,6 +38,10 @@ extension EditorModel {
             Task { @MainActor in
                 guard let self, self.isCurrent(job) else { return }
                 self.wiredCheckpoint = (original, design, result.summary)
+                // Wired while away: routing waits for the app to be back.
+                #if os(iOS)
+                if self.isInBackground { self.pauseRouting() }
+                #endif
             }
         }
         startTask = Task { [weak self] in
@@ -139,12 +143,20 @@ extension EditorModel {
     /// most, and ends its work when routing takes more. Waiting for Claude
     /// is fine there; routing waits until the app is back on screen.
     func appIsActive(_ active: Bool) {
+        isInBackground = !active
         if active {
             guard routesWhenBack else { return }
             routesWhenBack = false
             if aiActivity == nil, !design.nets.isEmpty { autoroute() }
             return
         }
+        pauseRouting()
+    }
+
+    /// Stops routing, or Start once it's wired, keeping the wiring, to
+    /// route when the app is back on screen. Nothing while Claude is still
+    /// wiring.
+    private func pauseRouting() {
         guard let activity = aiActivity else { return }
         let autorouting = activity.title == Self.autorouteTitle
         guard autorouting || wiredCheckpoint != nil else { return }

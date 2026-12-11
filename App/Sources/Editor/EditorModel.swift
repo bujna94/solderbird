@@ -91,6 +91,8 @@ final class EditorModel {
     /// Routing stopped when the app went to the background, to carry on
     /// when it's back on screen.
     @ObservationIgnored var routesWhenBack = false
+    /// The app is in the background (iPhone and iPad), where routing waits.
+    @ObservationIgnored var isInBackground = false
     /// Counts the AI and routing jobs started or cancelled, so one that was
     /// cancelled can tell it's no longer the one the busy state belongs to.
     @ObservationIgnored var jobCount = 0
