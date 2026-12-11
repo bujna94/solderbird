@@ -267,17 +267,7 @@ private struct TouchDesignView: View {
                 Divider()
                 Button("Settings", systemImage: "gear") { showsSettings = true }
             } label: {
-                // A green tick once every change is in the file.
-                HStack(spacing: 5) {
-                    Image(systemName: "square.grid.2x2")
-                    Image(systemName: store.isSaved ? "checkmark.circle.fill" : "circle.dotted")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(store.isSaved ? Color.green : Color.secondary)
-                        .contentTransition(.symbolEffect(.replace))
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("Designs")
-                .accessibilityValue(store.isSaved ? "\(store.currentName), saved" : "Saving")
+                Label("Designs", systemImage: "square.grid.2x2")
             }
         }
     }
