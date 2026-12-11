@@ -228,6 +228,8 @@ public struct CircuitDesigner: Sendable {
         tall in front of it; a vertical socket's row of pins runs along the edge. `check` flags \
         connectors a cable can't reach.
         - Resizing the board: `set_board_size`. Move parts past the new edge back onto it.
+        - Mounting holes: `set_mounting_holes`, in the four corners. Move parts the holes or \
+        their screw heads hit out of the way.
         - Removing parts: `remove_part`; their pins leave their nets.
         - Printing a note on the board: `add_text`, beside a part or at a point; `remove_text` \
         takes back a note that was printed by the AI.
@@ -252,6 +254,11 @@ public struct CircuitDesigner: Sendable {
         tool("set_board_size", "Resize the rectangular board. The lower-left corner stays; corner mounting holes follow the corners.", [
             "width_mm": ["type": "number"],
             "height_mm": ["type": "number"],
+        ]),
+        tool("set_mounting_holes", "Put a mounting hole in each of the board's four corners, replacing any it has, or take them all away with count 0. Reports parts the holes or their screw heads would hit.", [
+            "count": ["type": "integer", "enum": [0, 4]],
+            "diameter_mm": ["type": "number", "description": "Drill: 3.2 for M3, 2.7 for M2.5, 2.2 for M2."],
+            "inset_mm": ["type": "number", "description": "From each edge to the hole centres: at least the screw head's radius plus 0.5 (3.5 for M3)."],
         ]),
     ]
 
@@ -435,6 +442,7 @@ public final class CircuitSession {
         case "finish": finish(input)
         case "move_part" where revising: move(input)
         case "set_board_size" where revising: resize(input)
+        case "set_mounting_holes" where revising: mountingHoles(input)
         default: Outcome(text: "Unknown tool \(name).", isError: true)
         }
     }
@@ -471,7 +479,7 @@ public final class CircuitSession {
             return Outcome(text: "Unknown library id. Use search_library to find one.", isError: true)
         }
         if libraryPart.footprint.id.hasPrefix("MountingHole") {
-            return Outcome(text: "Mounting holes belong to the board, not the circuit; the user sets them in the board inspector.", isError: true)
+            return Outcome(text: "Mounting holes belong to the board, not the circuit: use set_mounting_holes.", isError: true)
         }
         var anchor = Arranger.Anchor.center
         if let near = input["near"]?.stringValue, !near.isEmpty {
@@ -828,6 +836,38 @@ public final class CircuitSession {
             return nil
         }
         return Outcome(text: "The board is now \(format(width)) × \(format(height)) mm." + (outside.isEmpty ? "" : " Past the edge now: " + outside.joined(separator: ", ") + "."))
+    }
+
+    private func mountingHoles(_ input: JSONValue) -> Outcome {
+        guard input["count"]?.intValue != 0 else {
+            design.board.holes = []
+            return Outcome(text: "The board has no mounting holes now.")
+        }
+        let diameter = input["diameter_mm"]?.doubleValue ?? 3.2
+        // A screw head is about twice the drill across; it keeps clear of the edge.
+        let inset = input["inset_mm"]?.doubleValue ?? diameter + 0.5
+        do {
+            try DesignEdit.placeCornerHoles(inset: .mm(inset), diameter: .mm(diameter)).apply(to: &design)
+        } catch {
+            return Outcome(text: error.localizedDescription, isError: true)
+        }
+        // What a screw head (about twice the drill) would sit on.
+        let head = diameter
+        let hit = design.parts.filter { part in
+            guard let bounds = design.footprint(of: part)?.claimedBounds else { return false }
+            let corners = [bounds.min, bounds.max, Point(x: bounds.min.x, y: bounds.max.y), Point(x: bounds.max.x, y: bounds.min.y)].map(part.placement.apply)
+            let box = Rect(
+                Point(x: corners.map(\.x).min()!, y: corners.map(\.y).min()!),
+                Point(x: corners.map(\.x).max()!, y: corners.map(\.y).max()!)
+            )
+            return design.board.holes.contains { hole in
+                let dx = max(box.min.x.millimeters - hole.position.x.millimeters, 0, hole.position.x.millimeters - box.max.x.millimeters)
+                let dy = max(box.min.y.millimeters - hole.position.y.millimeters, 0, hole.position.y.millimeters - box.max.y.millimeters)
+                return hypot(dx, dy) < head
+            }
+        }.map(\.reference)
+        let at = design.board.holes.map { "(\(format($0.position.x.millimeters)), \(format($0.position.y.millimeters)))" }.joined(separator: ", ")
+        return Outcome(text: "Four ⌀\(format(diameter)) mm holes at \(at)." + (hit.isEmpty ? "" : " In the way of a hole or its screw head: " + hit.joined(separator: ", ") + "; move them."))
     }
 
     private func parsePin(_ text: String) -> PinReference? {

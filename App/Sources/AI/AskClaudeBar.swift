@@ -18,12 +18,26 @@ struct AskClaudeBar: View {
     /// The Talk button, beside Send; on iPhone, where the toolbar has no
     /// room for it.
     var showsTalk = false
+    /// Opens the whole conversation; on iPhone, where it's in a sheet.
+    var onShowConversation: (() -> Void)?
     @FocusState private var isEditing: Bool
 
     var body: some View {
         HStack(alignment: .center, spacing: Theme.Spacing.small) {
-            Image(systemName: "sparkles")
+            if let onShowConversation {
+                Button(action: onShowConversation) {
+                    Image(systemName: "bubble.left.and.text.bubble.right")
+                        .font(.title3)
+                        .frame(width: 28, height: 28)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
                 .foregroundStyle(.tint)
+                .accessibilityLabel("Conversation")
+            } else {
+                Image(systemName: "sparkles")
+                    .foregroundStyle(.tint)
+            }
             // In a form the title would become a label beside the field.
             TextField("Ask \(assistant)", text: $editor.requestDraft, prompt: Text(prompt), axis: .vertical)
                 .labelsHidden()

@@ -319,6 +319,13 @@ struct RevisionSessionTests {
         let resized = session.handle(name: "set_board_size", input: ["width_mm": 25, "height_mm": 20])
         #expect(resized.text.contains("Past the edge now: D1"))
 
+        // Holes for M3 screws, in the corners; a part under one is named.
+        let holes = session.handle(name: "set_mounting_holes", input: ["count": 4, "diameter_mm": 3.2, "inset_mm": 3.5])
+        #expect(!holes.isError && session.design.board.holes.count == 4, "\(holes.text)")
+        #expect(session.design.board.holes.allSatisfy { $0.diameter == .mm(3.2) })
+        #expect(!session.handle(name: "set_mounting_holes", input: ["count": 0, "diameter_mm": 3.2, "inset_mm": 3.5]).isError)
+        #expect(session.design.board.holes.isEmpty)
+
         #expect(!session.handle(name: "remove_part", input: ["reference": "D1"]).isError)
         #expect(session.design.parts.isEmpty)
         // An unwired board doesn't hold up finishing.

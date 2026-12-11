@@ -461,7 +461,7 @@ struct EditorView: View {
                 VStack(spacing: Theme.Spacing.small) {
                     ViewModeSwitcher(editor: editor)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topControlsHeight = $0 }
-                    NoticeBanner(editor: editor)
+                    NoticeBanner(editor: editor, onOpen: conversationOpener)
                 }
             }
             .overlay(alignment: .bottom) {
@@ -499,6 +499,17 @@ struct EditorView: View {
         .animation(.spring(duration: 0.3), value: editor.voice.isOn)
     }
 
+    /// On a phone, once there's a conversation: opens it, whole, in the
+    /// sheet.
+    private var conversationOpener: (() -> Void)? {
+        guard isCompact, !editor.conversation.isEmpty else { return nil }
+        let tab = $sheetTab, inspector = $showsInspector
+        return {
+            tab.wrappedValue = .claude
+            inspector.wrappedValue = true
+        }
+    }
+
     /// Always, unless the conversation beside the board has its own
     /// field. While Claude works it takes more for the same request.
     private var showsAskBar: Bool {
@@ -512,7 +523,7 @@ struct EditorView: View {
                 AIActivityBar(editor: editor, describeCardShowing: editor.showsDescribePanel && showsInspector)
             }
             if showsAskBar {
-                AskClaudeBar(editor: editor, showsTalk: isCompact)
+                AskClaudeBar(editor: editor, showsTalk: isCompact, onShowConversation: conversationOpener)
                     .transition(.opacity)
             }
         }
@@ -606,21 +617,40 @@ private struct ViewModeSwitcher: View {
 /// Disappears on its own; nothing needs dismissing.
 private struct NoticeBanner: View {
     let editor: EditorModel
+    /// Opens the conversation the notice came from, on a phone, where it
+    /// isn't on screen.
+    var onOpen: (() -> Void)?
 
     var body: some View {
         if let notice = editor.notice {
-            Label(notice.message, systemImage: "exclamationmark.circle.fill")
-                .font(.callout.weight(.medium))
-                .padding(.horizontal, 14)
-                .padding(.vertical, 8)
-                .glassEffect(.regular, in: .capsule)
-                .transition(.move(edge: .top).combined(with: .opacity))
-                .id(notice.id)
-                .task(id: notice.id) {
-                    try? await Task.sleep(for: .seconds(4))
-                    withAnimation { editor.notice = nil }
+            let words = notice.message.split(separator: " ").count
+            VStack(alignment: .leading, spacing: 2) {
+                Label(notice.message, systemImage: "exclamationmark.circle.fill")
+                    .font(.callout.weight(.medium))
+                    .lineLimit(onOpen == nil ? nil : 3)
+                if onOpen != nil {
+                    Text("Tap to read the conversation")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                 }
-                .accessibilityAddTraits(.isStaticText)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .glassEffect(.regular, in: .rect(cornerRadius: 18))
+            .contentShape(.rect)
+            .onTapGesture {
+                guard let onOpen else { return }
+                withAnimation { editor.notice = nil }
+                onOpen()
+            }
+            .transition(.move(edge: .top).combined(with: .opacity))
+            .id(notice.id)
+            .task(id: notice.id) {
+                // Long enough to read: about three words a second.
+                try? await Task.sleep(for: .seconds(min(max(4, Double(words) / 3), 12)))
+                withAnimation { editor.notice = nil }
+            }
+            .accessibilityAddTraits(onOpen == nil ? .isStaticText : .isButton)
         }
     }
 }
