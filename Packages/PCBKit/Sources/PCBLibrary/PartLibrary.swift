@@ -29,6 +29,7 @@ public final class PartLibrary: Sendable {
     private let searchIndex = Mutex<SearchIndex?>(nil)
     private let meshDirectory: URL?
     private let meshCache = Mutex<[String: MeshAsset?]>([:])
+    private let footprintIndex = Mutex<[String: Footprint]?>(nil)
     /// Curated parts by part number, then extended ones, built on first use.
     private let byMPN = Mutex<[String: Int]?>(nil)
     /// What datasheets say about parts, by KiCad symbol.
@@ -230,5 +231,46 @@ public final class PartLibrary: Sendable {
         }
         meshCache.withLock { $0[name] = mesh }
         return mesh
+    }
+}
+
+extension PartLibrary {
+    /// The library's footprint with this id, curated first.
+    public func footprint(id: String) -> Footprint? {
+        footprintIndex.withLock { index in
+            if index == nil {
+                var built: [String: Footprint] = [:]
+                for part in parts where built[part.footprint.id] == nil { built[part.footprint.id] = part.footprint }
+                index = built
+            }
+            return index?[id]
+        }
+    }
+}
+
+extension Design {
+    /// Boards keep a copy of each footprint, 3D model included, so a part
+    /// placed before the library had a real model of it stays a plain box.
+    /// This gives such footprints the library's model (and height) where
+    /// the library's footprint has exactly the same pads; a model that's
+    /// already real is left alone. Returns whether anything changed.
+    @discardableResult
+    public mutating func adoptLibraryModels(from library: PartLibrary) -> Bool {
+        var changed: [String: ModelReference] = [:]
+        for (id, footprint) in footprints {
+            let current = footprint.model
+            let placeholder = current.map { GeneratedBody(name: $0.name) != nil || library.mesh(named: $0.name) == nil } ?? true
+            guard placeholder, let better = library.footprint(id: id), let model = better.model,
+                  model.name != current?.name, GeneratedBody(name: model.name) == nil,
+                  better.pads == footprint.pads, library.mesh(named: model.name) != nil else { continue }
+            footprints[id]?.model = model
+            footprints[id]?.height = better.height
+            changed[id] = model
+        }
+        guard !changed.isEmpty else { return false }
+        for index in parts.indices {
+            if let model = changed[parts[index].library.footprint] { parts[index].library.model3D = model.name }
+        }
+        return true
     }
 }

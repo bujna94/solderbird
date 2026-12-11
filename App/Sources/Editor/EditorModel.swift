@@ -166,6 +166,9 @@ final class EditorModel {
     init(document: PCBDocument, library: PartLibrary = .builtIn) {
         self.document = document
         self.library = library
+        // Parts placed before the library had a real 3D model of them.
+        var upgraded = document.design
+        if upgraded.adoptLibraryModels(from: library) { document.design = upgraded }
         let design = document.design
         showsDescribePanel = design.parts.isEmpty && design.intent.description.isEmpty
         plannedAnswers = design.intent.answers

@@ -29,3 +29,37 @@ struct ModuleModelTests {
         }
     }
 }
+
+/// A board keeps its own copy of each footprint: one made when the module
+/// was a plain box takes the library's real model when opened.
+struct AdoptLibraryModelsTests {
+    @Test func aPlaceholderBoxBecomesTheRealModel() throws {
+        let library = PartLibrary.builtIn
+        let part = try #require(library.part(id: "esp32-s3-mini-1u"))
+        var design = Design(board: .rectangular(width: .mm(30), height: .mm(30)))
+        try DesignEdit.place(part, at: Placement(position: .mm(15, 15))).apply(to: &design)
+        // As saved from iPhone before the update.
+        let id = part.footprint.id
+        design.footprints[id]?.model = ModelReference(name: "simplePCB_Body:module:15.4x15.4x3@0,0")
+        design.parts[0].library.model3D = "simplePCB_Body:module:15.4x15.4x3@0,0"
+
+        let adopted = design.adoptLibraryModels(from: library)
+        #expect(adopted)
+        #expect(design.footprints[id]?.model?.name == "ESP32-S3-MINI-1U")
+        #expect(design.parts[0].library.model3D == "ESP32-S3-MINI-1U")
+        let again = design.adoptLibraryModels(from: library)
+        #expect(!again, "nothing more to do")
+    }
+
+    @Test func differentPadsKeepTheirOwnModel() throws {
+        let library = PartLibrary.builtIn
+        let part = try #require(library.part(id: "esp32-s3-mini-1u"))
+        var design = Design(board: .rectangular(width: .mm(30), height: .mm(30)))
+        try DesignEdit.place(part, at: Placement(position: .mm(15, 15))).apply(to: &design)
+        let id = part.footprint.id
+        design.footprints[id]?.model = ModelReference(name: "simplePCB_Body:module:15.4x15.4x3@0,0")
+        design.footprints[id]?.pads.removeLast()
+        let adopted = design.adoptLibraryModels(from: library)
+        #expect(!adopted)
+    }
+}
