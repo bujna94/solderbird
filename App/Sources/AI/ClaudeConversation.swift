@@ -103,6 +103,14 @@ struct ClaudeConversationPanel: View {
                 entries
             }
             .scrollIndicators(.automatic)
+            #if os(iOS)
+            // Reading wants the room the keyboard takes: a tap or a scroll
+            // puts it away. Buttons in the conversation still work.
+            .scrollDismissesKeyboard(.immediately)
+            .simultaneousGesture(TapGesture().onEnded {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            })
+            #endif
             .frame(maxHeight: .infinity)
             .onChange(of: editor.conversation.count, initial: true) {
                 scrollToLatest(proxy)
