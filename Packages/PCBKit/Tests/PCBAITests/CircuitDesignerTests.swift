@@ -85,7 +85,8 @@ extension MockNetworkTests {
             let first = try JSONValue.decode(try #require(MockURLProtocol.requests[0].httpBody))
             let brief = first["messages"]?.arrayValue?.first?["content"]?.stringValue ?? ""
             #expect(brief.contains("1 VDD power_in @("))
-            #expect(first["tools"]?.arrayValue?.count == 10)
+            // Its tools, and asking before wiring.
+            #expect(first["tools"]?.arrayValue?.count == 11)
         }
 
         /// A net of no pins or one pin connects nothing: it's refused, not

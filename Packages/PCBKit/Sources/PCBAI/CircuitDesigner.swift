@@ -4,6 +4,14 @@ import PCBLibrary
 import PCBRules
 
 /// What the circuit designer produced.
+/// Claude stopped before wiring to ask what it can't tell from the board,
+/// its description or the answers given: nothing on the board changed.
+public struct CircuitQuestions: Error, Sendable {
+    public var questions: [Decision]
+    public var why: String
+    public var usage: ClaudeUsage
+}
+
 public struct CircuitResult: Sendable {
     /// The design with support parts added and every connection made.
     public var design: Design
@@ -46,7 +54,11 @@ public struct CircuitDesigner: Sendable {
         onEvent: (@Sendable (ClaudeStreamEvent) -> Void)? = nil
     ) async throws -> (result: CircuitResult, usage: ClaudeUsage) {
         let session = CircuitSession(design: design, library: library)
-        return try await run(session, brief: session.brief(), system: Self.instructions, tools: Self.tools, onEvent: onEvent)
+        let outcome = try await run(session, brief: session.brief(), system: Self.instructions, tools: Self.tools + [Self.askTool], onEvent: onEvent)
+        if let asked = session.asked {
+            throw CircuitQuestions(questions: asked.questions, why: asked.why, usage: outcome.usage)
+        }
+        return outcome
     }
 
     /// Changes the board as the user asks in `request` ("add a buzzer on
@@ -109,6 +121,7 @@ public struct CircuitDesigner: Sendable {
                     summary = finish.summary
                     notes = finish.notes
                 }
+                if session.asked != nil { finished = true }
             }
             if finished { break turns }
             messages.append(["role": "user", "content": .array(results)])
@@ -161,9 +174,49 @@ public struct CircuitDesigner: Sendable {
         labelled for you after routing ("GND", "+5V", "+" and "−" at a battery input). \
         `remove_text` takes a note back off the board.
 
+        Before anything else, decide whether you know enough to wire the board. The description, \
+        the answers under "Decisions made" and the parts usually say what it's for and how. When \
+        they don't, and a wrong guess would mean wiring it again (what the board is for at all, \
+        when there's no description and the parts don't make it plain; which of several like parts \
+        does what; a choice between circuits that changes parts or pins), call `ask_questions` \
+        first, before changing anything, and stop. Ask only what changes the wiring, at most four \
+        questions, each with two to four options and the one you recommend; settle everything else \
+        yourself and say so in the notes. Never ask again what "Decisions made" already answers.
+
         Work efficiently: make several tool calls in one turn when they don't depend on each \
         other. Don't remove or rewire parts the user placed unless they're wired wrong.
         """
+
+    /// Only before wiring: once wired, a change is asked for in words.
+    static let askTool = tool("ask_questions", "Stop before wiring and ask the user what you can't tell and mustn't guess. Nothing on the board changes; wiring starts again once they've answered.", [
+        "why": ["type": "string", "description": "One sentence for the user: what's unclear."],
+        "questions": [
+            "type": "array",
+            "items": [
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "question", "options", "recommended"],
+                "properties": [
+                    "id": ["type": "string", "description": "Short, stable, e.g. \"led-data-pin\"."],
+                    "question": ["type": "string"],
+                    "recommended": ["type": "string", "description": "The id of the option you'd pick."],
+                    "options": [
+                        "type": "array",
+                        "items": [
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": ["id", "title", "detail"],
+                            "properties": [
+                                "id": ["type": "string"],
+                                "title": ["type": "string"],
+                                "detail": ["type": "string"],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ],
+    ])
 
     public static let tools: [JSONValue] = [
         tool("search_library", "Search the parts library. Returns matching parts with their ids, packages and whether pin data is available.", [
@@ -288,8 +341,12 @@ public final class CircuitSession {
 
     public private(set) var design: Design
     public private(set) var added: [String] = []
+    /// What Claude asked before wiring, if it stopped to.
+    public private(set) var asked: (questions: [Decision], why: String)?
     private let library: PartLibrary
     private let originalParts: Set<ID<Part>>
+    /// The board before any change, which questions have to come before.
+    private let original: Design
     /// Changing the board on request: the user's parts may be removed, and
     /// an unwired board doesn't hold up `finish`.
     private let revising: Bool
@@ -302,6 +359,7 @@ public final class CircuitSession {
         self.library = library
         self.revising = revising
         originalParts = Set(design.parts.map(\.id))
+        original = design
     }
 
     /// The board as `brief()` describes it, followed by the user's request.
@@ -440,6 +498,7 @@ public final class CircuitSession {
         case "remove_text": removeText(input["text"]?.stringValue ?? "")
         case "check": check()
         case "finish": finish(input)
+        case "ask_questions" where !revising: ask(input)
         case "move_part" where revising: move(input)
         case "set_board_size" where revising: resize(input)
         case "set_mounting_holes" where revising: mountingHoles(input)
@@ -669,6 +728,28 @@ public final class CircuitSession {
         let lines = violations.map { "\($0.severity == .error ? "Error" : "Warning"): \($0.message)" }
             + guidelines.map { "Guideline: \($0.text)" }
         return Outcome(text: lines.joined(separator: "\n"))
+    }
+
+    private func ask(_ input: JSONValue) -> Outcome {
+        guard design == original else {
+            return Outcome(text: "Questions come before any change to the board. Carry on and finish, noting what you had to assume.", isError: true)
+        }
+        let answered = Set(design.intent.decisions.map(\.id))
+        let questions: [Decision] = (input["questions"]?.arrayValue ?? []).prefix(4).compactMap { item in
+            guard let id = item["id"]?.stringValue, let question = item["question"]?.stringValue, !answered.contains(id) else { return nil }
+            let options = (item["options"]?.arrayValue ?? []).prefix(4).compactMap { option -> Decision.Option? in
+                guard let optionID = option["id"]?.stringValue, let title = option["title"]?.stringValue else { return nil }
+                return Decision.Option(id: optionID, title: title, detail: option["detail"]?.stringValue ?? "")
+            }
+            guard options.count >= 2 else { return nil }
+            let recommended = item["recommended"]?.stringValue.flatMap { id in options.contains { $0.id == id } ? id : nil } ?? options[0].id
+            return Decision(id: id, question: question, options: options, recommended: recommended, stage: .wiring)
+        }
+        guard !questions.isEmpty else {
+            return Outcome(text: "Those are answered already (see Decisions made), or had fewer than two options. Wire the board with the answers given.", isError: true)
+        }
+        asked = (questions, input["why"]?.stringValue ?? "")
+        return Outcome(text: "Asked. Stop here: the user answers, then wiring starts again.")
     }
 
     private func finish(_ input: JSONValue) -> Outcome {

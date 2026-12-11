@@ -176,17 +176,26 @@ public struct Decision: Identifiable, Hashable, Sendable, Codable {
     /// The user's own answer, kept while they try the listed options; it
     /// applies when `chosen` is `Decision.ownAnswer`.
     public var ownAnswer: String?
+    /// When it was asked; nil for a plan's.
+    public var stage: Stage?
+
+    public enum Stage: String, Hashable, Sendable, Codable {
+        /// Before the circuit was wired, about how: answering it doesn't
+        /// re-plan the board, wiring again uses it.
+        case wiring
+    }
 
     /// The choice that stands for the user's own answer.
     public static let ownAnswer = "own-answer"
 
-    public init(id: String, question: String, options: [Option], recommended: Option.ID, chosen: Option.ID? = nil, ownAnswer: String? = nil) {
+    public init(id: String, question: String, options: [Option], recommended: Option.ID, chosen: Option.ID? = nil, ownAnswer: String? = nil, stage: Stage? = nil) {
         self.id = id
         self.question = question
         self.options = options
         self.recommended = recommended
         self.chosen = chosen
         self.ownAnswer = ownAnswer
+        self.stage = stage
     }
 
     /// The user's choice, or the recommended option if they haven't chosen.

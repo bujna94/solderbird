@@ -39,7 +39,8 @@ extension Intent {
     /// Answers the user picked other than the recommended ones, by decision
     /// ID: an option ID, or their own answer in words.
     var answers: [String: String] {
-        Dictionary(decisions.compactMap { decision in
+        // Answers before wiring don't change the plan: wiring again uses them.
+        Dictionary(decisions.filter { $0.stage != .wiring }.compactMap { decision in
             decision.chosen.flatMap { $0 == decision.recommended ? nil : $0 }.map { chosen in
                 (decision.id, chosen == Decision.ownAnswer ? "none of the options; the user's own answer: \"\(decision.ownAnswer ?? "")\"" : chosen)
             }
@@ -54,7 +55,8 @@ extension EditorModel {
         let text = description.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, aiActivity == nil, let client = aiClient() else { return }
         // The same description again: an update with the answers given.
-        let decisions = design.intent.description == text ? design.intent.decisions : []
+        // Those asked before wiring are for wiring, not for the plan.
+        let decisions = design.intent.description == text ? design.intent.decisions.filter { $0.stage != .wiring } : []
         let answers = design.intent.description == text ? design.intent.answers : [:]
         let boardSize = boardIsRectangle ? design.intent.boardSize : nil
         let model = AISettings.shared.designModel

@@ -65,10 +65,35 @@ extension EditorModel {
                 for problem in check.remaining.prefix(6) {
                     say(.problem, problem)
                 }
+            } catch let asked as CircuitQuestions {
+                self?.ask(asked, job: job, from: original, model: model)
             } catch {
                 self?.finish(job, failedWith: error)
             }
         }
+    }
+
+    /// Claude stopped before wiring with questions: they go with the board,
+    /// in the conversation, and wiring again uses the answers.
+    private func ask(_ asked: CircuitQuestions, job: Int, from original: Design, model: AIModel) {
+        guard isCurrent(job) else { return }
+        aiActivity = nil
+        guard design == original else {
+            reply(.problem, Self.boardChangedMessage(model.provider.assistant))
+            return
+        }
+        let questions = asked.questions
+        guard perform(DesignEdit(name: "Questions Before Wiring") { design in
+            design.intent.decisions = design.intent.decisions.filter { earlier in !questions.contains { $0.id == earlier.id } } + questions
+        }.byAI) else { return }
+        let assistant = model.provider.assistant
+        reply(
+            .claude,
+            asked.why.isEmpty ? "A few questions before I wire the board." : asked.why,
+            footnote: "Answer below, then choose Wire & Route again. Nothing on the board changed.\n\(model.displayName) · \(Self.formatCost(asked.usage, model))",
+            notice: "\(assistant) has \(questions.count == 1 ? "a question" : "questions") before wiring"
+        )
+        say(.questions, "Questions")
     }
 
     /// A job starting, moving on or ending. On iPhone and iPad it keeps

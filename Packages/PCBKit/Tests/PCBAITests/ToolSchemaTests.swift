@@ -32,7 +32,7 @@ struct ToolSchemaTests {
                 break
             }
         }
-        for tool in CircuitDesigner.tools + CircuitDesigner.revisionTools + DesignPlanner.tools {
+        for tool in CircuitDesigner.tools + CircuitDesigner.revisionTools + [CircuitDesigner.askTool] + DesignPlanner.tools {
             walk(tool, path: tool["name"]?.stringValue ?? "tool")
         }
         walk(DesignPlanner.schema, path: "plan")
@@ -53,7 +53,7 @@ struct ToolSchemaTests {
 
     /// Strict tools must list every property as required and allow no others.
     @Test func strictToolsRequireEveryProperty() {
-        for tool in CircuitDesigner.tools + CircuitDesigner.revisionTools + DesignPlanner.tools {
+        for tool in CircuitDesigner.tools + CircuitDesigner.revisionTools + [CircuitDesigner.askTool] + DesignPlanner.tools {
             let schema = tool["input_schema"]
             let properties = Set(schema?["properties"]?.objectValue?.keys.map { $0 } ?? [])
             let required = Set(schema?["required"]?.arrayValue?.compactMap(\.stringValue) ?? [])
