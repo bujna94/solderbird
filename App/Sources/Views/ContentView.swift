@@ -10,10 +10,8 @@ struct ContentView: View {
     @Environment(\.undoManager) private var undoManager
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
-    /// On iPhone, Talk is in the Ask bar while it shows.
-    private var talkInAskBar: Bool {
-        sizeClass == .compact && editor.aiActivity == nil
-    }
+    /// On iPhone, the microphone is in the Ask bar, for dictation.
+    private var talkInAskBar: Bool { sizeClass == .compact }
     /// A phone: the bottom bar does the describing, and the inspector is
     /// a sheet.
     private var isCompact: Bool { sizeClass == .compact }
@@ -468,19 +466,22 @@ struct EditorView: View {
         .animation(.spring(duration: 0.3), value: editor.voice.isOn)
     }
 
-    /// Always, unless Claude is working (its progress shows there
-    /// instead) or the conversation beside the board has its own field.
+    /// Always, unless the conversation beside the board has its own
+    /// field. While Claude works it takes more for the same request.
     private var showsAskBar: Bool {
-        editor.aiActivity == nil && (isCompact || !(showsInspector && showsConversation))
+        isCompact || !(showsInspector && showsConversation)
     }
 
     @ViewBuilder
     private var claudeBar: some View {
-        if editor.aiActivity != nil {
-            AIActivityBar(editor: editor, describeCardShowing: editor.showsDescribePanel && showsInspector)
-        } else if showsAskBar {
-            AskClaudeBar(editor: editor, showsTalk: isCompact)
-                .transition(.opacity)
+        VStack(spacing: Theme.Spacing.small) {
+            if editor.aiActivity != nil {
+                AIActivityBar(editor: editor, describeCardShowing: editor.showsDescribePanel && showsInspector)
+            }
+            if showsAskBar {
+                AskClaudeBar(editor: editor, showsTalk: isCompact)
+                    .transition(.opacity)
+            }
         }
     }
 

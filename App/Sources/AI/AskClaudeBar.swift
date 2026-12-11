@@ -25,7 +25,7 @@ struct AskClaudeBar: View {
             Image(systemName: "sparkles")
                 .foregroundStyle(.tint)
             // In a form the title would become a label beside the field.
-            TextField("Ask \(assistant)", text: $editor.requestDraft, prompt: Text(isEmptyBoard ? "Describe your board…" : "Ask \(assistant) to change something…"), axis: .vertical)
+            TextField("Ask \(assistant)", text: $editor.requestDraft, prompt: Text(prompt), axis: .vertical)
                 .labelsHidden()
                 .textFieldStyle(.plain)
                 .lineLimit(1...5)
@@ -33,8 +33,8 @@ struct AskClaudeBar: View {
                 .returnToSubmit(send)
                 .onEscape { isEditing = false }
             if showsTalk {
-                let listening = editor.voice.isOn
-                Button { editor.voice.toggle() } label: {
+                let listening = editor.voice.isDictating
+                Button { editor.voice.toggleDictation() } label: {
                     Image(systemName: listening ? "mic.fill" : "mic")
                         .font(.title3)
                         .frame(width: 28, height: 28)
@@ -42,7 +42,7 @@ struct AskClaudeBar: View {
                 }
                 .buttonStyle(.plain)
                 .foregroundStyle(listening ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
-                .accessibilityLabel(listening ? "Stop listening" : "Talk")
+                .accessibilityLabel(listening ? "Stop dictating" : "Dictate")
             }
             Button(action: send) {
                 Image(systemName: "arrow.up.circle.fill")
@@ -75,10 +75,26 @@ struct AskClaudeBar: View {
 
     private var canSend: Bool {
         !editor.requestDraft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            && (editor.aiActivity == nil || editor.lastRequest != nil)
+    }
+
+    /// While Claude works, what's sent is added to what it's doing.
+    private var prompt: String {
+        if editor.aiActivity != nil { return "Add to the request…" }
+        return isEmptyBoard ? "Describe your board…" : "Ask \(assistant) to change something…"
     }
 
     private func send() {
         guard canSend else { return }
+        if editor.voice.isDictating { editor.voice.stop() }
+        let request = editor.requestDraft
+        // Sent while Claude works: it starts over with this added.
+        if editor.aiActivity != nil {
+            guard editor.amendRequest(request) else { return }
+            editor.requestDraft = ""
+            isEditing = false
+            return
+        }
         // Not sent (no API key yet, say): what was typed stays.
         if isEmptyBoard {
             editor.planBoard(from: editor.requestDraft)
@@ -86,6 +102,8 @@ struct AskClaudeBar: View {
         } else {
             guard editor.askClaude(editor.requestDraft) else { return }
         }
+        editor.lastRequest = request
+        editor.lastRequestPlans = isEmptyBoard
         editor.requestDraft = ""
         isEditing = false
     }

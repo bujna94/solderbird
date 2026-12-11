@@ -50,7 +50,7 @@ extension Intent {
 
 extension EditorModel {
     /// Plans the board from `description` with Claude and lays it out.
-    func planBoard(from description: String) {
+    func planBoard(from description: String, shown: String? = nil) {
         let text = description.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, aiActivity == nil, let client = aiClient() else { return }
         // The same description again: an update with the answers given.
@@ -59,7 +59,7 @@ extension EditorModel {
         let boardSize = boardIsRectangle ? design.intent.boardSize : nil
         let model = AISettings.shared.designModel
         let planner = DesignPlanner(client: client, model: model, library: library)
-        say(.user, decisions.isEmpty ? text : "Update the board with these answers.")
+        say(.user, decisions.isEmpty ? shown ?? text : "Update the board with these answers.")
         aiActivity = AIActivity(title: decisions.isEmpty ? "Planning your board…" : "Updating the plan…")
         let progress: @Sendable (ClaudeStreamEvent) -> Void = { [weak self] event in
             Task { @MainActor in self?.aiActivity?.absorb(event) }
@@ -127,6 +127,30 @@ extension EditorModel {
     /// the conversation, when that's shorter than what Claude is sent (a
     /// question from the bring-up check, say).
     @discardableResult
+    /// More said while a request from the bar is being worked on ("make
+    /// it 50 mm wide", "not USB-C, micro USB"): the job starts over with
+    /// both, as one request. False when there's no such job.
+    func amendRequest(_ addition: String) -> Bool {
+        let addition = addition.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !addition.isEmpty, aiActivity != nil, let original = lastRequest else { return false }
+        let plans = lastRequestPlans
+        startTask?.cancel()
+        startTask = nil
+        jobCount += 1
+        aiActivity = nil
+        let combined = original + "\n\n" + addition
+        if plans {
+            planBoard(from: combined, shown: addition)
+        } else {
+            _ = askClaude(combined, shown: addition)
+        }
+        guard aiActivity != nil else { return false }
+        aiActivity?.title = plans ? "Planning again, with what you added…" : "Starting again, with what you added…"
+        lastRequest = combined
+        lastRequestPlans = plans
+        return true
+    }
+
     func askClaude(_ request: String, shown: String? = nil) -> Bool {
         let text = request.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, aiActivity == nil, let client = aiClient() else { return false }

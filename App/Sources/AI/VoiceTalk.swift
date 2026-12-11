@@ -30,6 +30,12 @@ final class VoiceTalk {
     }
 
     private(set) var state = State.off
+    /// Dictating into the Ask field rather than talking: what's said is
+    /// written there as it's heard, for the person to read over and send.
+    private var dictation = false
+    var isDictating: Bool { dictation && state != .off }
+    /// What the field held before this stretch of speech.
+    @ObservationIgnored private var dictationBase = ""
     /// What's being said, until the sentence is finished.
     private(set) var partial = ""
     /// What was heard and said, newest last.
@@ -68,7 +74,22 @@ final class VoiceTalk {
     var isOn: Bool { state != .off }
 
     func toggle() {
-        if isOn { stop() } else { start() }
+        if isOn {
+            stop()
+        } else {
+            dictation = false
+            start()
+        }
+    }
+
+    /// Starts or stops dictating into the Ask field.
+    func toggleDictation() {
+        if isOn {
+            stop()
+        } else {
+            dictation = true
+            start()
+        }
     }
 
     // MARK: - Listening
@@ -146,6 +167,7 @@ final class VoiceTalk {
         synthesizer.stopSpeaking(at: .immediate)
         awaitingJob = false
         partial = ""
+        dictation = false
         state = .off
         #if os(iOS)
         try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
@@ -205,6 +227,7 @@ final class VoiceTalk {
         request.contextualStrings = keyterms
         feed.request = request
         listenedAt = .now
+        dictationBase = editor.requestDraft.trimmingCharacters(in: .whitespacesAndNewlines)
         generation += 1
         let mine = generation
         recognition = recognizer.recognitionTask(with: request, resultHandler: Self.handler { [weak self] text, final, failed in
@@ -231,6 +254,13 @@ final class VoiceTalk {
 
     private func heard(_ text: String?, final: Bool, failed: Bool, in sentence: Int) {
         guard sentence == generation, state == .listening || state == .working else { return }
+        if dictation, let text, !text.isEmpty {
+            // Into the field, as it's heard; a pause sends nothing.
+            failures = 0
+            editor.requestDraft = dictationBase.isEmpty ? text : dictationBase + " " + text
+            if final { listen() }
+            return
+        }
         if let text, !text.isEmpty {
             failures = 0
             partial = text

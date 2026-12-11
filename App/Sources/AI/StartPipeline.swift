@@ -71,6 +71,44 @@ extension EditorModel {
         }
     }
 
+    /// A job starting, moving on or ending. On iPhone and iPad it keeps
+    /// running when the user leaves the app, and says when it's done.
+    func aiActivityChanged(from old: AIActivity?) {
+        // The bar says what it sent once the job is under way.
+        if old == nil, aiActivity != nil { lastRequest = nil }
+        #if os(iOS)
+        switch (old, aiActivity) {
+        case (nil, let now?):
+            AIBackgroundRun.shared.begin(title: now.title) { [weak self] in self?.stoppedInBackground() }
+        case (_?, let now?):
+            if now.detail != old?.detail { AIBackgroundRun.shared.progressed(now.detail) }
+        case (_?, nil):
+            // What the job says comes just after it clears the activity.
+            let run = AIBackgroundRun.shared.current
+            Task { @MainActor [weak self] in AIBackgroundRun.shared.ended(self?.conversation.last, run: run) }
+        case (nil, nil):
+            break
+        }
+        #endif
+    }
+
+    /// iOS ended a job's time in the background before it finished.
+    private func stoppedInBackground() {
+        guard aiActivity != nil else { return }
+        startTask?.cancel()
+        startTask = nil
+        jobCount += 1
+        aiActivity = nil
+        say(.problem, "iOS stopped \(AISettings.shared.assistantName) while Solderbird was in the background. Your request is back in the bar: send it again.")
+        restoreRequest()
+    }
+
+    /// A request that didn't go through goes back where it was typed.
+    func restoreRequest() {
+        if requestDraft.isEmpty, let lastRequest { requestDraft = lastRequest }
+        lastRequest = nil
+    }
+
     func cancelStart() {
         if aiActivity != nil {
             say(.problem, "Stopped. The board is as it was.")
@@ -99,7 +137,10 @@ extension EditorModel {
     func finish(_ job: Int, failedWith error: any Error) {
         guard isCurrent(job) else { return }
         aiActivity = nil
-        if !(error is CancellationError) { reply(.problem, error.localizedDescription) }
+        if !(error is CancellationError) {
+            reply(.problem, error.localizedDescription)
+            restoreRequest()
+        }
     }
 
     /// Why a finished job's board wasn't applied: it was worked out from the

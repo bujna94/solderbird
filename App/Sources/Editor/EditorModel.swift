@@ -60,7 +60,14 @@ final class EditorModel {
     /// A PCBWay order upload is in flight.
     var isUploadingOrder = false
     /// What the AI is doing right now, if anything.
-    var aiActivity: AIActivity?
+    var aiActivity: AIActivity? {
+        didSet { aiActivityChanged(from: oldValue) }
+    }
+    /// The request the running job was started with from the bar: put
+    /// back there if it fails, and added to if more is sent meanwhile.
+    var lastRequest: String?
+    /// Whether that request plans a new board, rather than changing one.
+    var lastRequestPlans = false
     /// What's typed in the "Ask Claude" field and not sent yet. Kept here
     /// because the field isn't always there: the one over the board and the
     /// one in the sidebar take turns, and both step aside for a running job.

@@ -6,7 +6,7 @@ struct VoiceBar: View {
     let voice: VoiceTalk
 
     var body: some View {
-        if voice.isOn {
+        if voice.isOn && !voice.isDictating {
             VStack(alignment: .leading, spacing: Theme.Spacing.small) {
                 HStack(spacing: Theme.Spacing.small) {
                     Image(systemName: voice.state == .speaking ? "speaker.wave.2.fill" : "mic.fill")

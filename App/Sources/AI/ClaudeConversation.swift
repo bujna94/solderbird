@@ -90,7 +90,6 @@ struct ClaudeConversationPanel: View {
                 UpdateBoardButton(editor: editor)
             }
             AskClaudeBar(editor: editor, style: .inline)
-                .disabled(editor.aiActivity != nil)
         }
     }
 

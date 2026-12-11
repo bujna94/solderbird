@@ -446,8 +446,10 @@ enum SnapshotRunner {
         var camera: OrbitCamera?
         var cameraReported = false
         Board3DView.probe = { project, current, viewSize in
-            guard let current, !cameraReported else { return }
+            guard let current else { return }
+            // The drag aims with the camera as it is last, after any refit.
             camera = current
+            guard !cameraReported else { return }
             // Before the first frame RealityKit projects everything to the origin.
             guard let first = editor.design.parts.first,
                   let probe = project(OrbitCamera.world(first.placement.position)), probe != .zero
