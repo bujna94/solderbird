@@ -31,12 +31,33 @@ final class DesignStore {
         let document: PCBDocument
     }
 
-    private(set) var current: Open?
+    private(set) var current: Open? {
+        didSet {
+            guard current?.url != oldValue?.url || current?.id != oldValue?.id else { return }
+            isSaved = true
+            savedAt = (try? current?.url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        }
+    }
     /// Why the last design couldn't be opened or saved, to show.
     var problem: String?
     /// Whether the open design's file has every change: shown by the
     /// designs menu, so leaving it for a new one is plainly safe.
     var isSaved = true
+    /// When the open design was last written to its file.
+    private(set) var savedAt: Date?
+
+    /// "Saved at 14:32", "Saved yesterday at 09:10", "Saved 3 Dec at 18:05":
+    /// a time rather than "2 min ago", which a menu wouldn't keep current.
+    var savedText: String {
+        guard isSaved else { return "Saving…" }
+        guard let savedAt else { return "Saved" }
+        let time = savedAt.formatted(date: .omitted, time: .shortened)
+        let calendar = Calendar.current
+        if calendar.isDateInToday(savedAt) { return "✓ Saved at \(time)" }
+        if calendar.isDateInYesterday(savedAt) { return "✓ Saved yesterday at \(time)" }
+        let day = savedAt.formatted(.dateTime.day().month(.abbreviated))
+        return "✓ Saved \(day) at \(time)"
+    }
 
     /// The open design's name.
     var currentName: String {
@@ -147,6 +168,7 @@ final class DesignStore {
             let wrapper = try DesignArchive.fileWrapper(for: document.design, conversation: document.conversation, generator: PCBDocument.generator)
             try wrapper.write(to: current.url, options: .atomic, originalContentsURL: nil)
             isSaved = true
+            savedAt = .now
         } catch {
             isSaved = false
             problem = "Couldn't save “\(current.url.deletingPathExtension().lastPathComponent)”: \(error.localizedDescription)"
@@ -238,11 +260,9 @@ private struct TouchDesignView: View {
             Menu {
                 // The open board, and that it's safe to leave.
                 Section {
-                    // A menu's second line is plain text: the tick is the
-                    // green emoji, which keeps its colour there.
                     Button {} label: {
                         Text(store.currentName)
-                        Text(store.isSaved ? "Saved ✅" : "Saving…")
+                        Text(store.savedText)
                     }
                 }
                 Section {
