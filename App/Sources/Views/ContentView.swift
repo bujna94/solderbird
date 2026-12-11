@@ -374,6 +374,21 @@ struct EditorView: View {
             // is a swipe down.
             .onChange(of: showsLibrary) { _, shows in if shows { librarySheetSize = Self.sheetTall } }
             .onChange(of: showsInspector) { _, shows in if shows { inspectorSheetSize = Self.sheetTall } }
+            // A size chosen before the sheet is up is ignored, so the
+            // conversation goes full height once it's up.
+            .task(id: isCompact && showsInspector) {
+                guard isCompact && showsInspector else { return }
+                try? await Task.sleep(for: .milliseconds(450))
+                let wanted = inspectorSheetOpenSize
+                guard wanted != Self.sheetTall else { return }
+                inspectorSheetSize = Self.sheetTall
+                try? await Task.sleep(for: .milliseconds(30))
+                inspectorSheetSize = wanted
+            }
+            // The conversation takes the whole height its text needs: a new
+            // reply, or a switch to it, brings the sheet up full.
+            .onChange(of: sheetTab) { if showsInspector { inspectorSheetSize = inspectorSheetOpenSize } }
+            .onChange(of: editor.conversation.count) { if isCompact && showsInspector && sheetTab == .claude { inspectorSheetSize = .large } }
             // A part placed from the library sheet shows on the board.
             .onChange(of: editor.design.parts.count) { old, new in
                 if isCompact && new > old { showsLibrary = false }
@@ -387,7 +402,7 @@ struct EditorView: View {
             }
             .sheet(isPresented: Binding(get: { isCompact && showsInspector }, set: { showsInspector = $0 })) {
                 compactInspector
-                    .presentationDetents([.medium, Self.sheetTall], selection: $inspectorSheetSize)
+                    .presentationDetents([.medium, Self.sheetTall, .large], selection: $inspectorSheetSize)
                     .presentationBackgroundInteraction(.enabled(upThrough: .medium))
                     // A swipe down shrinks the sheet before it scrolls.
                     .presentationContentInteraction(.resizes)
@@ -453,6 +468,13 @@ struct EditorView: View {
     #if os(iOS)
     /// The sheets' tall size: three quarters, leaving the board in view.
     private static let sheetTall = PresentationDetent.fraction(0.75)
+
+    /// The inspector sheet as it opens: full height for the conversation,
+    /// whose replies run long, three quarters for settings.
+    private var inspectorSheetOpenSize: PresentationDetent {
+        let talking = !editor.conversation.isEmpty || !editor.design.intent.decisions.isEmpty
+        return talking && sheetTab == .claude ? .large : Self.sheetTall
+    }
     #endif
 
     private func canvas(insets: EdgeInsets) -> some View {
