@@ -106,7 +106,9 @@ extension EditorModel {
         case (nil, let now?):
             AIBackgroundRun.shared.begin(title: now.title) { [weak self] in self?.stoppedInBackground() }
         case (_?, let now?):
-            if now.detail != old?.detail { AIBackgroundRun.shared.progressed(now.detail) }
+            // The step it's on ("Step 2 of 3 · Adding ground pours…"), not
+            // the model's running thoughts, which change every moment.
+            if now.title != old?.title { AIBackgroundRun.shared.progressed(now.title) }
         case (_?, nil):
             // What the job says comes just after it clears the activity.
             let run = AIBackgroundRun.shared.current

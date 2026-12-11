@@ -19,7 +19,6 @@ final class AIBackgroundRun {
     /// while with nothing new to show, and iOS ends a task that looks
     /// stalled.
     private var ticker: Task<Void, Never>?
-    private var lastSubtitle = Date.distantPast
     /// Stops the work when iOS ends the task early.
     private var onExpire: (() -> Void)?
 
@@ -92,13 +91,11 @@ final class AIBackgroundRun {
         notify(title: "\(AISettings.shared.assistantName) stopped", body: "iOS ended the work while Solderbird was in the background. Your request is back in the bar: send it again.")
     }
 
-    /// What Claude is on, as the task's subtitle.
-    func progressed(_ detail: String) {
-        guard let task else { return }
-        if Date.now.timeIntervalSince(lastSubtitle) > 1, !detail.isEmpty {
-            lastSubtitle = .now
-            task.updateTitle(task.title, subtitle: String(detail.suffix(80)))
-        }
+    /// The step Claude is on, as the task's title; the subtitle stays
+    /// "Claude is working".
+    func progressed(_ step: String) {
+        guard let task, !step.isEmpty, step != task.title else { return }
+        task.updateTitle(step, subtitle: task.subtitle)
     }
 
     /// The run under way, to name when it ends.

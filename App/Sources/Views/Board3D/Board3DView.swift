@@ -163,6 +163,11 @@ struct Board3DView: View {
                 if editor.showsWholeBoard { fly(to: wholeBoard(in: proxy.size)) }
             }
         }
+        // A check that finishes after the edit (problems cleared, say)
+        // redraws the parts it marks, which the scene's own update can miss.
+        .onChange(of: editor.analysis.problemParts) {
+            if let scene { updateScene(scene) }
+        }
         .onChange(of: camera) { _, camera in
             if let camera { cameraEntity?.transform = camera.transform }
         }
