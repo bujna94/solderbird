@@ -44,7 +44,7 @@ struct ToolSchemaTests {
     @Test func addTextToolIsOffered() throws {
         let tool = try #require(CircuitDesigner.tools.first { $0["name"]?.stringValue == "add_text" })
         let properties = try #require(tool["input_schema"]?["properties"]?.objectValue)
-        #expect(Set(properties.keys) == ["text", "near", "x", "y", "side", "height_mm"])
+        #expect(Set(properties.keys) == ["text", "near", "x", "y", "side", "height_mm", "rotation"])
         #expect(properties["side"]?["enum"] == ["top", "bottom"])
         #expect(properties["near"]?["type"] == ["string", "null"])
         #expect(properties["x"]?["type"] == ["number", "null"])

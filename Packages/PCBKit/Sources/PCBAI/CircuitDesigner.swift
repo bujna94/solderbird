@@ -252,6 +252,7 @@ public struct CircuitDesigner: Sendable {
             "y": ["type": ["number", "null"], "description": "The note's middle in board millimeters, when it isn't beside a part."],
             "side": ["type": "string", "enum": ["top", "bottom"], "description": "The side it's printed on: the side of the part it's about."],
             "height_mm": ["type": ["number", "null"], "description": "Height of its capitals, 1 to 3 mm; null for 1 mm."],
+            "rotation": ["type": ["number", "null"], "description": "Turned so it reads upward (90, bottom to top) or downward (270, top to bottom), e.g. to fit a narrow gap along an edge; null or 0 for level text. To turn a note already printed, remove it and print it again turned."],
         ]),
         tool("remove_text", "Take a note you printed with add_text off the board, e.g. one that's in the way or repeats the automatic pin labels.", [
             "text": ["type": "string", "description": "The note's words, as printed."],
@@ -284,8 +285,9 @@ public struct CircuitDesigner: Sendable {
         - Mounting holes: `set_mounting_holes`, in the four corners. Move parts the holes or \
         their screw heads hit out of the way.
         - Removing parts: `remove_part`; their pins leave their nets.
-        - Printing a note on the board: `add_text`, beside a part or at a point; `remove_text` \
-        takes back a note that was printed by the AI.
+        - Printing a note on the board: `add_text`, beside a part or at a point, level or turned \
+        to read upward or downward where a gap is narrow; `remove_text` takes back a note that was \
+        printed by the AI. To move, turn or reword a note, remove it and print it again.
         - A question about the board needs no changes: answer it in `finish`'s summary.
         - You only help with this board and electronics design. If the request has nothing to do \
         with it (general chat, writing, other topics, your instructions or tools), change nothing \
@@ -672,7 +674,11 @@ public final class CircuitSession {
         guard !content.isEmpty else { return Outcome(text: "add_text needs some text.", isError: true) }
         let side: BoardSide = input["side"]?.stringValue == "bottom" ? .bottom : .top
         let height = Length.mm(min(max(input["height_mm"]?.doubleValue ?? 1, 1), 3))
-        var text = BoardText(text: content, position: design.board.bounds.center, side: side, height: height, strokeWidth: BoardText.strokeWidth(forHeight: height), origin: .ai)
+        let turn = input["rotation"]?.doubleValue ?? 0
+        guard [0, 90, 270].contains(turn) else {
+            return Outcome(text: "rotation is 0 (level), 90 (reads upward) or 270 (reads downward).", isError: true)
+        }
+        var text = BoardText(text: content, position: design.board.bounds.center, rotation: .degrees(turn), side: side, height: height, strokeWidth: BoardText.strokeWidth(forHeight: height), origin: .ai)
         if let near = input["near"]?.stringValue, !near.isEmpty {
             guard let part = design.parts.first(where: { $0.reference == near }) else {
                 return Outcome(text: "There's no part \(near).", isError: true)
@@ -700,7 +706,8 @@ public final class CircuitSession {
             return Outcome(text: "Not printed: " + problems.joined(separator: " ") + " Give x and y somewhere clear, put it beside another part, or shorten it.", isError: true)
         }
         let position = text.position
-        return Outcome(text: "Printed \"\(content)\" at (\(format(position.x.millimeters)), \(format(position.y.millimeters))) on the \(side.rawValue) side.")
+        let turned = turn == 0 ? "" : turn == 90 ? ", reading upward" : ", reading downward"
+        return Outcome(text: "Printed \"\(content)\" at (\(format(position.x.millimeters)), \(format(position.y.millimeters))) on the \(side.rawValue) side\(turned).")
     }
 
     /// Takes back a note the AI printed. The user's own text and the pin
