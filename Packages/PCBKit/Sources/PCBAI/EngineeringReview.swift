@@ -79,8 +79,8 @@ public struct EngineeringReview: Sendable {
             model: model,
             system: [Self.instructions],
             messages: [["role": "user", "content": .string(brief(design, request: request, checks: checks))]],
-            maxTokens: 32_000,
-            effort: "high",
+            maxTokens: 64_000,
+            effort: "xhigh",
             outputSchema: Self.schema
         ), onEvent: onEvent)
         guard message.stopReason != "max_tokens" else { throw ClaudeError.truncated }
@@ -94,8 +94,7 @@ public struct EngineeringReview: Sendable {
         var text = CircuitSession(design: design, library: library, revising: true).brief()
         if let range = text.range(of: "\nComplete the circuit.", options: .backwards) { text.removeSubrange(range) }
         let unknown = design.parts.filter { part in
-            let prefix = part.reference.prefix { $0.isLetter }.uppercased()
-            return ["U", "IC", "Q", "M", "MOD"].contains(prefix) && library.knowledge(forSymbol: part.library.symbol) == nil
+            DatasheetReader.needsDatasheet(part, in: design) && library.knowledge(forSymbol: part.library.symbol) == nil
         }
         if !unknown.isEmpty {
             text += "\n\nNo datasheet notes for: \(unknown.map(\.reference).joined(separator: ", ")). Review those from what you reliably know about the part, and say so in the basis."

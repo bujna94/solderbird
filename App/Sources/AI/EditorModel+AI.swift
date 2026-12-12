@@ -157,6 +157,17 @@ extension EditorModel {
         return true
     }
 
+    /// Whether the user asked for the board to be checked ("check it",
+    /// "anything wrong?", "ready to order?"), which runs the checks and the
+    /// engineering review even when nothing needs changing.
+    nonisolated static func asksForReview(_ request: String) -> Bool {
+        let text = request.lowercased()
+        let phrases = ["check", "review", "verify", "inspect", "audit", "look over", "go over", "mistake", "anything wrong",
+                       "something wrong", "is it ok", "is it okay", "is it right", "is it correct", "will it work", "ready to order",
+                       "ok to order", "okay to order", "safe to order", "problems", "issues", "errors", "datasheet"]
+        return phrases.contains { text.contains($0) }
+    }
+
     func askClaude(_ request: String, shown: String? = nil) -> Bool {
         let text = request.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, aiActivity == nil, let client = aiClient() else { return false }
@@ -196,10 +207,11 @@ extension EditorModel {
                     changed = routing.design
                     log.append("Routing the changes: \(DoubleCheck.duration(Self.seconds(clock.now - routed)))")
                 }
-                // Only a change gets checked; a question answered leaves the
-                // board as it was.
+                // A change gets checked, and so does the board when the user
+                // asks for a check; a question answered leaves it as it was.
                 var check = DoubleCheck()
-                if changed != original {
+                let checking = changed != original || Self.asksForReview(text)
+                if checking {
                     let checked = clock.now
                     (changed, check) = try await doubleCheck(changed, designer: designer, request: text, onEvent: progress, routingProgress: routingProgress)
                     log.append("Double-check: \(DoubleCheck.duration(Self.seconds(clock.now - checked))), \(Self.formatCost(check.usage, model))")
@@ -221,7 +233,7 @@ extension EditorModel {
                 let text = ([message] + result.notes).joined(separator: "\n\n")
                 // The notice keeps only the first note.
                 if let note = result.notes.first { message += " " + note }
-                let checked = final == original ? "" : "\(check.summary)\n"
+                let checked = checking ? "\(check.summary)\n" : ""
                 reply(.claude, text, footnote: "\(checked)\(model.displayName) · \(cost)", notice: message + " (\(cost))", log: log.joined(separator: "\n"))
                 if let shorts = check.shortsMessage { say(.problem, shorts) }
                 for problem in check.remaining.prefix(6) {

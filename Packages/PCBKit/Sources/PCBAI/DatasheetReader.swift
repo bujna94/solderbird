@@ -48,11 +48,20 @@ public struct DatasheetReader: Sendable {
 
     /// The chips and modules on `design` (U, IC, Q, M references) whose
     /// datasheets the library hasn't read, one per symbol.
+    /// Chips, transistors and modules, and diodes with four pins or more
+    /// (addressable LEDs, ESD arrays): parts whose pins have rules the
+    /// review needs from the datasheet.
+    public static func needsDatasheet(_ part: Part, in design: Design) -> Bool {
+        let prefix = part.reference.prefix { $0.isLetter }.uppercased()
+        if ["U", "IC", "Q", "M", "MOD"].contains(prefix) { return true }
+        guard ["D", "LED"].contains(prefix) else { return false }
+        return Set(design.symbol(of: part)?.pins.map(\.number) ?? []).count >= 4
+    }
+
     public static func unread(in design: Design, library: PartLibrary) -> [Unread] {
         var seen = Set<String>()
         return design.parts.compactMap { part in
-            let prefix = part.reference.prefix { $0.isLetter }.uppercased()
-            guard ["U", "IC", "Q", "M", "MOD"].contains(prefix),
+            guard needsDatasheet(part, in: design),
                   let symbol = design.symbol(of: part),
                   library.knowledge(forSymbol: symbol.id) == nil,
                   !failed.withLock({ $0.contains(symbol.id) }),
@@ -103,8 +112,8 @@ public struct DatasheetReader: Sendable {
         let message = try await client.send(ClaudeRequest(
             model: model,
             messages: [["role": "user", "content": .string(Self.prompt(chip, url: link, text: text))]],
-            maxTokens: 16_000,
-            effort: "medium",
+            maxTokens: 32_000,
+            effort: "high",
             outputSchema: Self.schema
         ), onEvent: nil)
         guard let json = DesignPlanner.jsonObject(in: message.text), var object = json.objectValue else {

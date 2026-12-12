@@ -58,6 +58,43 @@ struct EngineeringReviewTests {
         #expect(check.log.contains("Second look"))
     }
 
+    /// What a second look finds goes back to be fixed too, and a third look
+    /// says the board is clean.
+    @Test func theReviewRepeatsUntilALookFindsNothing() async throws {
+        let reviews = Reviews([
+            EngineeringReview.Result(findings: [finding("C10 is 16 mm from the 3V3 pin.")]),
+            EngineeringReview.Result(findings: [finding("C1 is now further than C10.")]),
+            EngineeringReview.Result(),
+        ])
+        let asked = Mutex<[String]>([])
+        let (_, check) = try await DoubleCheck.run(
+            wired,
+            revise: { design, request in
+                asked.withLock { $0.append(request) }
+                return (design, ClaudeUsage())
+            },
+            review: reviews.review,
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        let fromReview = asked.withLock { $0 }.filter { $0.hasPrefix("An engineering review") }
+        #expect(fromReview.count == 2)
+        #expect(fromReview.last?.contains("C1 is now further") == true)
+        #expect(check.reviewFound.count == 2 && check.reviewFixed == 2 && check.reviewLeft.isEmpty)
+        #expect(check.summary.contains("Engineering review: found and fixed 2 problems."), "\(check.summary)")
+        #expect(check.log.contains("Look 3"), "\(check.log)")
+    }
+
+    /// A datasheet is wanted for chips and four-pin diodes (an addressable
+    /// LED), not for a plain two-pin one.
+    @Test func fourPinDiodesNeedADatasheet() throws {
+        let design = wired
+        #expect(DatasheetReader.needsDatasheet(design.parts[0], in: design) == (design.parts[0].reference.hasPrefix("U")))
+        var plain = design.parts[1]
+        plain.reference = "D9"
+        #expect(!DatasheetReader.needsDatasheet(plain, in: design), "a two-pin part")
+    }
+
     /// A fix that makes the checks find more is undone, and what the
     /// review found is listed for the user.
     @Test func aFixThatMakesProblemsIsUndone() async throws {
@@ -105,7 +142,7 @@ struct EngineeringReviewTests {
         #expect(design.parts[0].placement.position == .mm(31, 15))
         #expect(design.parts[1].placement.rotation == .degrees(90), "the review's fix stays")
         #expect(!check.reviewFixUndone && check.reviewLeft.isEmpty)
-        #expect(check.log.contains("Tidy-up") && check.log.contains("Review fix kept"), "\(check.log)")
+        #expect(check.log.contains("Tidy-up") && check.log.contains("Review fix 1 kept"), "\(check.log)")
     }
 
     /// A track shorting a pad is lifted and routed again before the AI is

@@ -93,7 +93,7 @@ public struct CircuitDesigner: Sendable {
                 messages: messages,
                 tools: tools,
                 maxTokens: 64_000,
-                effort: "high"
+                effort: "xhigh"
             ), onEvent: onEvent)
             usage = usage + message.usage
             messages.append(message.asHistory)

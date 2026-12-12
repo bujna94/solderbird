@@ -114,6 +114,8 @@ public struct DoubleCheck: Sendable {
     public var reviewLeft: [EngineeringReview.Finding] = []
     /// Its fixing made other problems, so it was undone.
     public var reviewFixUndone = false
+    /// How many of `reviewFound` were fixed and kept.
+    public var reviewFixed = 0
     /// What depends on the user.
     public var decisions: [EngineeringReview.Finding] = []
     /// The checks' findings it says are wrong for this board, left out of
@@ -162,12 +164,14 @@ public struct DoubleCheck: Sendable {
             text = "The engineering review couldn't run: \(reviewStoppedEarly)."
         } else if reviewFound.isEmpty {
             text = reviewLeft.isEmpty ? "Engineering review: no problems." : "Engineering review: \(Self.count(reviewLeft.count, "problem")), listed below."
-        } else if reviewFixUndone {
+        } else if reviewFixed == 0 && reviewFixUndone {
             text = "Engineering review: found \(Self.count(reviewFound.count, "problem")), listed below; fixing them made other problems, so that was undone."
         } else if reviewLeft.isEmpty {
-            text = "Engineering review: found and fixed \(Self.count(reviewFound.count, "problem"))."
+            text = "Engineering review: found and fixed \(Self.count(reviewFixed, "problem"))."
+        } else if reviewFixUndone {
+            text = "Engineering review: fixed \(Self.count(reviewFixed, "problem")); fixing \(reviewLeft.count == 1 ? "1 more" : "\(reviewLeft.count) more") made other problems, so that was undone. \(reviewLeft.count == 1 ? "It's" : "They're") listed below."
         } else {
-            text = "Engineering review: fixed the \(Self.count(reviewFound.count, "problem")) it found; a second look finds \(reviewLeft.count) more, listed below."
+            text = "Engineering review: fixed \(Self.count(reviewFixed, "problem")); a last look finds \(reviewLeft.count) more, listed below."
         }
         if reviewed, let reviewStoppedEarly { text += " It couldn't finish: \(reviewStoppedEarly)." }
         if !datasheetsRead.isEmpty { text += " It read the datasheet\(datasheetsRead.count == 1 ? "" : "s") of \(Self.list(datasheetsRead))." }
@@ -217,7 +221,10 @@ public struct DoubleCheck: Sendable {
     }
 
     /// Rounds of fixing, at most. Each is a full AI call and a reroute.
-    public static let maxRounds = 3
+    public static let maxRounds = 5
+    /// Rounds of fixing what the engineering review finds, each followed by
+    /// another look, until a look finds nothing.
+    public static let maxReviewRounds = 3
 
     public init() {}
 
@@ -402,12 +409,16 @@ public struct DoubleCheck: Sendable {
             absorb(pass, "Engineering review", since: started)
             reviewFound = pass.result.fixes
             reviewLeft = pass.result.fixes
-            if !pass.result.fixes.isEmpty {
-                status(PipelineStatus("Fixing what the review found…", detail: Self.count(pass.result.fixes.count, "problem")))
+            var cycle = 0
+            while !pass.result.fixes.isEmpty, cycle < Self.maxReviewRounds {
+                cycle += 1
+                let toFix = pass.result.fixes
+                if cycle > 1 { reviewFound += toFix }
+                status(PipelineStatus("Fixing what the review found…", detail: Self.count(toFix.count, "problem")))
                 started = clock.now
-                let (revised, fixUsage) = try await revise(current, EngineeringReview.request(for: pass.result.fixes))
+                let (revised, fixUsage) = try await revise(current, EngineeringReview.request(for: toFix))
                 usage = usage + fixUsage
-                var line = "Review fix: AI \(Self.duration(Self.seconds(clock.now - started))), \(fixUsage.tokensForLog)"
+                var line = "Review fix \(cycle): AI \(Self.duration(Self.seconds(clock.now - started))), \(fixUsage.tokensForLog)"
                 try Task.checkCancellation()
                 var fixed = revised
                 if fixed.clearCopper(invalidatedSince: current) && !fixed.nets.isEmpty {
@@ -456,17 +467,19 @@ public struct DoubleCheck: Sendable {
                     reviewLog += tidyJudged.findings.prefix(15).map { "  - \($0)" }
                     if tidyJudged.fine { (fixed, afterFindings, kept) = (tidy, tidyJudged.findings, true) }
                 }
-                reviewLog.append(kept ? "Review fix kept" : "Review fix undone")
+                reviewLog.append(kept ? "Review fix \(cycle) kept" : "Review fix \(cycle) undone")
                 if kept {
                     current = fixed
                     findings = afterFindings
-                    status(PipelineStatus("Checking the review's fixes…"))
+                    reviewFixed += toFix.count
+                    status(PipelineStatus("Checking the review's fixes…", detail: cycle == 1 ? nil : "Look \(cycle + 1)"))
                     started = clock.now
                     pass = try await review(current, findings, status)
-                    absorb(pass, "Second look", since: started)
+                    absorb(pass, cycle == 1 ? "Second look" : "Look \(cycle + 1)", since: started)
                     reviewLeft = pass.result.fixes
                 } else {
                     reviewFixUndone = true
+                    break
                 }
             }
             decisions = pass.result.decisions

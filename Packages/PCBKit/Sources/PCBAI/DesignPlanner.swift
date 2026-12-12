@@ -204,7 +204,7 @@ public struct DesignPlanner: Sendable {
             messages: [["role": "user", "content": .string(prompt)]],
             tools: Self.tools,
             maxTokens: 64_000,
-            effort: "high",
+            effort: "xhigh",
             outputSchema: Self.schema
         )
     }
