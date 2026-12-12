@@ -111,6 +111,10 @@ extension EditorModel {
 
     /// What a run cost, or the tokens it used for a model whose prices
     /// aren't known.
+    nonisolated static func seconds(_ duration: Duration) -> Double {
+        Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
+    }
+
     static func formatCost(_ usage: ClaudeUsage, _ model: AIModel) -> String {
         guard let dollars = usage.cost(for: model) else {
             let tokens = usage.totalTokens
@@ -172,25 +176,36 @@ extension EditorModel {
         }
 
         let job = beginJob()
+        let backgroundBefore = secondsInBackground
         startTask = Task { [weak self] in
             do {
+                let clock = ContinuousClock()
+                let started = clock.now
+                var log: [String] = []
                 let (result, usage) = try await designer.revise(original, request: text, onEvent: progress)
                 guard let self, isCurrent(job) else { return }
+                log.append("AI: \(DoubleCheck.duration(Self.seconds(clock.now - started))), \(usage.inputTokens) in / \(usage.outputTokens) out tokens, \(Self.formatCost(usage, model))")
                 var changed = result.design
                 let rerouted = changed.clearCopper(invalidatedSince: original)
                 if rerouted && !changed.nets.isEmpty {
                     aiActivity = AIActivity(title: "Routing the changes…")
+                    let routed = clock.now
                     let routing = await Routing.route(changed, progress: routingProgress)
                     guard isCurrent(job) else { return }
                     guard !routing.cancelled else { aiActivity = nil; return }
                     changed = routing.design
+                    log.append("Routing the changes: \(DoubleCheck.duration(Self.seconds(clock.now - routed)))")
                 }
                 // Only a change gets checked; a question answered leaves the
                 // board as it was.
                 var check = DoubleCheck()
                 if changed != original {
+                    let checked = clock.now
                     (changed, check) = try await doubleCheck(changed, designer: designer, onEvent: progress, routingProgress: routingProgress)
+                    log.append("Double-check: \(DoubleCheck.duration(Self.seconds(clock.now - checked))), \(Self.formatCost(check.usage, model))")
+                    log.append(check.log)
                 }
+                log.insert("\(model.displayName): \(DoubleCheck.duration(Self.seconds(clock.now - started))) in all, \(DoubleCheck.duration(secondsInBackground - backgroundBefore)) of it in the background", at: 0)
                 guard isCurrent(job) else { return }
                 aiActivity = nil
                 let final = changed
@@ -207,7 +222,7 @@ extension EditorModel {
                 // The notice keeps only the first note.
                 if let note = result.notes.first { message += " " + note }
                 let checked = final == original ? "" : "\(check.summary)\n"
-                reply(.claude, text, footnote: "\(checked)\(model.displayName) · \(cost)", notice: message + " (\(cost))")
+                reply(.claude, text, footnote: "\(checked)\(model.displayName) · \(cost)", notice: message + " (\(cost))", log: log.joined(separator: "\n"))
                 if let shorts = check.shortsMessage { say(.problem, shorts) }
                 for problem in check.remaining.prefix(6) {
                     say(.problem, problem)

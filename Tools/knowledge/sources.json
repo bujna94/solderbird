@@ -128,5 +128,13 @@
     ],
     "replacesDatasheet": true,
     "note": "HopeRF's RFM69HCW datasheet; hoperf.com serves it only through its site's scripts."
+  },
+  "bq24074": {
+    "urls": [
+      "https://www.ti.com/lit/ds/symlink/bq24074.pdf"
+    ],
+    "symbols": [
+      "Battery_Management:BQ24074RGT"
+    ]
   }
 }

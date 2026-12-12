@@ -46,7 +46,13 @@ public struct ERCViolation: Hashable, Sendable {
 /// Checks the netlist against the pin types in each part's symbol. Parts
 /// without a symbol are only checked for pins that don't exist.
 public struct ElectricalRuleChecker: Sendable {
-    public init() {}
+    /// Datasheet knowledge by KiCad symbol: an input its datasheet says may
+    /// be left unconnected isn't reported as floating.
+    public var knowledge: [String: ComponentKnowledge]
+
+    public init(knowledge: [String: ComponentKnowledge] = [:]) {
+        self.knowledge = knowledge
+    }
 
     public func check(_ design: Design) -> [ERCViolation] {
         var violations: [ERCViolation] = []
@@ -86,6 +92,7 @@ public struct ElectricalRuleChecker: Sendable {
         for part in design.parts {
             guard let symbol = design.symbol(of: part) else { continue }
             let isIC = symbol.pins.count > 4
+            let mayBeOpen = knowledge[symbol.id]?.openPins ?? []
             var seen = Set<String>()
             for pin in symbol.pins where seen.insert(pin.number).inserted {
                 let reference = PinReference(part: part.id, pad: pin.number)
@@ -95,7 +102,7 @@ public struct ElectricalRuleChecker: Sendable {
                     violations.append(ERCViolation(kind: .unconnectedPowerPin, severity: .error, message: "\(label(reference)) is a power input but isn't connected.", pins: [reference]))
                 case .noConnect where connected:
                     violations.append(ERCViolation(kind: .noConnectConnected, severity: .warning, message: "\(label(reference)) should be left unconnected.", pins: [reference], net: netsByPin[reference]))
-                case .input where !connected && isIC:
+                case .input where !connected && isIC && !mayBeOpen.contains(pin.name):
                     violations.append(ERCViolation(kind: .floatingInput, severity: .warning, message: "\(label(reference)) is an input left floating; tie it high or low.", pins: [reference]))
                 default:
                     break

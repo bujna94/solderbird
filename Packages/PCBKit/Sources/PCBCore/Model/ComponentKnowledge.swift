@@ -82,12 +82,21 @@ public struct ComponentKnowledge: Hashable, Sendable, Codable {
         public var pin: String
         public var note: String
         public var cite: String
+        /// The source says the pin may be left unconnected (for a default
+        /// setting, say): the electrical check doesn't call it floating.
+        public var mayLeaveOpen: Bool?
 
-        public init(pin: String, note: String, cite: String) {
+        public init(pin: String, note: String, cite: String, mayLeaveOpen: Bool? = nil) {
             self.pin = pin
             self.note = note
             self.cite = cite
+            self.mayLeaveOpen = mayLeaveOpen
         }
+    }
+
+    /// The pins (by symbol pin name) the sources say may be left unconnected.
+    public var openPins: Set<String> {
+        Set(pinNotes.filter { $0.mayLeaveOpen == true }.map(\.pin))
     }
 
     /// The KiCad symbols this applies to, e.g. "Driver_Motor:TMC2209-LA".

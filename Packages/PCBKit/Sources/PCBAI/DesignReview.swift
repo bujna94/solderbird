@@ -16,7 +16,7 @@ public enum DesignReview {
         findings += design.placementIssues().map { $0.message(in: design) }
         findings += checker.check(design).violations.filter { $0.kind != .unrouted }.map(\.message)
         if !design.nets.isEmpty {
-            findings += ElectricalRuleChecker().check(design).filter { $0.severity == .error }.map(\.message)
+            findings += ElectricalRuleChecker(knowledge: knowledge).check(design).filter { $0.severity == .error }.map(\.message)
             findings += DesignGuidelines.check(design, knowledge: knowledge).map(\.text)
         }
         if unrouted {

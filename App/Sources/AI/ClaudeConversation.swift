@@ -4,10 +4,10 @@ import SwiftUI
 typealias ChatEntry = ConversationEntry
 
 extension EditorModel {
-    func say(_ role: ChatEntry.Role, _ text: String, footnote: String? = nil) {
+    func say(_ role: ChatEntry.Role, _ text: String, footnote: String? = nil, log: String? = nil) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        conversation.append(ChatEntry(role: role, text: text, footnote: footnote))
+        conversation.append(ChatEntry(role: role, text: text, footnote: footnote, log: log))
         conversationChanged()
     }
 
@@ -38,8 +38,8 @@ extension EditorModel {
 
     /// A reply for the user: in the conversation, and over the board only
     /// while the conversation is hidden.
-    func reply(_ role: ChatEntry.Role, _ text: String, footnote: String? = nil, notice: String? = nil) {
-        say(role, text, footnote: footnote)
+    func reply(_ role: ChatEntry.Role, _ text: String, footnote: String? = nil, notice: String? = nil, log: String? = nil) {
+        say(role, text, footnote: footnote, log: log)
         guard !showsConversation else { return }
         if repliesAsBadge { unreadReplies += 1 } else { show(notice ?? text) }
     }

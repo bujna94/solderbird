@@ -85,6 +85,42 @@ public struct DoubleCheck: Sendable {
     /// What the fixing did to the parts ("moved TH1 to (2, 9.9)"): the
     /// AI's reply was written before it, and would say otherwise.
     public var changes: [String] = []
+    /// Each round of fixing, for the reply's log.
+    public var rounds: [Round] = []
+
+    public struct Round: Sendable {
+        /// What the checks found going in.
+        public var findings: [String]
+        public var aiSeconds: Double = 0
+        public var routingSeconds: Double = 0
+        public var usage = ClaudeUsage()
+        /// How many problems were left after it, when it got that far.
+        public var left: Int?
+        /// Kept: it left fewer problems than it found.
+        public var kept = false
+    }
+
+    /// The rounds, for the reply's log.
+    public var log: String {
+        guard !found.isEmpty else { return "Double-check: no problems." }
+        var lines = ["Double-check: \(found.count) found, \(remaining.count) left."]
+        for (index, round) in rounds.enumerated() {
+            var line = "Round \(index + 1): \(round.findings.count) going in; AI \(Self.duration(round.aiSeconds)), \(round.usage.inputTokens) in / \(round.usage.outputTokens) out tokens"
+            if round.routingSeconds > 0 { line += "; routing \(Self.duration(round.routingSeconds))" }
+            if let left = round.left { line += "; \(left) left, \(round.kept ? "kept" : "dropped")" }
+            lines.append(line)
+            lines += round.findings.prefix(15).map { "  - \($0)" }
+            if round.findings.count > 15 { lines.append("  - … \(round.findings.count - 15) more") }
+        }
+        if let stoppedEarly { lines.append("Stopped early: \(stoppedEarly)") }
+        return lines.joined(separator: "\n")
+    }
+
+    /// "4 min 10 s", "35 s".
+    public static func duration(_ seconds: Double) -> String {
+        let whole = Int(seconds.rounded())
+        return whole >= 60 ? "\(whole / 60) min \(whole % 60) s" : "\(whole) s"
+    }
 
     /// Rounds of fixing, at most. Each is a full AI call and a reroute.
     public static let maxRounds = 3
@@ -144,26 +180,38 @@ public struct DoubleCheck: Sendable {
             // The board is finished by now. If the AI can't be asked for a
             // fix (the network, its service), the board stands as it is, its
             // problems listed, rather than being lost with the failure.
+            let clock = ContinuousClock()
+            var round = Round(findings: findings)
             let revised: Design, usage: ClaudeUsage
+            let asked = clock.now
             do {
                 (revised, usage) = try await revise(current, DesignReview.request(for: findings))
             } catch {
                 try Task.checkCancellation()
                 if error is CancellationError { throw error }
                 check.stoppedEarly = error.localizedDescription
+                round.aiSeconds = Self.seconds(clock.now - asked)
+                check.rounds.append(round)
                 break
             }
+            round.aiSeconds = Self.seconds(clock.now - asked)
+            round.usage = usage
             check.usage = check.usage + usage
             try Task.checkCancellation()
             var fixed = revised
             if fixed.clearCopper(invalidatedSince: current) && !fixed.nets.isEmpty {
                 status(PipelineStatus("Routing the fixes…"))
+                let routed = clock.now
                 let routing = await Routing.route(fixed, progress: routingProgress)
+                round.routingSeconds = Self.seconds(clock.now - routed)
                 try Task.checkCancellation()
                 if !routing.cancelled { fixed = routing.design }
             }
             let fixedDesign = fixed
             let remaining = await Task.detached { DesignReview.findings(in: fixedDesign) }.value
+            round.left = remaining.count
+            round.kept = remaining.count < findings.count
+            check.rounds.append(round)
             guard remaining.count < findings.count else { break }
             current = fixed
             findings = remaining
@@ -190,6 +238,10 @@ public struct DoubleCheck: Sendable {
         check.remaining = findings
         check.changes = Self.partChanges(from: design, to: current)
         return (current, check)
+    }
+
+    static func seconds(_ duration: Duration) -> Double {
+        Double(duration.components.seconds) + Double(duration.components.attoseconds) / 1e18
     }
 
     /// The parts added, taken off, moved, turned or put on the other side

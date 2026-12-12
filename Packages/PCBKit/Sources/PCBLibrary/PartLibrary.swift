@@ -30,6 +30,9 @@ public final class PartLibrary: Sendable {
     private let meshDirectory: URL?
     private let meshCache = Mutex<[String: MeshAsset?]>([:])
     private let footprintIndex = Mutex<[String: Footprint]?>(nil)
+    /// Where each footprint's thermal-via version is in `allParts`, by the
+    /// plain footprint's id, built on first use.
+    private let thermalViaIndex = Mutex<[String: Int]?>(nil)
     /// Curated parts by part number, then extended ones, built on first use.
     private let byMPN = Mutex<[String: Int]?>(nil)
     /// What datasheets say about parts, by KiCad symbol.
@@ -272,5 +275,47 @@ extension Design {
             if let model = changed[parts[index].library.footprint] { parts[index].library.model3D = model.name }
         }
         return true
+    }
+}
+
+extension PartLibrary {
+    static let thermalViaSuffix = "_ThermalVias"
+
+    /// `footprint`'s version with plated vias through its exposed pad, which
+    /// carry the chip's heat into the copper on the other side, when the
+    /// library has one with the same pads besides and every hole in it is at
+    /// least `smallestHole` (what the board's fab drills). Nil otherwise.
+    public func thermalViaVersion(of footprint: Footprint, smallestHole: Length) -> Footprint? {
+        guard !footprint.id.hasSuffix(Self.thermalViaSuffix) else { return nil }
+        let position = thermalViaIndex.withLock { index -> Int? in
+            if index == nil {
+                var built: [String: Int] = [:]
+                for (position, part) in allParts.enumerated() where part.footprintID.hasSuffix(Self.thermalViaSuffix) {
+                    let plain = String(part.footprintID.dropLast(Self.thermalViaSuffix.count))
+                    if built[plain] == nil { built[plain] = position }
+                }
+                index = built
+            }
+            return index?[footprint.id]
+        }
+        guard let position else { return nil }
+        let version = allParts[position].footprint
+        // The same pads, so wiring made to the plain one still fits, and
+        // only plated vias added.
+        let numbers = Set(version.pads.map(\.number))
+        guard Set(footprint.pads.map(\.number)).isSubset(of: numbers),
+              version.pads.count > footprint.pads.count,
+              version.pads.allSatisfy({ pad in pad.drill.map { min($0.size.width, $0.size.height) >= smallestHole } ?? true })
+        else { return nil }
+        return version
+    }
+
+    /// `part` with its footprint's thermal-via version, as above, else as
+    /// it is.
+    public func withThermalVias(_ part: LibraryPart, smallestHole: Length) -> LibraryPart {
+        guard let version = thermalViaVersion(of: part.footprint, smallestHole: smallestHole) else { return part }
+        var better = part
+        better.footprint = version
+        return better
     }
 }

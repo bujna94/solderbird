@@ -128,7 +128,7 @@ public struct CircuitDesigner: Sendable {
         }
 
         session.tidySupportParts()
-        let remaining = ElectricalRuleChecker().check(session.design)
+        let remaining = ElectricalRuleChecker(knowledge: library.knowledge).check(session.design)
         return (CircuitResult(design: session.design, summary: summary, notes: notes, addedParts: session.added, remainingProblems: remaining), usage)
     }
 
@@ -322,6 +322,9 @@ public struct CircuitDesigner: Sendable {
             "y": ["type": "number", "description": "Center Y in board millimeters."],
             "rotation": ["type": "number", "description": "Degrees counter-clockwise: 0, 90, 180 or 270."],
             "side": ["type": "string", "enum": ["top", "bottom"]],
+        ]),
+        tool("add_thermal_vias", "Put plated vias through a placed chip's exposed (thermal) pad, so its heat spreads into the copper on the other side: its footprint is swapped for the KiCad version with thermal vias, the same pads besides. Chips placed now get them already. Refused, with why, if the footprint has no such version, the board's fab can't drill its holes, or the vias would clash with copper or parts on the other side.", [
+            "reference": ["type": "string", "description": "The chip, e.g. U2."],
         ]),
         tool("set_board_size", "Resize the rectangular board. The lower-left corner stays; corner mounting holes follow the corners.", [
             "width_mm": ["type": "number"],
@@ -541,6 +544,7 @@ public final class CircuitSession {
         case "finish": finish(input)
         case "ask_questions" where !revising: ask(input)
         case "move_part" where revising: move(input)
+        case "add_thermal_vias" where revising: addThermalVias(input["reference"]?.stringValue ?? "")
         case "set_board_size" where revising: resize(input)
         case "set_mounting_holes" where revising: mountingHoles(input)
         default: Outcome(text: "Unknown tool \(name).", isError: true)
@@ -555,6 +559,54 @@ public final class CircuitSession {
             let curated = library.isCurated(part.id) ? "; curated" : ""
             return "\(part.id): \(part.name) — \(part.summary) [\(part.footprintID); \(pinData)\(curated)]"
         }.joined(separator: "\n"))
+    }
+
+    private func addThermalVias(_ reference: String) -> Outcome {
+        guard let part = design.parts.first(where: { $0.reference == reference }) else {
+            return Outcome(text: "There's no part \(reference).", isError: true)
+        }
+        guard let footprint = design.footprint(of: part) else {
+            return Outcome(text: "\(reference)'s footprint isn't known here.", isError: true)
+        }
+        if footprint.id.hasSuffix("_ThermalVias") {
+            return Outcome(text: "\(reference) has thermal vias already.")
+        }
+        guard let version = library.thermalViaVersion(of: footprint, smallestHole: design.board.smallestHole) else {
+            let anyVersion = library.thermalViaVersion(of: footprint, smallestHole: .zero) != nil
+            return Outcome(text: anyVersion
+                ? "\(reference)'s thermal vias are smaller holes than the board's fab drills. Leave them out, or choose a fab that drills 0.2 mm."
+                : "\(reference)'s footprint (\(footprint.id)) has no version with thermal vias in the library.", isError: true)
+        }
+        let checker = DesignRuleChecker(profile: FabProfile.presets.first { $0.id == design.board.fabProfileID })
+        let before = Set(checker.check(design).violations.map(\.message))
+        func clashes(_ design: Design) -> [DRCViolation] {
+            checker.check(design).violations.filter { $0.kind != .unrouted && !before.contains($0.message) }
+        }
+        var changed = design
+        do {
+            try DesignEdit.replaceFootprint(of: part.id, with: version).apply(to: &changed)
+        } catch {
+            return Outcome(text: error.localizedDescription, isError: true)
+        }
+        // Tracks and vias in the way come up, to be routed again around the
+        // vias (their nets are once Claude is done); pads and parts stay.
+        var lifted = 0
+        let first = clashes(changed)
+        if !first.isEmpty, first.allSatisfy({ !($0.tracks.isEmpty && $0.vias.isEmpty) && $0.parts.allSatisfy { $0 == part.id } }) {
+            let tracks = Set(first.flatMap(\.tracks)), vias = Set(first.flatMap(\.vias))
+            changed.tracks.removeAll { tracks.contains($0.id) }
+            changed.vias.removeAll { vias.contains($0.id) }
+            lifted = tracks.count + vias.count
+        }
+        let left = lifted > 0 ? clashes(changed) : first
+        guard left.isEmpty else {
+            return Outcome(text: "Not added: the vias through \(reference)'s pad would clash with what's on the other side of the board:\n" + Set(left.map(\.message)).sorted().prefix(6).joined(separator: "\n") + "\nMove what's in the way, or \(reference), first.", isError: true)
+        }
+        design = changed
+        let vias = version.pads.filter { $0.drill != nil }.count - footprint.pads.filter { $0.drill != nil }.count
+        let holes = version.pads.compactMap(\.drill).map { min($0.size.width, $0.size.height) }.min() ?? .zero
+        return Outcome(text: "Added \(vias) thermal vias (\(format(holes.millimeters)) mm holes) through \(reference)'s exposed pad. They join whatever copper of that pad's net is on the other side; a ground pour there spreads the heat best."
+            + (lifted > 0 ? " \(lifted == 1 ? "A track was" : "\(lifted) tracks and vias were") in their way and came up: those connections are routed again around them when you finish." : ""))
     }
 
     private func pins(_ name: String) -> Outcome {
@@ -575,9 +627,11 @@ public final class CircuitSession {
     }
 
     private func add(_ input: JSONValue) -> Outcome {
-        guard let id = input["library_id"]?.stringValue, let libraryPart = library.part(id: id) else {
+        guard let id = input["library_id"]?.stringValue, let plain = library.part(id: id) else {
             return Outcome(text: "Unknown library id. Use search_library to find one.", isError: true)
         }
+        // A chip with an exposed pad gets vias through it, to shed its heat.
+        let libraryPart = library.withThermalVias(plain, smallestHole: design.board.smallestHole)
         if libraryPart.footprint.id.hasPrefix("MountingHole") {
             return Outcome(text: "Mounting holes belong to the board, not the circuit: use set_mounting_holes.", isError: true)
         }
@@ -864,7 +918,7 @@ public final class CircuitSession {
     }
 
     private func check() -> Outcome {
-        let violations = ElectricalRuleChecker().check(design)
+        let violations = ElectricalRuleChecker(knowledge: library.knowledge).check(design)
         let guidelines = DesignGuidelines.check(design, knowledge: library.knowledge)
         guard !violations.isEmpty || !guidelines.isEmpty else { return Outcome(text: "The electrical rule check and the design guidelines are clean.") }
         let lines = violations.map { "\($0.severity == .error ? "Error" : "Warning"): \($0.message)" }
@@ -897,7 +951,7 @@ public final class CircuitSession {
     private func finish(_ input: JSONValue) -> Outcome {
         // An unwired board fails every check; a revision leaves it to Start.
         let wired = !(revising && design.nets.isEmpty)
-        let errors = wired ? ElectricalRuleChecker().check(design).filter { $0.severity == .error }.map(\.message) : []
+        let errors = wired ? ElectricalRuleChecker(knowledge: library.knowledge).check(design).filter { $0.severity == .error }.map(\.message) : []
         let guidelines = wired ? DesignGuidelines.check(design, knowledge: library.knowledge).map(\.text) : []
         finishAttempts += 1
         if !(errors + guidelines).isEmpty && finishAttempts < 3 {

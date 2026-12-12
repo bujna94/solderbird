@@ -1,0 +1,156 @@
+{
+  "layout": [
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "kind": "grounding",
+      "pins": [
+        "VSS"
+      ],
+      "rule": "Connect the thermal pad to VSS (ground) on the board, but don't use it as the chip's main ground: the VSS pin must be connected to ground at all times."
+    }
+  ],
+  "mistakes": [
+    "With EN1 high and EN2 low the input limit is 500 mA and the ILIM resistor isn't used; the ILIM setting needs EN2 high and EN1 low. (SLUS810N, Table 7-2, p. 9)",
+    "ISET or ILIM left unconnected disables charging. (SLUS810N, Table 7-1, p. 8)"
+  ],
+  "part": "BQ24074",
+  "pinNotes": [
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "mayLeaveOpen": true,
+      "note": "Leave unconnected for the default pre-charge and fast-charge safety timers; 18–72 kΩ to VSS sets them; tied to VSS disables all safety timers.",
+      "pin": "TMR"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "mayLeaveOpen": true,
+      "note": "Leave unconnected for the default termination at 10 % of the charge current; 0–15 kΩ to VSS sets it.",
+      "pin": "ITERM"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "note": "Charge enable, active low: low charges, high disables charging (OUT and battery supplement still work). Internally pulled down by about 285 kΩ, but don't leave it unconnected.",
+      "pin": "~{CE}"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N, Table 7-1 and Table 7-2, pp. 8–9",
+      "note": "With EN2 sets the input current limit: EN2 EN1 = 00 100 mA, 01 500 mA, 10 set by the ILIM resistor, 11 standby (USB suspend). Internally pulled down by about 285 kΩ, but don't leave it unconnected.",
+      "pin": "EN1"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N, Table 7-1 and Table 7-2, pp. 8–9",
+      "note": "See EN1: EN2 EN1 = 10 is the only setting that uses the ILIM resistor. Don't leave it unconnected.",
+      "pin": "EN2"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "note": "1.1–8 kΩ to VSS sets the input current limit (system load plus charging) in the EN2 = 1, EN1 = 0 mode. Left unconnected, charging is disabled.",
+      "pin": "ILIM"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "note": "590 Ω–8.9 kΩ to VSS sets the fast-charge current; left unconnected, charging is disabled. Its voltage while charging reflects the charge current.",
+      "pin": "ISET"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "note": "Connect to a 10 kΩ NTC thermistor (in the pack or against the cell); without one, fit a fixed 10 kΩ from TS to VSS.",
+      "pin": "TS"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "note": "Input from USB or an adapter: operates 4.35–10.5 V, withstands up to 26 V with charging suspended. Bypass with 1–10 µF to VSS.",
+      "pin": "IN"
+    }
+  ],
+  "sources": [
+    {
+      "revision": "SLUS810N, Rev. N, October 2021",
+      "title": "BQ2407x Standalone 1-Cell 1.5-A Linear Battery Charger with PowerPath datasheet",
+      "url": "https://www.ti.com/lit/ds/symlink/bq24074.pdf"
+    }
+  ],
+  "summary": "Single-cell Li-ion linear charger with power path: OUT powers the system from IN when present, the battery otherwise. ISET sets the fast-charge current, EN1/EN2 the input current limit (ILIM only in the resistor mode), TS takes a 10 kΩ NTC. TMR and ITERM may be left open for their defaults; CE, EN1 and EN2 must not float.",
+  "supportParts": [
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "IN"
+      ],
+      "required": true,
+      "role": "IN bypass",
+      "value": "1–10 µF ceramic"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "OUT"
+      ],
+      "required": true,
+      "role": "OUT bypass",
+      "value": "4.7–47 µF ceramic"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "kind": "capacitor",
+      "otherEnd": "GND",
+      "pins": [
+        "BAT"
+      ],
+      "required": true,
+      "role": "BAT bypass",
+      "value": "4.7–47 µF ceramic"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "kind": "resistor",
+      "otherEnd": "GND",
+      "pins": [
+        "ISET"
+      ],
+      "required": true,
+      "role": "fast-charge current setting",
+      "value": "590 Ω–8.9 kΩ"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "kind": "resistor",
+      "otherEnd": "GND",
+      "pins": [
+        "ILIM"
+      ],
+      "required": true,
+      "role": "input current limit setting (used when EN2 = 1, EN1 = 0)",
+      "value": "1.1–8 kΩ"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "kind": "resistor",
+      "otherEnd": "GND",
+      "pins": [
+        "ITERM"
+      ],
+      "required": false,
+      "role": "termination current setting (default 10 % if left out)",
+      "value": "0–15 kΩ"
+    },
+    {
+      "cite": "BQ2407x datasheet SLUS810N (Rev. N, Oct 2021), Table 7-1 Pin Functions, pp. 8–9",
+      "kind": "resistor",
+      "otherEnd": "GND",
+      "pins": [
+        "TMR"
+      ],
+      "required": false,
+      "role": "safety timer setting (default timers if left out)",
+      "value": "18–72 kΩ"
+    }
+  ],
+  "symbols": [
+    "Battery_Management:BQ24074RGT"
+  ]
+}

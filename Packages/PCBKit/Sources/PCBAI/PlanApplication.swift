@@ -1,6 +1,7 @@
 import Foundation
 import PCBCore
 import PCBLibrary
+import PCBRules
 
 extension DesignPlan {
     /// A stand-in for a part the library doesn't have yet: a body of the right
@@ -220,7 +221,7 @@ extension DesignPlan {
         }
         for (part, placement) in zip(parts.map(\.part), placements) {
             guard let placement else { continue }
-            try DesignEdit.place(part, at: placement, origin: .ai).apply(to: &design)
+            try DesignEdit.place(library.withThermalVias(part, smallestHole: design.board.smallestHole), at: placement, origin: .ai).apply(to: &design)
         }
         return arranged.allSatisfy(\.fits)
     }

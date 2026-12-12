@@ -258,3 +258,12 @@ extension FabProfile {
         source: "https://docs.oshpark.com/services/four-layer/ (checked 2026-10-29)"
     )
 }
+
+extension Board {
+    /// The smallest plated hole the board's fab drills, as the design rule
+    /// check judges a footprint's own holes (thermal vias, say).
+    public var smallestHole: Length {
+        let profile = FabProfile.presets.first { $0.id == fabProfileID }
+        return Limits(rules: rules, profile: profile).minHoleSize
+    }
+}

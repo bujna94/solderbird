@@ -283,6 +283,18 @@ extension DesignEdit {
         }
     }
 
+    /// Gives a placed part another footprint with the same pads and more,
+    /// such as its version with thermal vias through the exposed pad: the
+    /// wiring to its pads stays as it is.
+    public static func replaceFootprint(of id: ID<Part>, with footprint: Footprint, name: String = "Add Thermal Vias") -> DesignEdit {
+        DesignEdit(name: name) { design in
+            let index = try unlockedPartIndex(id, in: design)
+            design.footprints[footprint.id] = footprint
+            design.parts[index].library.footprint = footprint.id
+            design.parts[index].library.model3D = footprint.model?.name
+        }
+    }
+
     public static func movePart(_ id: ID<Part>, to placement: Placement) -> DesignEdit {
         DesignEdit(name: "Move Part") { design in
             let index = try unlockedPartIndex(id, in: design)

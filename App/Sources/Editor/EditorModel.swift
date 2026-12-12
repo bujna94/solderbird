@@ -92,7 +92,20 @@ final class EditorModel {
     /// when it's back on screen.
     @ObservationIgnored var routesWhenBack = false
     /// The app is in the background (iPhone and iPad), where routing waits.
-    @ObservationIgnored var isInBackground = false
+    @ObservationIgnored var isInBackground = false {
+        didSet {
+            guard isInBackground != oldValue else { return }
+            if isInBackground { backgroundSince = .now }
+            else if let since = backgroundSince { backgroundSeconds += Date.now.timeIntervalSince(since); backgroundSince = nil }
+        }
+    }
+    /// Time spent in the background, for a reply's log: routing there goes
+    /// gently, and iOS can pause the app.
+    @ObservationIgnored var backgroundSeconds: TimeInterval = 0
+    @ObservationIgnored private var backgroundSince: Date?
+    var secondsInBackground: TimeInterval {
+        backgroundSeconds + (backgroundSince.map { Date.now.timeIntervalSince($0) } ?? 0)
+    }
     /// Counts the AI and routing jobs started or cancelled, so one that was
     /// cancelled can tell it's no longer the one the busy state belongs to.
     @ObservationIgnored var jobCount = 0
@@ -279,6 +292,8 @@ final class EditorModel {
         let side = side ?? workingSide
         let id = ID<Part>()
         let center = position ?? design.board.bounds.center
+        // A chip with an exposed pad gets vias through it, to shed its heat.
+        let part = library.withThermalVias(part, smallestHole: design.board.smallestHole)
         if perform(.place(part, at: Placement(position: center, side: side), id: id)) {
             selection = [id]
         }
