@@ -19,7 +19,6 @@ final class AIBackgroundRun {
     /// while with nothing new to show, and iOS ends a task that looks
     /// stalled.
     private var ticker: Task<Void, Never>?
-    /// Stops the work when iOS ends the task early.
     /// Stops the work when iOS ends the task early; true if what was done
     /// so far was kept.
     private var onExpire: (() -> Bool)?
@@ -64,8 +63,8 @@ final class AIBackgroundRun {
             task.setTaskCompleted(success: true)
             return
         }
-        task.progress.totalUnitCount = 1000
-        task.progress.completedUnitCount = 10
+        task.progress.totalUnitCount = Self.total
+        task.progress.completedUnitCount = Self.progress(after: 0, from: 0)
         task.expirationHandler = Self.expiry(for: id)
         self.task = task
         ticker = Task { [weak self] in
@@ -76,12 +75,21 @@ final class AIBackgroundRun {
         }
     }
 
-    /// How long a run takes isn't known: creeps toward the end, about
-    /// halfway at two minutes.
     private func tick() {
         guard let task else { return }
-        let elapsed = Date.now.timeIntervalSince(startedAt)
-        task.progress.completedUnitCount = Int64(950 - 940 * exp(-elapsed / 170))
+        task.progress.completedUnitCount = Self.progress(after: Date.now.timeIntervalSince(startedAt), from: task.progress.completedUnitCount)
+    }
+
+    static let total: Int64 = 100_000
+
+    /// How long a run takes isn't known: it creeps toward the end, about
+    /// halfway at two minutes, and never stands still. A request with a
+    /// re-route and a double-check can take a quarter of an hour, and a
+    /// curve alone flattens out by then: progress that stopped moving for
+    /// seconds at a time made iOS end the task as stalled.
+    static func progress(after elapsed: TimeInterval, from current: Int64) -> Int64 {
+        let curve = Int64(95_000 - 94_000 * exp(-max(elapsed, 0) / 170))
+        return min(total - 1, max(curve, current + 1))
     }
 
     private func expired(id: String) {
