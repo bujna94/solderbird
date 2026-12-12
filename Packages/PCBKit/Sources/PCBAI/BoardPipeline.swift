@@ -179,7 +179,7 @@ public struct DoubleCheck: Sendable {
     public var log: String {
         var lines = [found.isEmpty ? "Double-check: no problems." : "Double-check: \(found.count) found, \(remaining.count) left."]
         for (index, round) in rounds.enumerated() {
-            var line = "Round \(index + 1): \(round.findings.count) going in; AI \(Self.duration(round.aiSeconds)), \(round.usage.inputTokens) in / \(round.usage.outputTokens) out tokens"
+            var line = "Round \(index + 1): \(round.findings.count) going in; AI \(Self.duration(round.aiSeconds)), \(round.usage.tokensForLog)"
             if round.routingSeconds > 0 { line += "; routing \(Self.duration(round.routingSeconds))" }
             if let left = round.left { line += "; \(left) left, \(round.kept ? "kept" : "dropped")" }
             lines.append(line)
@@ -349,7 +349,7 @@ public struct DoubleCheck: Sendable {
             usage = usage + pass.usage
             datasheetsRead += pass.datasheetsRead
             datasheetProblems += pass.datasheetProblems
-            reviewLog.append("\(label): \(Self.duration(Self.seconds(clock.now - start))), \(pass.usage.inputTokens) in / \(pass.usage.outputTokens) out tokens; \(pass.result.fixes.count) to fix, \(pass.result.decisions.count) to decide, \(pass.result.falseAlarms.count) false alarms")
+            reviewLog.append("\(label): \(Self.duration(Self.seconds(clock.now - start))), \(pass.usage.tokensForLog); \(pass.result.fixes.count) to fix, \(pass.result.decisions.count) to decide, \(pass.result.falseAlarms.count) false alarms")
             if !pass.datasheetsRead.isEmpty { reviewLog.append("  read: \(pass.datasheetsRead.joined(separator: ", "))") }
             reviewLog += pass.datasheetProblems.map { "  - \($0)" }
             reviewLog += pass.result.findings.map { "  - [\($0.severity.rawValue)] \($0.text)" }
@@ -367,7 +367,7 @@ public struct DoubleCheck: Sendable {
                 started = clock.now
                 let (revised, fixUsage) = try await revise(current, EngineeringReview.request(for: pass.result.fixes))
                 usage = usage + fixUsage
-                var line = "Review fix: AI \(Self.duration(Self.seconds(clock.now - started))), \(fixUsage.inputTokens) in / \(fixUsage.outputTokens) out tokens"
+                var line = "Review fix: AI \(Self.duration(Self.seconds(clock.now - started))), \(fixUsage.tokensForLog)"
                 try Task.checkCancellation()
                 var fixed = revised
                 if fixed.clearCopper(invalidatedSince: current) && !fixed.nets.isEmpty {

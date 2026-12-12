@@ -156,6 +156,15 @@ public struct ClaudeUsage: Hashable, Sendable {
     }
 
     public var totalTokens: Int { inputTokens + outputTokens + cacheReadTokens + cacheWriteTokens }
+
+    /// "41k in (38k cached, 2k cache write) / 17k out tokens", for a reply's log.
+    public var tokensForLog: String {
+        func k(_ n: Int) -> String { n < 1_000 ? "\(n)" : "\(Int((Double(n) / 1_000).rounded()))k" }
+        var cached: [String] = []
+        if cacheReadTokens > 0 { cached.append("\(k(cacheReadTokens)) cached") }
+        if cacheWriteTokens > 0 { cached.append("\(k(cacheWriteTokens)) cache write") }
+        return "\(k(inputTokens + cacheReadTokens + cacheWriteTokens)) in\(cached.isEmpty ? "" : " (" + cached.joined(separator: ", ") + ")") / \(k(outputTokens)) out tokens"
+    }
 }
 
 /// One block of a response, kept exactly as received so it can be sent back
