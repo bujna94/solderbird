@@ -352,6 +352,105 @@ for testCase in cases {
             }
         }
 
+        // The app's whole path, on the API: questions answered as
+        // recommended and planned again, Start (complete, pours, routing,
+        // double-check, datasheets, engineering review), one Ask Claude
+        // request as the app runs it, then the review before ordering.
+        if stage == "full", viaAPI {
+            let datasheets = URL(fileURLWithPath: option("--datasheets") ?? NSTemporaryDirectory()).appending(path: "datasheets")
+            DatasheetReader.loadSaved(into: library, from: datasheets)
+            let designer = CircuitDesigner(client: client, model: model, library: library)
+            let keep = option("--keep").map { URL(fileURLWithPath: $0) }
+            if let keep { try? FileManager.default.createDirectory(at: keep, withIntermediateDirectories: true) }
+            func save(_ design: Design, _ step: String) {
+                guard let keep else { return }
+                try? JSONEncoder().encode(design).write(to: keep.appending(path: "\(testCase.name)-\(step).json"))
+            }
+            func stamp() -> String { String(format: "%4.0f s", Date().timeIntervalSince(started)) }
+            let status: @Sendable (PipelineStatus) -> Void = { status in
+                print("    · \(status.title)\(status.detail.map { " — \($0)" } ?? "")")
+            }
+            let review: DoubleCheck.Review = { design, checks, status in
+                let reader = DatasheetReader(client: client, model: model, library: library, directory: datasheets)
+                let read = try await reader.read(design) { status(PipelineStatus($0)) }
+                let (result, usage) = try await EngineeringReview(client: client, model: model, library: library)
+                    .review(design, request: nil, checks: checks)
+                return DoubleCheck.ReviewPass(result: result, usage: read.usage + usage, datasheetsRead: read.read, datasheetProblems: read.problems)
+            }
+            let revise: DoubleCheck.Revise = { design, request in
+                let (result, usage) = try await designer.revise(design, request: request)
+                return (result.design, usage)
+            }
+            func report(_ check: DoubleCheck, _ label: String) {
+                print("  [\(label)] \(check.summary.replacingOccurrences(of: "\n", with: " / "))")
+                print("    shorts \(check.shorts), remaining \(check.remaining.count), review left \(check.reviewLeft.count), decisions \(check.decisions.count), passed \(check.reviewPassed)")
+                for line in check.log.split(separator: "\n") { print("    | \(line)") }
+                for problem in check.remaining { print("    ! \(problem)") }
+                for message in check.reviewMessages { print("    ? \(message)") }
+            }
+
+            if !design.intent.decisions.isEmpty {
+                design.intent.decisions = design.intent.decisions.map { decision in
+                    var decision = decision
+                    decision.chosen = decision.recommended
+                    return decision
+                }
+                let updated = try await makePlan(design.intent.decisions)
+                try updated.edit(library: library, description: testCase.description).apply(to: &design)
+                print("  \(stamp()) planned again with \(design.intent.decisions.count) answers")
+            }
+            save(design, "plan")
+
+            print("  \(stamp()) Start")
+            guard let outcome = try await StartPipeline.run(design, complete: { try await designer.complete($0) }, revise: revise, review: review, status: status, routingProgress: { _ in }) else {
+                throw ClaudeError.malformedResponse("routing was cancelled")
+            }
+            cost += outcome.usage.cost(for: model) ?? 0
+            design = outcome.design
+            save(design, "start")
+            print("  \(stamp()) Start: \(outcome.circuit.summary)")
+            for note in outcome.circuit.notes { print("    note: \(note)") }
+            report(outcome.check, "start")
+            checks.append(Check(name: "start: no shorts", passed: outcome.check.shorts == 0, detail: "\(outcome.check.shorts)"))
+            checks.append(Check(name: "start: all routed", passed: Routing.unroutedNets(design).isEmpty, detail: "\(Routing.unroutedNets(design).count) nets"))
+            checks.append(Check(name: "start: checks clean", passed: outcome.check.remaining.isEmpty, detail: outcome.check.remaining.prefix(3).joined(separator: "; ")))
+            checks.append(Check(name: "start: review passed", passed: outcome.check.reviewPassed, detail: outcome.check.reviewLeft.map(\.text).prefix(2).joined(separator: "; ")))
+
+            if let request = option("--request-\(testCase.name)") ?? testCase.revisions?.first?.request {
+                print("  \(stamp()) Ask: \(request)")
+                let (result, usage) = try await designer.revise(design, request: request)
+                cost += usage.cost(for: model) ?? 0
+                var changed = result.design
+                if changed.clearCopper(invalidatedSince: design) && !changed.nets.isEmpty {
+                    changed = await Routing.route(changed).design
+                }
+                print("    reply: \(result.summary)")
+                for note in result.notes { print("    note: \(note)") }
+                if changed != design {
+                    let (checked, check) = try await DoubleCheck.run(changed, revise: revise, review: review, status: status, routingProgress: { _ in })
+                    cost += check.usage.cost(for: model) ?? 0
+                    report(check, "ask")
+                    checks.append(Check(name: "ask: no shorts", passed: check.shorts == 0, detail: "\(check.shorts)"))
+                    checks.append(Check(name: "ask: all routed", passed: Routing.unroutedNets(checked).isEmpty, detail: "\(Routing.unroutedNets(checked).count) nets"))
+                    checks.append(Check(name: "ask: review passed", passed: check.reviewPassed, detail: check.reviewLeft.map(\.text).prefix(2).joined(separator: "; ")))
+                    design = checked
+                } else {
+                    checks.append(Check(name: "ask: changed the board", passed: false, detail: result.summary))
+                }
+                save(design, "ask")
+            }
+
+            print("  \(stamp()) Review before ordering")
+            let (final, check) = try await DoubleCheck.run(design, revise: revise, review: review, status: status, routingProgress: { _ in })
+            cost += check.usage.cost(for: model) ?? 0
+            report(check, "pre-order")
+            save(final, "final")
+            checks.append(Check(name: "pre-order: no shorts", passed: check.shorts == 0, detail: "\(check.shorts)"))
+            checks.append(Check(name: "pre-order: all routed", passed: Routing.unroutedNets(final).isEmpty, detail: "\(Routing.unroutedNets(final).count) nets"))
+            checks.append(Check(name: "pre-order: review passed", passed: check.reviewPassed, detail: check.reviewLeft.map(\.text).prefix(2).joined(separator: "; ")))
+            checks.append(Check(name: "pre-order: nothing left", passed: check.remaining.isEmpty, detail: check.remaining.prefix(3).joined(separator: "; ")))
+        }
+
         if stage == "start", let startChecks = testCase.start {
             if viaAPI {
                 let designer = CircuitDesigner(client: client, model: model, library: library)

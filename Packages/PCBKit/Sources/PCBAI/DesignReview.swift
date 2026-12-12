@@ -19,6 +19,18 @@ public enum DesignReview {
             findings += ElectricalRuleChecker(knowledge: knowledge).check(design).filter { $0.severity == .error }.map(\.message)
             findings += DesignGuidelines.check(design, knowledge: knowledge).map(\.text)
         }
+        // A part with pins left out of a wired circuit: forgotten.
+        if !design.nets.isEmpty {
+            var connected = Set<ID<Part>>()
+            for net in design.nets { for pin in net.pins { connected.insert(pin.part) } }
+            for part in design.parts where !connected.contains(part.id) {
+                let prefix = part.reference.prefix { $0.isLetter }.uppercased()
+                guard !["H", "MH", "FID", "LOGO", "G", "REF"].contains(prefix),
+                      let pads = design.footprint(of: part)?.pads, pads.contains(where: { !$0.number.isEmpty })
+                else { continue }
+                findings.append("\(part.reference) isn't connected to anything. Wire it into the circuit, or remove it if it isn't needed.")
+            }
+        }
         if unrouted {
             let lines = Dictionary(grouping: checker.ratsnest(for: design), by: \.net)
             for (net, lines) in lines.sorted(by: { $0.value.count > $1.value.count }) {

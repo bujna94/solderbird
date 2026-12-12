@@ -79,7 +79,7 @@ public struct EngineeringReview: Sendable {
             model: model,
             system: [Self.instructions],
             messages: [["role": "user", "content": .string(brief(design, request: request, checks: checks))]],
-            maxTokens: 64_000,
+            maxTokens: 128_000,
             effort: "xhigh",
             outputSchema: Self.schema
         ), onEvent: onEvent)

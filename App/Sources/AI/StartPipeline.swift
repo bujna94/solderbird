@@ -75,7 +75,8 @@ extension EditorModel {
                     unrouted == 0 ? "all routed" : "\(unrouted) to route",
                 ].joined(separator: " · ")
                 let cost = Self.formatCost(outcome.usage, model)
-                reply(.claude, ([result.summary] + notes).joined(separator: "\n\n"), footnote: "\(counts)\n\(check.summary)\n\(model.displayName) · \(cost) · undo with ⌘Z", notice: result.summary)
+                let log = "\(model.displayName): Start, circuit in \(result.turns) steps\(result.finished ? "" : " (ran out before finishing)"), \(Self.formatCost(outcome.usage, model)) in all\n" + check.log
+                reply(.claude, ([result.summary.isEmpty ? "The circuit is wired." : result.summary] + notes).joined(separator: "\n\n"), footnote: "\(counts)\n\(check.summary)\n\(model.displayName) · \(cost) · undo with ⌘Z", notice: result.summary, log: log)
                 if let shorts = check.shortsMessage { say(.problem, shorts) }
                 for problem in check.remaining.prefix(6) {
                     say(.problem, problem)

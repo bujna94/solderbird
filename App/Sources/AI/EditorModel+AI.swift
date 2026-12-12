@@ -195,7 +195,7 @@ extension EditorModel {
                 var log: [String] = []
                 let (result, usage) = try await designer.revise(original, request: text, onEvent: progress)
                 guard let self, isCurrent(job) else { return }
-                log.append("AI: \(DoubleCheck.duration(Self.seconds(clock.now - started))), \(usage.tokensForLog), \(Self.formatCost(usage, model))")
+                log.append("AI: \(DoubleCheck.duration(Self.seconds(clock.now - started))), \(result.turns) steps\(result.finished ? "" : " (ran out before finishing)"), \(usage.tokensForLog), \(Self.formatCost(usage, model))")
                 var changed = result.design
                 let rerouted = changed.clearCopper(invalidatedSince: original)
                 if rerouted && !changed.nets.isEmpty {

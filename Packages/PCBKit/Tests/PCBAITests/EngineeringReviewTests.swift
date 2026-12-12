@@ -212,6 +212,19 @@ struct EngineeringReviewTests {
         #expect(finished.design.shorts.isEmpty)
     }
 
+    /// A part with pins left out of a wired circuit is a finding; a board
+    /// not wired at all (before Start) isn't nagged about.
+    @Test func aForgottenPartIsFound() throws {
+        var design = wired
+        #expect(!DesignReview.findings(in: design).contains { $0.contains("isn't connected to anything") })
+        let lonely = design.parts[1].id
+        for index in design.nets.indices { design.nets[index].pins.removeAll { $0.part == lonely } }
+        let reference = design.parts[1].reference
+        #expect(DesignReview.findings(in: design).contains("\(reference) isn't connected to anything. Wire it into the circuit, or remove it if it isn't needed."))
+        design.nets = []
+        #expect(!DesignReview.findings(in: design).contains { $0.contains("isn't connected to anything") })
+    }
+
     /// A check's finding the review says is wrong for the board isn't left
     /// in red, and the user hears why.
     @Test func aFalseAlarmLeavesTheProblems() async throws {
@@ -319,7 +332,12 @@ struct EngineeringReviewTests {
     @Test func aDatasheetThatIsntAPDFIsListed() async throws {
         let library = PartLibrary(parts: MockNetworkTests.CircuitDesignerTests.library.parts)
         var design = wired
-        let symbol = try #require(design.parts[0].library.symbol)
+        // Its own symbol: the failed list is shared with tests running alongside.
+        let original = try #require(design.parts[0].library.symbol)
+        let symbol = "Test:Unreadable-\(UUID().uuidString)"
+        design.symbols[symbol] = design.symbols[original]
+        design.symbols[symbol]?.id = symbol
+        design.parts[0].library.symbol = symbol
         design.symbols[symbol]?.datasheet = "https://example.com/page-\(UUID().uuidString)"
         var reader = DatasheetReader(client: Answering("{}"), model: .sonnet55, library: library, directory: nil)
         reader.download = { _ in Data("<html>".utf8) }

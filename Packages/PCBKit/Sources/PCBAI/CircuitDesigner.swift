@@ -12,6 +12,15 @@ public struct CircuitQuestions: Error, Sendable {
     public var usage: ClaudeUsage
 }
 
+/// The AI stopped before wiring anything, out of steps.
+public struct CircuitUnfinished: LocalizedError, Sendable {
+    public var turns: Int
+    public var usage: ClaudeUsage
+    public var errorDescription: String? {
+        "The AI stopped after \(turns) steps without wiring the circuit, so nothing was changed. Try Start again."
+    }
+}
+
 public struct CircuitResult: Sendable {
     /// The design with support parts added and every connection made.
     public var design: Design
@@ -22,6 +31,11 @@ public struct CircuitResult: Sendable {
     public var addedParts: [String]
     /// Electrical problems left at the end, if any.
     public var remainingProblems: [ERCViolation]
+    /// The AI said it was done (called `finish`, or answered without a
+    /// tool); false when it ran out of steps first.
+    public var finished = true
+    /// The model calls it took.
+    public var turns = 0
 
     public init(design: Design, summary: String, notes: [String], addedParts: [String], remainingProblems: [ERCViolation] = []) {
         self.design = design
@@ -41,7 +55,9 @@ public struct CircuitDesigner: Sendable {
     public var client: any AIClient
     public var model: AIModel
     public var library: PartLibrary
-    public var maxTurns = 40
+    /// Model calls a job may take. A big board's circuit can take many
+    /// (each part, each net, each check); running out leaves it unfinished.
+    public var maxTurns = 100
 
     public init(client: any AIClient, model: AIModel, library: PartLibrary) {
         self.client = client
@@ -57,6 +73,11 @@ public struct CircuitDesigner: Sendable {
         let outcome = try await run(session, brief: session.brief(), system: Self.instructions, tools: Self.tools + [Self.askTool], onEvent: onEvent)
         if let asked = session.asked {
             throw CircuitQuestions(questions: asked.questions, why: asked.why, usage: outcome.usage)
+        }
+        // Nothing wired: there's no circuit to route, check or review.
+        let pinned = outcome.result.design.parts.contains { !(outcome.result.design.footprint(of: $0)?.pads.isEmpty ?? true) }
+        if outcome.result.design.nets.isEmpty, pinned, !outcome.result.finished || outcome.result.summary.isEmpty {
+            throw CircuitUnfinished(turns: outcome.result.turns, usage: outcome.usage)
         }
         return outcome
     }
@@ -84,8 +105,11 @@ public struct CircuitDesigner: Sendable {
         var usage = ClaudeUsage()
         var summary = ""
         var notes: [String] = []
+        var finishedTurn: Int?
+        var turnCount = 0
 
-        turns: for _ in 0..<maxTurns {
+        turns: for turn in 0..<maxTurns {
+            turnCount = turn + 1
             try Task.checkCancellation()
             let message = try await client.send(ClaudeRequest(
                 model: model,
@@ -102,6 +126,7 @@ public struct CircuitDesigner: Sendable {
             guard !calls.isEmpty else {
                 guard message.stopReason != "max_tokens" else { throw ClaudeError.truncated }
                 summary = message.text
+                finishedTurn = turn
                 break
             }
 
@@ -123,13 +148,22 @@ public struct CircuitDesigner: Sendable {
                 }
                 if session.asked != nil { finished = true }
             }
-            if finished { break turns }
+            if finished {
+                finishedTurn = turn
+                break turns
+            }
             messages.append(["role": "user", "content": .array(results)])
         }
 
         session.tidySupportParts()
         let remaining = ElectricalRuleChecker(knowledge: library.knowledge).check(session.design)
-        return (CircuitResult(design: session.design, summary: summary, notes: notes, addedParts: session.added, remainingProblems: remaining), usage)
+        var result = CircuitResult(design: session.design, summary: summary, notes: notes, addedParts: session.added, remainingProblems: remaining)
+        result.turns = turnCount
+        result.finished = finishedTurn != nil
+        if !result.finished {
+            result.notes.append("The AI ran out of steps (\(turnCount)) before saying it was done; the checks that follow look for what's missing.")
+        }
+        return (result, usage)
     }
 
     // MARK: Prompt
