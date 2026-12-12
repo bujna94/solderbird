@@ -119,21 +119,27 @@ public struct Intent: Hashable, Sendable, Codable {
     /// board waits for the review.
     public var aiChanged: Bool
     public var reviewed: Bool
+    /// Whether the AI's engineering review has looked at the board as it
+    /// is, leaving nothing it says to fix. Any change to the board clears
+    /// it (Undo brings it back with the board it was for); exporting and
+    /// ordering run the review first while it's false.
+    public var engineeringReviewed: Bool
     /// A short name for the board from its plan ("ESP32-S3 LED Ring"), for
     /// a file the user hasn't named.
     public var title: String?
 
-    public init(description: String = "", decisions: [Decision] = [], boardSize: Size? = nil, aiChanged: Bool = false, reviewed: Bool = false, title: String? = nil) {
+    public init(description: String = "", decisions: [Decision] = [], boardSize: Size? = nil, aiChanged: Bool = false, reviewed: Bool = false, engineeringReviewed: Bool = false, title: String? = nil) {
         self.description = description
         self.decisions = decisions
         self.boardSize = boardSize
         self.aiChanged = aiChanged
         self.reviewed = reviewed
+        self.engineeringReviewed = engineeringReviewed
         self.title = title
     }
 
     private enum CodingKeys: String, CodingKey {
-        case description, decisions, boardSize, aiChanged, reviewed, title
+        case description, decisions, boardSize, aiChanged, reviewed, engineeringReviewed, title
     }
 
     public init(from decoder: any Decoder) throws {
@@ -144,6 +150,7 @@ public struct Intent: Hashable, Sendable, Codable {
         // Added later; older files predate the review.
         aiChanged = try container.decodeIfPresent(Bool.self, forKey: .aiChanged) ?? false
         reviewed = try container.decodeIfPresent(Bool.self, forKey: .reviewed) ?? false
+        engineeringReviewed = try container.decodeIfPresent(Bool.self, forKey: .engineeringReviewed) ?? false
         title = try container.decodeIfPresent(String.self, forKey: .title)
     }
 }

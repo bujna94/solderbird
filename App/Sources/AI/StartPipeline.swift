@@ -63,6 +63,7 @@ extension EditorModel {
                     return
                 }
                 guard perform(DesignEdit(name: "Start (AI)") { $0 = final }.byAI) else { return }
+                if check.reviewPassed { perform(.markEngineeringReviewed) }
 
                 // What Start did, in the conversation: the summary and notes,
                 // then the counts and cost underneath.

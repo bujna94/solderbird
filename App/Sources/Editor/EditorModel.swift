@@ -123,6 +123,11 @@ final class EditorModel {
     var showsSafetyReview = false
     /// What to go on with once the review is done.
     var pendingRelease: ReleaseAction?
+    /// The review before an export or order just ran: the export or order
+    /// it goes on with doesn't offer it again.
+    @ObservationIgnored var skipsEngineeringReviewOnce = false
+    /// Asks the window to bring the conversation on screen.
+    var opensConversation = false
     /// What Auto Place or Grow Board is doing, shown where it was asked for.
     var placementWork: PlacementWork?
     /// How the last Auto Place went, while parts still wait beside the board.

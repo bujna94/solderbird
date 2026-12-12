@@ -36,6 +36,7 @@ extension EditorModel {
             if answer?.button == 0 { showsProblemList = true }
             return false
         }
+        if !design.intent.engineeringReviewed, await engineeringReviewFirst(action) { return false }
         if design.needsReview {
             pendingRelease = action
             showsSafetyReview = true

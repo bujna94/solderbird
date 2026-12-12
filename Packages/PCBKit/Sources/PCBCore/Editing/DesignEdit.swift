@@ -39,6 +39,12 @@ public struct DesignEdit: Sendable {
         working.maintainDimensions(previous: design)
         working.maintainPinLabels(previous: design)
         working.keepAINotesClear(previous: design)
+        // The engineering review was of the board as it was.
+        if design.intent.engineeringReviewed, working.intent.engineeringReviewed {
+            var board = working
+            board.intent = design.intent
+            if board != design { working.intent.engineeringReviewed = false }
+        }
         design = working
     }
 }
@@ -451,6 +457,12 @@ extension DesignEdit {
             design.intent.aiChanged = true
             design.intent.reviewed = false
         }
+    }
+
+    /// The engineering review looked at the board as it is and left nothing
+    /// to fix.
+    public static let markEngineeringReviewed = DesignEdit(name: "Engineering Review") { design in
+        design.intent.engineeringReviewed = true
     }
 
     /// The user's confirmation that they reviewed the board.

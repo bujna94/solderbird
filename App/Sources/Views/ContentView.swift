@@ -341,6 +341,13 @@ struct EditorView: View {
                 // On a phone the bottom bar describes; no sheet for it.
                 if shows && !isCompact { showsInspector = true }
             }
+            // Something the user should read in the conversation.
+            .onChange(of: editor.opensConversation) { _, opens in
+                guard opens else { return }
+                editor.opensConversation = false
+                if isCompact { sheetTab = .claude }
+                showsInspector = true
+            }
             // On a phone the conversation is on screen only under the
             // sheet's Claude tab.
             .onChange(of: conversationOnScreen, initial: true) { _, shows in

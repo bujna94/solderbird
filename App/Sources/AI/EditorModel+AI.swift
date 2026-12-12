@@ -228,6 +228,7 @@ extension EditorModel {
                     }
                     guard perform(DesignEdit(name: "Change from \(model.provider.assistant)") { $0 = final }.byAI) else { return }
                 }
+                if check.reviewPassed { perform(.markEngineeringReviewed) }
                 var message = result.summary.isEmpty ? (final == original ? "Nothing changed." : "Done.") : result.summary
                 let cost = Self.formatCost(usage + check.usage, model)
                 let text = ([message] + result.notes).joined(separator: "\n\n")

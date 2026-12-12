@@ -242,6 +242,12 @@ public struct DoubleCheck: Sendable {
     /// The checks' findings the review overruled.
     public var dismissed = 0
 
+    /// The engineering review looked at the final board and left nothing
+    /// for the AI to fix (choices for the user aside).
+    public var reviewPassed: Bool {
+        reviewed && reviewStoppedEarly == nil && reviewLeft.isEmpty
+    }
+
     private var outcome: String {
         if found.isEmpty { return "Double-checked: no problems found." }
         let fixed = found.count - remaining.count - dismissed
