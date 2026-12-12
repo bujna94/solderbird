@@ -352,14 +352,27 @@ for testCase in cases {
             }
         }
 
-        // The app's whole path, on the API: questions answered as
+        // The app's whole path, on the API or the subscription: questions answered as
         // recommended and planned again, Start (complete, pours, routing,
         // double-check, datasheets, engineering review), one Ask Claude
         // request as the app runs it, then the review before ordering.
-        if stage == "full", viaAPI {
+        if stage == "full" {
+            // On the subscription the review and datasheets go through
+            // `claude -p` and the circuit through Claude Code's tool loop.
+            let thinker: any AIClient = viaAPI ? client : ClaudeCodeClient()
             let datasheets = URL(fileURLWithPath: option("--datasheets") ?? NSTemporaryDirectory()).appending(path: "datasheets")
             DatasheetReader.loadSaved(into: library, from: datasheets)
             let designer = CircuitDesigner(client: client, model: model, library: library)
+            @Sendable func complete(_ design: Design) async throws -> (result: CircuitResult, usage: ClaudeUsage) {
+                if viaAPI { return try await designer.complete(design) }
+                let (state, run) = try await Task.detached { try ClaudeCode.completeCircuit(design, model: model, library: library) }.value
+                return try ClaudeCode.circuitResult(state, run)
+            }
+            @Sendable func reviseCircuit(_ design: Design, _ request: String) async throws -> (result: CircuitResult, usage: ClaudeUsage) {
+                if viaAPI { return try await designer.revise(design, request: request) }
+                let (state, run) = try await Task.detached { try ClaudeCode.reviseCircuit(design, request: request, model: model, library: library) }.value
+                return try ClaudeCode.circuitResult(state, run)
+            }
             let keep = option("--keep").map { URL(fileURLWithPath: $0) }
             if let keep { try? FileManager.default.createDirectory(at: keep, withIntermediateDirectories: true) }
             func save(_ design: Design, _ step: String) {
@@ -371,14 +384,14 @@ for testCase in cases {
                 print("    · \(status.title)\(status.detail.map { " — \($0)" } ?? "")")
             }
             let review: DoubleCheck.Review = { design, checks, status in
-                let reader = DatasheetReader(client: client, model: model, library: library, directory: datasheets)
+                let reader = DatasheetReader(client: thinker, model: model, library: library, directory: datasheets)
                 let read = try await reader.read(design) { status(PipelineStatus($0)) }
-                let (result, usage) = try await EngineeringReview(client: client, model: model, library: library)
+                let (result, usage) = try await EngineeringReview(client: thinker, model: model, library: library)
                     .review(design, request: nil, checks: checks)
                 return DoubleCheck.ReviewPass(result: result, usage: read.usage + usage, datasheetsRead: read.read, datasheetProblems: read.problems)
             }
             let revise: DoubleCheck.Revise = { design, request in
-                let (result, usage) = try await designer.revise(design, request: request)
+                let (result, usage) = try await reviseCircuit(design, request)
                 return (result.design, usage)
             }
             func report(_ check: DoubleCheck, _ label: String) {
@@ -402,7 +415,7 @@ for testCase in cases {
             save(design, "plan")
 
             print("  \(stamp()) Start")
-            guard let outcome = try await StartPipeline.run(design, complete: { try await designer.complete($0) }, revise: revise, review: review, status: status, routingProgress: { _ in }) else {
+            guard let outcome = try await StartPipeline.run(design, complete: { try await complete($0) }, revise: revise, review: review, status: status, routingProgress: { _ in }) else {
                 throw ClaudeError.malformedResponse("routing was cancelled")
             }
             cost += outcome.usage.cost(for: model) ?? 0
@@ -418,7 +431,7 @@ for testCase in cases {
 
             if let request = option("--request-\(testCase.name)") ?? testCase.revisions?.first?.request {
                 print("  \(stamp()) Ask: \(request)")
-                let (result, usage) = try await designer.revise(design, request: request)
+                let (result, usage) = try await reviseCircuit(design, request)
                 cost += usage.cost(for: model) ?? 0
                 var changed = result.design
                 if changed.clearCopper(invalidatedSince: design) && !changed.nets.isEmpty {

@@ -191,6 +191,14 @@ public struct ClaudeMessage: Hashable, Sendable {
     public var stopReason: String?
     public var usage: ClaudeUsage
 
+    public init(id: String, model: String, content: [ContentBlock], stopReason: String?, usage: ClaudeUsage) {
+        self.id = id
+        self.model = model
+        self.content = content
+        self.stopReason = stopReason
+        self.usage = usage
+    }
+
     public var text: String {
         content.compactMap(\.text).joined()
     }

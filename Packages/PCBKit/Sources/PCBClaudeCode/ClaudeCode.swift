@@ -20,6 +20,8 @@ public enum ClaudeCode {
         public var turns: Int
         /// What the run would have cost on the API, as Claude Code reports it.
         public var equivalentCost: Double
+        /// The tokens it used, as the API would have counted them.
+        public var usage = ClaudeUsage()
     }
 
     public struct Failure: LocalizedError {
@@ -85,7 +87,13 @@ public enum ClaudeCode {
             text: json["result"]?.stringValue ?? "",
             structured: json["structured_output"],
             turns: json["num_turns"]?.intValue ?? 0,
-            equivalentCost: json["total_cost_usd"]?.doubleValue ?? 0
+            equivalentCost: json["total_cost_usd"]?.doubleValue ?? 0,
+            usage: ClaudeUsage(
+                inputTokens: json["usage"]?["input_tokens"]?.intValue ?? 0,
+                outputTokens: json["usage"]?["output_tokens"]?.intValue ?? 0,
+                cacheReadTokens: json["usage"]?["cache_read_input_tokens"]?.intValue ?? 0,
+                cacheWriteTokens: json["usage"]?["cache_creation_input_tokens"]?.intValue ?? 0
+            )
         )
     }
 
@@ -174,9 +182,52 @@ public enum ClaudeCode {
             }
         }
         defer { watching.withLock { $0 = false } }
-        let run = try run(prompt: brief, system: system, model: model, effort: "high", mcpConfig: configURL, maxTurns: 80)
+        // The app's effort and step limit (CircuitDesigner), plus one turn
+        // for the answer after the last tool call.
+        let run = try run(prompt: brief, system: system, model: model, effort: "xhigh", mcpConfig: configURL, maxTurns: CircuitDesigner(client: ClaudeCodeClient(), model: model, library: library).maxTurns + 1)
         let result = try JSONDecoder().decode(CircuitState.self, from: Data(contentsOf: state.appending(path: "result.json")))
         return (result, run)
+    }
+}
+
+extension ClaudeCode {
+    /// A circuit run as the app's designer returns it, refused the same way
+    /// when it wired nothing.
+    public static func circuitResult(_ state: CircuitState, _ run: Run) throws -> (result: CircuitResult, usage: ClaudeUsage) {
+        var result = CircuitResult(design: state.design, summary: state.summary ?? "", notes: state.notes, addedParts: state.added)
+        result.finished = state.summary != nil
+        result.turns = run.turns
+        let pinned = state.design.parts.contains { !(state.design.footprint(of: $0)?.pads.isEmpty ?? true) }
+        if state.design.nets.isEmpty, pinned, !result.finished || result.summary.isEmpty {
+            throw CircuitUnfinished(turns: run.turns, usage: run.usage)
+        }
+        if !result.finished {
+            result.notes.append("The AI ran out of steps before it said it was done.")
+        }
+        return (result, run.usage)
+    }
+}
+
+/// Answers single requests without tools (the engineering review, datasheet
+/// reading) through `claude -p` on the subscription, so the app's own code
+/// runs them unchanged. Requests with tools aren't supported: the circuit
+/// stages go through `ClaudeCode.completeCircuit` and `reviseCircuit`.
+public struct ClaudeCodeClient: AIClient {
+    public init() {}
+
+    public func send(_ request: ClaudeRequest, onEvent: (@Sendable (ClaudeStreamEvent) -> Void)?) async throws -> ClaudeMessage {
+        guard request.tools.isEmpty else {
+            throw ClaudeCode.Failure(errorDescription: "ClaudeCodeClient can't run tools; use ClaudeCode.completeCircuit or reviseCircuit.")
+        }
+        let prompt = request.messages
+            .filter { $0["role"]?.stringValue == "user" }
+            .compactMap { $0["content"]?.stringValue }
+            .joined(separator: "\n\n")
+        let run = try await Task.detached {
+            try ClaudeCode.run(prompt: prompt, system: request.system.joined(separator: "\n\n"), model: request.model, effort: request.effort, schema: request.outputSchema)
+        }.value
+        let text = try run.structured.map { String(decoding: try $0.encoded(), as: UTF8.self) } ?? run.text
+        return ClaudeMessage(id: UUID().uuidString, model: request.model.id, content: [ContentBlock(raw: ["type": "text", "text": .string(text)])], stopReason: "end_turn", usage: run.usage)
     }
 }
 

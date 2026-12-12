@@ -16,6 +16,12 @@ public struct CircuitQuestions: Error, Sendable {
 public struct CircuitUnfinished: LocalizedError, Sendable {
     public var turns: Int
     public var usage: ClaudeUsage
+
+    public init(turns: Int, usage: ClaudeUsage) {
+        self.turns = turns
+        self.usage = usage
+    }
+
     public var errorDescription: String? {
         "The AI stopped after \(turns) steps without wiring the circuit, so nothing was changed. Try Start again."
     }
