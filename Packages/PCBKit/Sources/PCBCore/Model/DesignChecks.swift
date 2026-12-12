@@ -79,8 +79,19 @@ extension Design {
     /// another part's pads. Each with room for its solder.
     static func throughHoles(of footprint: Footprint, placed placement: Placement) -> (pins: [Contour], pegs: [Contour]) {
         var pins: [Contour] = [], pegs: [Contour] = []
+        // Thermal vias through an exposed pad, and that pad's copy on the
+        // back, carry no lead: under another part's body they're fine (the
+        // copper checks keep them off its pads' nets); they only count where
+        // they'd touch its pads, which would wick their solder away.
+        let exposed = Set(footprint.pads.filter { $0.kind == .smd && $0.side == .top }.map(\.number))
         for pad in footprint.pads where pad.drill != nil || (pad.kind == .smd && pad.side == .bottom) {
             let box = pad.contour.transformed(by: placement).bounds
+            let viaOrBackCopper = exposed.contains(pad.number)
+                && (pad.kind == .smd || (pad.kind == .throughHole && pad.drill.map { min($0.size.width, $0.size.height) <= thermalViaDrill } == true))
+            if viaOrBackCopper {
+                pegs.append(.rectangle(box))
+                continue
+            }
             let grown = Contour.rectangle(Rect(box.min - Point(x: solderFillet, y: solderFillet), box.max + Point(x: solderFillet, y: solderFillet)))
             if pad.kind == .mechanical { pegs.append(grown) } else { pins.append(grown) }
         }
@@ -94,6 +105,8 @@ extension Design {
 
     /// Room around a pin through the board for its solder.
     static let solderFillet = Length.mm(0.2)
+    /// The largest hole taken for a thermal via rather than a pin's.
+    static let thermalViaDrill = Length.mm(0.4)
 
     /// Checks every part against the board edge, mounting-hole keepouts and the
     /// other parts on the same side. Parts on opposite sides may overlap,

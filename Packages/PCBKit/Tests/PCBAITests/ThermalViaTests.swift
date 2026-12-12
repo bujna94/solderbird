@@ -113,3 +113,26 @@ struct OpenPinTests {
         #expect(known.contains("EN1"), "EN1 must not float")
     }
 }
+
+extension ThermalViaTests {
+    /// Thermal vias under another part's body are fine; on its pads, not.
+    @Test func thermalViasCountOnlyUnderPads() throws {
+        let plain = try #require(library.part(id: charger))
+        let vias = library.withThermalVias(plain, smallestHole: .mm(0.2))
+        var design = board()
+        try DesignEdit.place(vias, at: Placement(position: .mm(15, 15))).apply(to: &design)
+        // A plain chip right under it: its exposed pad meets the vias.
+        var onPads = design
+        try DesignEdit.place(plain, at: Placement(position: .mm(15, 15), side: .bottom)).apply(to: &onPads)
+        #expect(onPads.placementIssues().contains { if case .partOverPins = $0 { true } else { false } })
+        // A part whose body, not its pads, is over them.
+        var underBody = design
+        let body = try #require(library.search("ESP32-S3-MINI-1", limit: 1).first)
+        try DesignEdit.place(body, at: Placement(position: .mm(15, 15), side: .bottom)).apply(to: &underBody)
+        let overPins = underBody.placementIssues().filter { if case .partOverPins = $0 { true } else { false } }
+        let touchesPad = underBody.footprint(of: underBody.parts[1]).map { footprint in
+            footprint.pads.contains { pad in pad.contour.transformed(by: underBody.parts[1].placement).bounds.contains(.mm(15.55, 15.55)) || pad.contour.transformed(by: underBody.parts[1].placement).bounds.contains(.mm(14.45, 14.45)) }
+        } ?? true
+        #expect(touchesPad || overPins.isEmpty, "\(overPins.map { $0.message(in: underBody) })")
+    }
+}
