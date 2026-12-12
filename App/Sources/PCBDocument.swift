@@ -103,6 +103,19 @@ final class PCBDocument: ReferenceFileDocument, Observable {
         let contents = try DesignArchive.contents(of: configuration.file)
         storage = Mutex((contents.design, 0, contents.conversation))
         opensInThreeD = Self.isBlank(contents.design)
+        reopened()
+    }
+
+    /// A request the AI hadn't answered when the app closed, or iOS shut
+    /// it down: it goes back in the bar to send again.
+    private(set) var unansweredRequest: String?
+
+    /// Opened from a file: a conversation that ends with the user's request
+    /// was cut off before the AI answered.
+    func reopened() {
+        guard let last = conversation.last, last.role == .user else { return }
+        unansweredRequest = last.text
+        conversation.append(ConversationEntry(role: .problem, text: "Solderbird closed before this was answered. Your request is back in the bar: send it again."))
     }
 
     func snapshot(contentType: UTType) throws -> Contents {

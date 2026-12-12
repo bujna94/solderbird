@@ -177,6 +177,7 @@ final class EditorModel {
         let design = document.design
         showsDescribePanel = design.parts.isEmpty && design.intent.description.isEmpty
         plannedAnswers = design.intent.answers
+        if let unanswered = document.unansweredRequest { requestDraft = unanswered }
         if document.opensInThreeD {
             viewMode = .board3D
             prefersSideView = true

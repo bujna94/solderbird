@@ -36,6 +36,10 @@ public struct OpenAIClient: AIClient {
             do {
                 return try await sendOnce(request, summaries: !Self.summariesRefused.load(ordering: .relaxed), onEvent: onEvent)
             } catch let failure as RetryableFailure {
+                if await ConnectionGate.waitUntilUsable() {
+                    attempt -= 1
+                    continue
+                }
                 guard attempt < maxAttempts else { throw ProviderError(failure.error, from: .openAI) }
                 try await Task.sleep(for: .seconds(ClaudeClient.backoff(attempt: attempt, retryAfter: failure.retryAfter)))
             } catch ClaudeError.badRequest(let message) where message.localizedCaseInsensitiveContains("summar") && !Self.summariesRefused.load(ordering: .relaxed) {

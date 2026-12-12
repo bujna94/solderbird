@@ -139,6 +139,10 @@ public struct ClaudeClient: Sendable {
             do {
                 return try await sendOnce(request, onEvent: onEvent)
             } catch let failure as RetryableFailure {
+                if await ConnectionGate.waitUntilUsable() {
+                    attempt -= 1
+                    continue
+                }
                 guard attempt < maxAttempts else { throw failure.error }
                 try await Task.sleep(for: .seconds(Self.backoff(attempt: attempt, retryAfter: failure.retryAfter)))
             }

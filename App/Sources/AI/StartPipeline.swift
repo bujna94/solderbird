@@ -120,7 +120,7 @@ extension EditorModel {
         UIApplication.shared.isIdleTimerDisabled = aiActivity != nil
         switch (old, aiActivity) {
         case (nil, let now?):
-            AIBackgroundRun.shared.begin(title: now.title) { [weak self] in self?.stoppedInBackground() ?? false }
+            keepRunningInBackground(now.title)
         case (_?, let now?):
             // The step it's on ("Step 2 of 3 · Adding ground pours…"), not
             // the model's running thoughts, which change every moment.
@@ -143,16 +143,28 @@ extension EditorModel {
     func appIsActive(_ active: Bool) {
         isInBackground = !active
         RoutingPace.setGentle(!active)
+        // Back on screen with the job paused: it carries on, and has time
+        // in the background again if the user leaves once more.
+        if active, let activity = aiActivity, AIBackgroundRun.shared.current == nil {
+            keepRunningInBackground(activity.title)
+        }
         guard active, routesWhenBack else { return }
         routesWhenBack = false
         if aiActivity == nil, !design.nets.isEmpty { autoroute() }
     }
-    #endif
 
-    /// iOS ended a job's time in the background before it finished.
-    /// True if the AI's wiring was kept.
-    private func stoppedInBackground() -> Bool {
-        guard let activity = aiActivity else { return false }
+    private func keepRunningInBackground(_ title: String) {
+        AIBackgroundRun.shared.begin(title: title) { [weak self] in self?.stoppedInBackground() ?? .paused }
+    }
+
+    /// iOS ended a job's time in the background before it finished. While
+    /// the AI is answering, nothing is lost: the app is frozen with the job
+    /// as it is, and carries on when it's back on screen, a reply cut off
+    /// on the way asked for again. Routing, which iOS won't let run on in
+    /// the background, stops and starts again on return.
+    private func stoppedInBackground() -> AIBackgroundRun.Expiry {
+        guard let activity = aiActivity else { return .paused }
+        guard activity.title == Self.autorouteTitle || wiredCheckpoint != nil else { return .paused }
         startTask?.cancel()
         startTask = nil
         jobCount += 1
@@ -160,16 +172,17 @@ extension EditorModel {
         if activity.title == Self.autorouteTitle {
             say(.problem, "iOS stopped routing while Solderbird was in the background. It carries on when you open Solderbird.")
             routesWhenBack = true
-            return true
+            return .routesWhenBack
         }
         if keepWiring(because: "iOS stopped routing while Solderbird was in the background", next: "routing carries on when you open Solderbird") {
             routesWhenBack = true
-            return true
+            return .routesWhenBack
         }
         say(.problem, "iOS stopped \(AISettings.shared.assistantName) while Solderbird was in the background. Your request is back in the bar: send it again.")
         restoreRequest()
-        return false
+        return .lost
     }
+    #endif
 
     /// Start was cut off after the AI wired the board: the wiring is kept,
     /// as its own undoable step, and only routing is left (Route). False if

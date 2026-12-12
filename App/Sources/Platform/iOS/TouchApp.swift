@@ -180,6 +180,7 @@ final class DesignStore {
             let contents = try DesignArchive.contents(of: FileWrapper(url: url, options: .immediate))
             let document = PCBDocument(design: contents.design, opensInThreeD: PCBDocument.isBlank(contents.design))
             document.conversation = contents.conversation
+            document.reopened()
             return Open(url: url, document: document)
         } catch {
             problem = "Couldn't open “\(url.lastPathComponent)”: \(error.localizedDescription)"

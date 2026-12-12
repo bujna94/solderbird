@@ -242,6 +242,20 @@ extension MockNetworkTests {
             #expect(MockURLProtocol.requests.count == 2)
         }
 
+        /// A reply cut off while the app was frozen in the background is
+        /// asked for again once it's back, however many tries were left.
+        @Test func aReplyCutOffWhileAwayIsAskedAgainOnReturn() async throws {
+            let whole = messageStream(blocks: [["type": "text", "text": "done"]])
+            let cut = String(whole[..<whole.range(of: "event: message_delta")!.lowerBound])
+            MockURLProtocol.reset([.init(status: 200, body: cut), .init(status: 200, body: whole)])
+            let away = Atomic<Bool>(true)
+            ConnectionGate.set { away.exchange(false, ordering: .relaxed) }
+            defer { ConnectionGate.set(nil) }
+            let message = try await mockClient(maxAttempts: 1).send(ClaudeRequest(model: .opus55, messages: [["role": "user", "content": "Hi"]]))
+            #expect(message.text == "done")
+            #expect(MockURLProtocol.requests.count == 2)
+        }
+
         /// Lines that aren't JSON (a proxy's keep-alive, an end marker) are
         /// passed over.
         @Test func linesThatAreNotJSONAreSkipped() async throws {

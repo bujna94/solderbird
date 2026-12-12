@@ -1,5 +1,6 @@
 #if os(iOS)
 import BackgroundTasks
+import PCBAI
 import PCBCore
 import UIKit
 import UserNotifications
@@ -12,6 +13,10 @@ import UserNotifications
 final class AIBackgroundRun {
     static let shared = AIBackgroundRun()
 
+    private init() {
+        Self.holdRetriesWhileAway()
+    }
+
     private var identifier: String?
     private var task: BGContinuedProcessingTask?
     private var startedAt = Date.now
@@ -19,12 +24,21 @@ final class AIBackgroundRun {
     /// while with nothing new to show, and iOS ends a task that looks
     /// stalled.
     private var ticker: Task<Void, Never>?
-    /// Stops the work when iOS ends the task early; true if what was done
-    /// so far was kept.
-    private var onExpire: (() -> Bool)?
+    /// What became of a job when iOS ended its time in the background.
+    enum Expiry {
+        /// Frozen as it is: it carries on when the app is back on screen.
+        case paused
+        /// The wiring is kept; routing starts again on return.
+        case routesWhenBack
+        /// Stopped, the request back in the bar.
+        case lost
+    }
 
-    /// A job began, with the app on screen.
-    func begin(title: String, onExpire: @escaping () -> Bool) {
+    /// Settles the work when iOS ends the task early.
+    private var onExpire: (() -> Expiry)?
+
+    /// A job began, or carries on, with the app on screen.
+    func begin(title: String, onExpire: @escaping () -> Expiry) {
         finish()
         self.onExpire = onExpire
         startedAt = .now
@@ -98,10 +112,35 @@ final class AIBackgroundRun {
         finish(success: false)
         // On screen, the app runs anyway: only the background time is gone.
         guard UIApplication.shared.applicationState != .active else { return }
-        let kept = stop?() ?? false
-        notify(title: "\(AISettings.shared.assistantName) stopped", body: kept
-            ? "iOS ended the work while Solderbird was in the background. The circuit is wired and kept: routing finishes when you open Solderbird."
-            : "iOS ended the work while Solderbird was in the background. Your request is back in the bar: send it again.")
+        let assistant = AISettings.shared.assistantName
+        switch stop?() ?? .paused {
+        case .paused:
+            notify(title: "\(assistant) is paused", body: "iOS paused Solderbird in the background. Open it and \(assistant) carries on where it left off.")
+        case .routesWhenBack:
+            notify(title: "Routing is paused", body: "iOS paused Solderbird in the background. The circuit is wired and kept: routing finishes when you open Solderbird.")
+        case .lost:
+            notify(title: "\(assistant) stopped", body: "iOS ended the work while Solderbird was in the background. Your request is back in the bar: send it again.")
+        }
+    }
+
+    /// In the background with no time left there, the app is about to be
+    /// frozen and can't connect.
+    private var isFrozenAway: Bool {
+        task == nil && UIApplication.shared.applicationState == .background
+    }
+
+    /// Holds a failed request's retry until the app is back on screen,
+    /// where iOS lets it connect again. With time in the background it
+    /// can connect, and tries again as usual.
+    private static func holdRetriesWhileAway() {
+        ConnectionGate.set {
+            var waited = false
+            while !Task.isCancelled, await MainActor.run(body: { AIBackgroundRun.shared.isFrozenAway }) {
+                waited = true
+                try? await Task.sleep(for: .seconds(1))
+            }
+            return waited
+        }
     }
 
     /// The step Claude is on, as the banner's lines.
