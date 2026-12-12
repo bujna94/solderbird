@@ -193,6 +193,25 @@ struct EngineeringReviewTests {
         #expect(check.log.contains("the whole board"), "\(check.log)")
     }
 
+    /// Route and Re-route try harder the same way when connections are
+    /// left: the whole board is routed again.
+    @Test func finishingRoutesTheWholeBoardAgain() async throws {
+        var design = wired
+        let bottom = CopperLayer.bottom(of: design.board.stackup)
+        let box = Rect.bounding([.mm(4, 7), .mm(16, 23)])!
+        let corners = [box.min, Point(x: box.max.x, y: box.min.y), box.max, Point(x: box.min.x, y: box.max.y)]
+        for layer in [CopperLayer.top, bottom] {
+            for index in corners.indices {
+                design.tracks.append(Track(net: nil, layer: layer, start: corners[index], end: corners[(index + 1) % 4], width: .mm(0.25), origin: .ai))
+            }
+        }
+        let first = await Routing.route(design)
+        #expect(first.unrouted > 0)
+        let finished = await Routing.finish(first.design, unrouted: first.unrouted)
+        #expect(finished.unrouted == 0 && finished.wholeBoard)
+        #expect(finished.design.shorts.isEmpty)
+    }
+
     /// A check's finding the review says is wrong for the board isn't left
     /// in red, and the user hears why.
     @Test func aFalseAlarmLeavesTheProblems() async throws {

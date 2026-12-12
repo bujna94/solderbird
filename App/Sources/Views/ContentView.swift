@@ -523,6 +523,11 @@ struct EditorView: View {
         .allowsHitTesting(editor.aiActivity == nil || editor.viewMode == .board3D)
     }
 
+    /// Below the view switcher and any notice under it, with a small gap.
+    private var belowTopControls: CGFloat {
+        topControlsHeight + Theme.Spacing.small + (noticeHeight > 0 ? noticeHeight + Theme.Spacing.small : 0)
+    }
+
     /// The open space between the cards, holding what floats over the board.
     private var middle: some View {
         Color.clear
@@ -543,7 +548,7 @@ struct EditorView: View {
             // Without a keyboard there's no ⌘Z: Undo and Redo on the board.
             .overlay(alignment: .topLeading) {
                 UndoButtons(editor: editor)
-                    .padding(.top, topControlsHeight + Theme.Spacing.small)
+                    .padding(.top, belowTopControls)
             }
             // Rotating the selection without opening a menu.
             .overlay(alignment: .topTrailing) {
@@ -561,7 +566,7 @@ struct EditorView: View {
                         .transition(.scale(scale: 0.8).combined(with: .opacity))
                     }
                 }
-                .padding(.top, topControlsHeight + Theme.Spacing.small)
+                .padding(.top, belowTopControls)
                 .animation(.spring(duration: 0.3), value: editor.hasMovableSelection)
             }
             #endif

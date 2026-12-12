@@ -64,6 +64,28 @@ public enum Routing {
         return await route(lifted, progress: progress)
     }
 
+    /// After routing left connections, tries harder: their nets again with
+    /// loose ends lifted, then the whole board from scratch. Keeps the try
+    /// that leaves the fewest unrouted without adding shorts; `wholeBoard`
+    /// says the board was routed again from scratch.
+    public static func finish(_ routed: Design, unrouted: Int, progress: (@Sendable (String) -> Void)? = nil) async -> (design: Design, unrouted: Int, cancelled: Bool, wholeBoard: Bool) {
+        guard unrouted > 0 else { return (routed, 0, false, false) }
+        let shorts = routed.shorts.count
+        var best = (design: routed, unrouted: unrouted), wholeBoard = false
+        let again = await reroute(routed, nets: unroutedNets(routed), progress: progress)
+        guard !again.cancelled else { return (routed, unrouted, true, false) }
+        if again.unrouted < best.unrouted, again.design.shorts.count <= shorts { best = (again.design, again.unrouted) }
+        if best.unrouted > 0 {
+            let fresh = await routeAgain(best.design, progress: progress)
+            guard !fresh.cancelled else { return (routed, unrouted, true, false) }
+            if fresh.unrouted < best.unrouted, fresh.design.shorts.count <= shorts {
+                best = (fresh.design, fresh.unrouted)
+                wholeBoard = true
+            }
+        }
+        return (best.design, best.unrouted, false, wholeBoard)
+    }
+
     public static let tooLargeMessage = "The board is too large for the autorouter (it handles up to about 490 × 490 mm on four layers). Route it by hand, or split it into smaller boards."
 
     public static func describe(_ progress: Autorouter.Progress) -> String {
