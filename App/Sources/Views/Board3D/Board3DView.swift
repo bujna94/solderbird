@@ -163,9 +163,11 @@ struct Board3DView: View {
                 if editor.showsWholeBoard { fly(to: wholeBoard(in: proxy.size)) }
             }
         }
-        // A check that finishes after the edit (problems cleared, say)
-        // redraws the parts it marks, which the scene's own update can miss.
-        .onChange(of: editor.analysis.problemParts) {
+        // Every check that finishes redraws the parts it marks (problems
+        // cleared after an undo, say), which the scene's own update can
+        // miss. Keyed on the check, not on what it found: a change of the
+        // red parts seen only in between can slip past, leaving them red.
+        .onChange(of: editor.latestAnalysis?.revision) {
             if let scene { updateScene(scene) }
         }
         .onChange(of: camera) { _, camera in
