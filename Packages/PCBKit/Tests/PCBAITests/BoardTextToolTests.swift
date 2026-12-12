@@ -128,6 +128,22 @@ struct BoardTextToolTests {
         #expect(session.brief().contains("\"BOOT\" at (40, 25), bottom, 2 mm, a note you printed"))
     }
 
+    /// The double-check's footnote names the parts its fixing moved: the
+    /// AI's reply, written before, would still say where they were.
+    @Test func doubleCheckSaysWhatItMoved() throws {
+        let before = try wiredBoard()
+        var after = before
+        after.parts[0].placement.position = .mm(32, 15.5)
+        after.parts[1].placement.side = .bottom
+        let changes = DoubleCheck.partChanges(from: before, to: after)
+        #expect(changes == ["put J1 on the bottom side at (10, 15)", "moved U1 to (32, 15.5)"])
+        var check = DoubleCheck()
+        check.found = ["a", "b"]
+        check.changes = changes
+        #expect(check.summary == "Double-checked: fixed all 2 problems the checks found. Doing so, it put J1 on the bottom side at (10, 15) and moved U1 to (32, 15.5).")
+        #expect(DoubleCheck.partChanges(from: before, to: before).isEmpty)
+    }
+
     /// Start labels the connector's pins once the board is routed and
     /// checked: "+" and "−" at a two-pin power input.
     @Test func startLabelsConnectorPins() async throws {

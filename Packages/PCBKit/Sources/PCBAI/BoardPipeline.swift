@@ -82,6 +82,9 @@ public struct DoubleCheck: Sendable {
     /// network, its service): the board stands as it was by then.
     public var stoppedEarly: String?
     public var usage = ClaudeUsage()
+    /// What the fixing did to the parts ("moved TH1 to (2, 9.9)"): the
+    /// AI's reply was written before it, and would say otherwise.
+    public var changes: [String] = []
 
     /// Rounds of fixing, at most. Each is a full AI call and a reroute.
     public static let maxRounds = 3
@@ -90,6 +93,14 @@ public struct DoubleCheck: Sendable {
 
     /// For the footnote under the AI's reply.
     public var summary: String {
+        let text = outcome
+        guard !changes.isEmpty else { return text }
+        let shown = changes.count > 4 ? changes.prefix(3) + ["\(changes.count - 3) more changes"] : changes[...]
+        let list = shown.count == 1 ? shown[0] : shown.dropLast().joined(separator: ", ") + " and " + shown.last!
+        return text + " Doing so, it " + list + "."
+    }
+
+    private var outcome: String {
         if found.isEmpty { return "Double-checked: no problems found." }
         let fixed = found.count - remaining.count
         if stoppedEarly != nil {
@@ -177,7 +188,40 @@ public struct DoubleCheck: Sendable {
         let final = current
         check.shorts = await Task.detached { final.shorts.count }.value
         check.remaining = findings
+        check.changes = Self.partChanges(from: design, to: current)
         return (current, check)
+    }
+
+    /// The parts added, taken off, moved, turned or put on the other side
+    /// between `before` and `after`, largest first by reference.
+    static func partChanges(from before: Design, to after: Design) -> [String] {
+        func format(_ value: Length) -> String {
+            String(format: "%.2f", value.millimeters).replacingOccurrences(of: #"\.?0+$"#, with: "", options: .regularExpression)
+        }
+        func at(_ placement: Placement) -> String {
+            "(\(format(placement.position.x)), \(format(placement.position.y)))"
+        }
+        var changes: [(reference: String, text: String)] = []
+        let earlier = Dictionary(before.parts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let later = Set(after.parts.map(\.id))
+        for part in after.parts {
+            guard let old = earlier[part.id] else {
+                changes.append((part.reference, "added \(part.reference) at \(at(part.placement))"))
+                continue
+            }
+            let (from, to) = (old.placement, part.placement)
+            if from.side != to.side {
+                changes.append((part.reference, "put \(part.reference) on the \(to.side.rawValue) side at \(at(to))"))
+            } else if from.position.distance(to: to.position) > .mm(0.01) {
+                changes.append((part.reference, "moved \(part.reference) to \(at(to))"))
+            } else if from.rotation != to.rotation {
+                changes.append((part.reference, "turned \(part.reference)"))
+            }
+        }
+        for part in before.parts where !later.contains(part.id) {
+            changes.append((part.reference, "took \(part.reference) off"))
+        }
+        return changes.sorted { $0.reference.localizedStandardCompare($1.reference) == .orderedAscending }.map(\.text)
     }
 }
 
