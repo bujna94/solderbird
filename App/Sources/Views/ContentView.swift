@@ -8,8 +8,15 @@ enum SheetTab { case claude, settings }
 
 struct ContentView: View {
     @State private var editor: EditorModel
+    // On iPhone and iPad the cards start closed and open on appearing when
+    // there's room: open from the start, a phone's sheet flashed up first.
+    #if os(iOS)
+    @State private var showsLibrary = false
+    @State private var showsInspector = false
+    #else
     @State private var showsLibrary = true
     @State private var showsInspector = true
+    #endif
     @State private var sheetTab = SheetTab.settings
     @Environment(\.undoManager) private var undoManager
     #if os(iOS)
@@ -346,14 +353,11 @@ struct EditorView: View {
                 if phase == .active { editor.appIsActive(true) }
             }
             .onAppear {
-                // A phone starts on the board alone; an iPad without room
-                // for both cards starts with the inspector.
-                if isCompact {
-                    showsLibrary = false
-                    showsInspector = false
-                } else if !roomForBothCards(proxy.size.width) {
-                    showsLibrary = false
-                }
+                // A phone starts on the board alone; an iPad with both
+                // cards, or without room for both, with the inspector.
+                guard !isCompact else { return }
+                showsInspector = true
+                showsLibrary = roomForBothCards(proxy.size.width)
             }
             .onChange(of: showsLibrary) { _, shows in
                 if shows && !isCompact && !roomForBothCards(proxy.size.width) { showsInspector = false }
