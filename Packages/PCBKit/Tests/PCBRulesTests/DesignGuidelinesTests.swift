@@ -120,6 +120,26 @@ struct DesignGuidelinesTests {
         #expect(check().first?.message.contains("the datasheet wants it within 3 mm") == true)
     }
 
+    /// A capacitor the datasheet puts "next to" an output pin, with no
+    /// number, is held to 5 mm (a charger's VBAT capacitor, say).
+    @Test func aNextToCapacitorIsHeldToFiveMillimetres() throws {
+        var fixture = ERCFixture()
+        let charger = ERCFixture.symbol("Charger", pins: [("1", "VDD", .powerIn), ("2", "VSS", .powerIn), ("3", "VBAT", .output)])
+        let chip = fixture.add(charger)
+        fixture.net("VBAT", (chip, "3"))
+        fixture.net("GND", (chip, "2"))
+        let knowledge = ComponentKnowledge(symbols: ["Charger"], part: "MCP73831", sources: [], summary: "", supportParts: [
+            .init(role: "output capacitor", kind: .capacitor, value: "4.7 µF", pins: ["VBAT"], otherEnd: "VSS", placement: "Next to the VBAT pin", cite: "p. 11"),
+        ])
+        let index = try #require(fixture.design.parts.firstIndex { $0.id == chip })
+        fixture.design.parts[index].library.symbol = "Charger"
+        let capacitor = fixture.add(Self.twoPin, prefix: "C")
+        fixture.design.nets[0].pins.append(PinReference(part: capacitor, pad: "1"))
+        fixture.design.nets[1].pins.append(PinReference(part: capacitor, pad: "2"))
+        let found = DesignGuidelines.check(fixture.design, knowledge: ["Charger": knowledge]).filter { $0.rule == .datasheet }
+        #expect(found.first?.message.contains("the datasheet wants it next to the pin, so within 5 mm") == true, "\(found.map(\.message))")
+    }
+
     @Test func resistorValuesAreRead() {
         #expect(DesignGuidelines.Board.ohms("5.1k") == 5_100)
         #expect(DesignGuidelines.Board.ohms("5k1") == 5_100)

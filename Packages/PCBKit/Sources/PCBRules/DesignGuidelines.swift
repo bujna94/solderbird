@@ -421,14 +421,23 @@ public enum DesignGuidelines {
                         ))
                         continue
                     }
-                    guard let limit = entries.compactMap(\.maxDistanceMM).min(), let chipPad = firstPad else { continue }
+                    // A capacitor the datasheet puts "next to" or "close to" a pin,
+                    // with no number, is held to the usual 5 mm, unless the
+                    // pins are supply inputs, which the decoupling check covers.
+                    let words = entries.compactMap(\.placement).joined(separator: " ").lowercased()
+                    let near = ["next to", "close to", "as close as", "closest", "adjacent", "right at", "directly at"].contains { words.contains($0) }
+                    let suppliesOnly = symbol.pins.filter { support.pins.contains($0.name) }.allSatisfy { $0.electricalType == .powerIn }
+                    let implied: Double? = support.kind == .capacitor && near && !suppliesOnly ? 5 : nil
+                    guard let limit = entries.compactMap(\.maxDistanceMM).min() ?? implied, let chipPad = firstPad else { continue }
                     let nearest = found.compactMap { candidate in
                         pads.filter { $0.key.part == candidate.id }.map { $0.value.center.distance(to: chipPad).millimeters }.min().map { (candidate, $0) }
                     }.min { $0.1 < $1.1 }
                     if let nearest, nearest.1 > limit {
                         findings.append(Finding(
                             rule: .datasheet,
-                            message: "\(label)'s \(support.role), \(nearest.0.reference), is \(Self.format(nearest.1)) mm from the pin; the datasheet wants it within \(Self.format(limit)) mm.",
+                            message: entries.contains(where: { $0.maxDistanceMM != nil })
+                                ? "\(label)'s \(support.role), \(nearest.0.reference), is \(Self.format(nearest.1)) mm from the pin; the datasheet wants it within \(Self.format(limit)) mm."
+                                : "\(label)'s \(support.role), \(nearest.0.reference), is \(Self.format(nearest.1)) mm from the pin; the datasheet wants it next to the pin, so within \(Self.format(limit)) mm.",
                             parts: [part.id, nearest.0.id], nets: Array(at), location: chipPad,
                             source: support.cite
                         ))
