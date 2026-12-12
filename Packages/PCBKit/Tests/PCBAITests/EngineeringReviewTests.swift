@@ -79,6 +79,59 @@ struct EngineeringReviewTests {
         #expect(reviews.seen.withLock { $0.count } == 1, "no second look at a fix that wasn't kept")
     }
 
+    /// A review fix that leaves problems gets a tidy-up before it's judged:
+    /// kept when that clears them, the review's fix with it.
+    @Test func aReviewFixThatLeavesProblemsIsTidiedUp() async throws {
+        let reviews = Reviews([EngineeringReview.Result(findings: [finding("Move the LED.")])])
+        let asked = Mutex<[String]>([])
+        let (design, check) = try await DoubleCheck.run(
+            wired,
+            revise: { design, request in
+                asked.withLock { $0.append(request) }
+                var changed = design
+                if request.hasPrefix("An engineering review") {
+                    changed.parts[0].placement.position = .mm(500, 500)
+                    changed.parts[1].placement.rotation = .degrees(90)
+                } else if request.contains("keep those fixes") {
+                    changed.parts[0].placement.position = .mm(31, 15)
+                }
+                return (changed, ClaudeUsage())
+            },
+            review: reviews.review,
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(asked.withLock { $0 }.contains { $0.contains("keep those fixes") })
+        #expect(design.parts[0].placement.position == .mm(31, 15))
+        #expect(design.parts[1].placement.rotation == .degrees(90), "the review's fix stays")
+        #expect(!check.reviewFixUndone && check.reviewLeft.isEmpty)
+        #expect(check.log.contains("Tidy-up") && check.log.contains("Review fix kept"), "\(check.log)")
+    }
+
+    /// A track shorting a pad is lifted and routed again before the AI is
+    /// asked about it: seconds, not minutes.
+    @Test func shortsAreReroutedBeforeAskingTheAI() async throws {
+        var design = wired
+        let gnd = try #require(design.nets.first { $0.name == "GND" })
+        let pad = try #require(design.footprint(of: design.parts[0])?.pads.first { $0.number == "1" })
+        let at = design.parts[0].placement.apply(to: pad.position)
+        design.tracks.append(Track(net: gnd.id, layer: .top, start: at - Point(x: .mm(3), y: .zero), end: at + Point(x: .mm(3), y: .zero), width: .mm(0.25), origin: .ai))
+        #expect(!design.shorts.isEmpty)
+        let asked = Mutex<[String]>([])
+        let (fixed, check) = try await DoubleCheck.run(
+            design,
+            revise: { design, request in
+                asked.withLock { $0.append(request) }
+                return (design, ClaudeUsage())
+            },
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(fixed.shorts.isEmpty)
+        #expect(!asked.withLock { $0 }.contains { $0.contains("shorting") }, "\(asked.withLock { $0 })")
+        #expect(check.log.contains("Shorts rerouted first"))
+    }
+
     /// A check's finding the review says is wrong for the board isn't left
     /// in red, and the user hears why.
     @Test func aFalseAlarmLeavesTheProblems() async throws {

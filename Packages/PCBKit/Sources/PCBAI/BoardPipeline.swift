@@ -258,6 +258,17 @@ public struct DoubleCheck: Sendable {
         var current = design
         var findings = check.found
 
+        // Copper shorted by a part that moved: lifting it and routing again
+        // takes seconds, where the AI takes minutes and may not manage.
+        if let rerouted = try await rerouteShorts(current, status: status, routingProgress: routingProgress) {
+            let after = await Task.detached { DesignReview.findings(in: rerouted) }.value
+            if after.count < findings.count {
+                check.reviewLog.append("Shorts rerouted first: \(findings.count) → \(after.count) problems")
+                current = rerouted
+                findings = after
+            }
+        }
+
         for round in 1...maxRounds where !findings.isEmpty {
             status(PipelineStatus(
                 round == 1 ? "Fixing what the checks found…" : "Fixing what's left (round \(round) of \(maxRounds))…",
@@ -378,12 +389,45 @@ public struct DoubleCheck: Sendable {
                     try Task.checkCancellation()
                     if !routing.cancelled { fixed = routing.design }
                 }
-                let (before, after) = (current, fixed)
-                let (afterFindings, shortsBefore, shortsAfter) = await Task.detached {
-                    (DesignReview.findings(in: after), before.shorts.count, after.shorts.count)
-                }.value
-                let kept = afterFindings.count <= findings.count && shortsAfter <= shortsBefore
-                reviewLog.append(line + "; checks find \(afterFindings.count) (were \(findings.count)), \(kept ? "kept" : "undone")")
+                let shortsBefore = await Task.detached { [current] in current.shorts.count }.value
+                func judge(_ design: Design) async -> (findings: [String], fine: Bool) {
+                    let (found, shorts) = await Task.detached { (DesignReview.findings(in: design), design.shorts.count) }.value
+                    return (found, found.count <= findings.count && shorts <= shortsBefore)
+                }
+                var (afterFindings, kept) = await judge(fixed)
+                reviewLog.append(line + "; checks find \(afterFindings.count) (were \(findings.count))")
+                reviewLog += afterFindings.prefix(15).map { "  - \($0)" }
+                // Moving parts often leaves copper in their way: lift and
+                // reroute it, then let the AI tidy what's left, keeping
+                // the review's fixes.
+                if !kept, let rerouted = try await Self.rerouteShorts(fixed, status: status, routingProgress: routingProgress) {
+                    fixed = rerouted
+                    (afterFindings, kept) = await judge(fixed)
+                    reviewLog.append("Shorts rerouted: checks find \(afterFindings.count)")
+                }
+                if !kept {
+                    status(PipelineStatus("Tidying up after the review's fixes…", detail: Self.count(afterFindings.count, "problem")))
+                    started = clock.now
+                    let tidyRequest = DesignReview.request(for: afterFindings) + "\nThey came from fixing what an engineering review found: keep those fixes."
+                    let (tidied, tidyUsage) = try await revise(fixed, tidyRequest)
+                    usage = usage + tidyUsage
+                    var tidy = tidied
+                    var tidyLine = "Tidy-up: AI \(Self.duration(Self.seconds(clock.now - started))), \(tidyUsage.tokensForLog)"
+                    try Task.checkCancellation()
+                    if tidy.clearCopper(invalidatedSince: fixed) && !tidy.nets.isEmpty {
+                        status(PipelineStatus("Routing the fixes…"))
+                        let routed = clock.now
+                        let routing = await Routing.route(tidy, progress: routingProgress)
+                        tidyLine += "; routing \(Self.duration(Self.seconds(clock.now - routed)))"
+                        try Task.checkCancellation()
+                        if !routing.cancelled { tidy = routing.design }
+                    }
+                    let tidyJudged = await judge(tidy)
+                    reviewLog.append(tidyLine + "; checks find \(tidyJudged.findings.count)")
+                    reviewLog += tidyJudged.findings.prefix(15).map { "  - \($0)" }
+                    if tidyJudged.fine { (fixed, afterFindings, kept) = (tidy, tidyJudged.findings, true) }
+                }
+                reviewLog.append(kept ? "Review fix kept" : "Review fix undone")
                 if kept {
                     current = fixed
                     findings = afterFindings
@@ -405,6 +449,22 @@ public struct DoubleCheck: Sendable {
             reviewLog.append("Review stopped: \(error.localizedDescription)")
         }
         return (current, findings)
+    }
+
+    /// `design` with the tracks and vias that short lifted and routed
+    /// again; nil when none short, or routing again adds shorts.
+    static func rerouteShorts(_ design: Design, status: @Sendable (PipelineStatus) -> Void, routingProgress: @escaping @Sendable (String) -> Void) async throws -> Design? {
+        let shorted = design
+        guard await Task.detached(operation: { !shorted.shorts.isEmpty }).value else { return nil }
+        var cleared = design
+        guard cleared.removeShortingCopper() else { return nil }
+        status(PipelineStatus("Rerouting around the shorts…"))
+        let routing = await Routing.route(cleared, progress: routingProgress)
+        try Task.checkCancellation()
+        guard !routing.cancelled else { return nil }
+        let (before, after) = (cleared, routing.design)
+        let worse = await Task.detached { after.shorts.count > before.shorts.count }.value
+        return worse ? cleared : routing.design
     }
 
     /// The same finding, as the review quoted it.
