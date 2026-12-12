@@ -36,6 +36,8 @@ struct ToolSchemaTests {
             walk(tool, path: tool["name"]?.stringValue ?? "tool")
         }
         walk(DesignPlanner.schema, path: "plan")
+        walk(EngineeringReview.schema, path: "review")
+        walk(DatasheetReader.schema, path: "datasheet")
         #expect(problems.isEmpty, "\(problems)")
     }
 
@@ -60,6 +62,29 @@ struct ToolSchemaTests {
             let properties = Set(schema?["properties"]?.objectValue?.keys.map { $0 } ?? [])
             let required = Set(schema?["required"]?.arrayValue?.compactMap(\.stringValue) ?? [])
             #expect(properties == required, "\(tool["name"]?.stringValue ?? "")")
+        }
+    }
+
+    /// Structured answers: every object closed, every property required,
+    /// and few enough nullable fields for the API.
+    @Test func outputSchemasAreStrict() {
+        for (name, schema) in [("review", EngineeringReview.schema), ("datasheet", DatasheetReader.schema)] {
+            var unions = 0
+            func walk(_ value: JSONValue, path: String) {
+                guard case .object(let object) = value else {
+                    if case .array(let items) = value { items.forEach { walk($0, path: path) } }
+                    return
+                }
+                if object["type"]?.arrayValue != nil { unions += 1 }
+                if let properties = object["properties"]?.objectValue {
+                    #expect(object["additionalProperties"] == .bool(false), "\(path)")
+                    let required = Set(object["required"]?.arrayValue?.compactMap(\.stringValue) ?? [])
+                    #expect(Set(properties.keys) == required, "\(path)")
+                }
+                for (key, child) in object { walk(child, path: "\(path).\(key)") }
+            }
+            walk(schema, path: name)
+            #expect(unions <= 16, "\(name)")
         }
     }
 

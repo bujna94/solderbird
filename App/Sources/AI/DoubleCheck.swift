@@ -8,10 +8,26 @@ extension EditorModel {
     func doubleCheck(
         _ design: Design,
         designer: CircuitDesigner,
+        request: String?,
         onEvent: @escaping @Sendable (ClaudeStreamEvent) -> Void,
         routingProgress: @escaping @Sendable (String) -> Void
     ) async throws -> (design: Design, check: DoubleCheck) {
-        try await DoubleCheck.run(design, revise: Self.revise(with: designer, onEvent: onEvent), status: pipelineStatus, routingProgress: routingProgress)
+        try await DoubleCheck.run(design, revise: Self.revise(with: designer, onEvent: onEvent), review: Self.review(with: designer, request: request, onEvent: onEvent), status: pipelineStatus, routingProgress: routingProgress)
+    }
+
+    /// The engineering review after the checks: the datasheets of chips the
+    /// library doesn't know yet are read first, once each.
+    nonisolated static func review(with designer: CircuitDesigner, request: String?, onEvent: @escaping @Sendable (ClaudeStreamEvent) -> Void) -> DoubleCheck.Review {
+        { design, checks, status in
+            let reader = DatasheetReader(client: designer.client, model: designer.model, library: designer.library)
+            let read = try await reader.read(design) { status(PipelineStatus($0)) }
+            if !read.read.isEmpty || !read.problems.isEmpty {
+                status(PipelineStatus("Engineering review…", detail: "Checking the board against the datasheets"))
+            }
+            let reviewer = EngineeringReview(client: designer.client, model: designer.model, library: designer.library)
+            let (result, usage) = try await reviewer.review(design, request: request, checks: checks, onEvent: onEvent)
+            return DoubleCheck.ReviewPass(result: result, usage: read.usage + usage, datasheetsRead: read.read, datasheetProblems: read.problems)
+        }
     }
 
     /// How the pipelines ask `designer` for a change.

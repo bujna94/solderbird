@@ -35,8 +35,9 @@ public final class PartLibrary: Sendable {
     private let thermalViaIndex = Mutex<[String: Int]?>(nil)
     /// Curated parts by part number, then extended ones, built on first use.
     private let byMPN = Mutex<[String: Int]?>(nil)
-    /// What datasheets say about parts, by KiCad symbol.
-    private let knowledgeBySymbol: [String: ComponentKnowledge]
+    /// What datasheets say about parts, by KiCad symbol: shipped, and read
+    /// in the app since (`learn`).
+    private let knowledgeBySymbol: Mutex<[String: ComponentKnowledge]>
 
     /// A library of `parts`, all curated.
     public convenience init(parts: [LibraryPart], meshDirectory: URL? = nil) {
@@ -60,17 +61,27 @@ public final class PartLibrary: Sendable {
         for record in knowledge {
             for symbol in record.symbols where knowledgeBySymbol[symbol] == nil { knowledgeBySymbol[symbol] = record }
         }
-        self.knowledgeBySymbol = knowledgeBySymbol
+        self.knowledgeBySymbol = Mutex(knowledgeBySymbol)
     }
 
     /// What the datasheet says about parts drawn with `symbol`, when it's
     /// been gathered.
     public func knowledge(forSymbol symbol: String?) -> ComponentKnowledge? {
-        symbol.flatMap { knowledgeBySymbol[$0] }
+        guard let symbol else { return nil }
+        return knowledgeBySymbol.withLock { $0[symbol] }
     }
 
     /// Every part's datasheet knowledge, by KiCad symbol.
-    public var knowledge: [String: ComponentKnowledge] { knowledgeBySymbol }
+    public var knowledge: [String: ComponentKnowledge] { knowledgeBySymbol.withLock { $0 } }
+
+    /// Adds knowledge read from datasheets in the app. What shipped stays.
+    public func learn(_ records: [ComponentKnowledge]) {
+        knowledgeBySymbol.withLock { known in
+            for record in records {
+                for symbol in record.symbols where known[symbol] == nil { known[symbol] = record }
+            }
+        }
+    }
 
     private var index: SearchIndex {
         searchIndex.withLock { index in

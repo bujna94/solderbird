@@ -88,6 +88,81 @@ public struct DoubleCheck: Sendable {
     /// Each round of fixing, for the reply's log.
     public var rounds: [Round] = []
 
+    // The engineering review, after the checks.
+
+    /// Whether it ran.
+    public var reviewed = false
+    /// What it found to fix the first time, and what a second look after
+    /// the fixing still finds (or, the fix not kept, the same).
+    public var reviewFound: [EngineeringReview.Finding] = []
+    public var reviewLeft: [EngineeringReview.Finding] = []
+    /// Its fixing made other problems, so it was undone.
+    public var reviewFixUndone = false
+    /// What depends on the user.
+    public var decisions: [EngineeringReview.Finding] = []
+    /// The checks' findings it says are wrong for this board, left out of
+    /// `remaining`.
+    public var falseAlarms: [EngineeringReview.FalseAlarm] = []
+    public var datasheetsRead: [String] = []
+    public var datasheetProblems: [String] = []
+    /// Why it couldn't finish (the network, its service).
+    public var reviewStoppedEarly: String?
+    var reviewLog: [String] = []
+
+    /// The engineering review: reads the datasheets not read yet, then
+    /// reviews the board with the checks' findings.
+    public typealias Review = @Sendable (Design, [String], @escaping @Sendable (PipelineStatus) -> Void) async throws -> ReviewPass
+
+    public struct ReviewPass: Sendable {
+        public var result: EngineeringReview.Result
+        public var usage: ClaudeUsage
+        public var datasheetsRead: [String]
+        public var datasheetProblems: [String]
+
+        public init(result: EngineeringReview.Result, usage: ClaudeUsage = ClaudeUsage(), datasheetsRead: [String] = [], datasheetProblems: [String] = []) {
+            self.result = result
+            self.usage = usage
+            self.datasheetsRead = datasheetsRead
+            self.datasheetProblems = datasheetProblems
+        }
+    }
+
+    /// What the review leaves for the user, for the conversation: problems
+    /// it couldn't fix, choices, checks it overruled, datasheets unread.
+    public var reviewMessages: [String] {
+        reviewLeft.map(\.text)
+            + decisions.map { "Your call: \($0.text)" }
+            + falseAlarms.map { "Not a problem: \($0.check) \($0.why)" }
+            + datasheetProblems
+    }
+
+    private var reviewOutcome: String? {
+        guard reviewed || reviewStoppedEarly != nil else { return nil }
+        var text: String
+        if let reviewStoppedEarly, !reviewed {
+            text = "The engineering review couldn't run: \(reviewStoppedEarly)."
+        } else if reviewFound.isEmpty {
+            text = reviewLeft.isEmpty ? "Engineering review: no problems." : "Engineering review: \(Self.count(reviewLeft.count, "problem")), listed below."
+        } else if reviewFixUndone {
+            text = "Engineering review: found \(Self.count(reviewFound.count, "problem")), listed below; fixing them made other problems, so that was undone."
+        } else if reviewLeft.isEmpty {
+            text = "Engineering review: found and fixed \(Self.count(reviewFound.count, "problem"))."
+        } else {
+            text = "Engineering review: fixed the \(Self.count(reviewFound.count, "problem")) it found; a second look finds \(reviewLeft.count) more, listed below."
+        }
+        if reviewed, let reviewStoppedEarly { text += " It couldn't finish: \(reviewStoppedEarly)." }
+        if !datasheetsRead.isEmpty { text += " It read the datasheet\(datasheetsRead.count == 1 ? "" : "s") of \(Self.list(datasheetsRead))." }
+        return text
+    }
+
+    static func count(_ number: Int, _ noun: String) -> String {
+        number == 1 ? "1 \(noun)" : "\(number) \(noun)s"
+    }
+
+    static func list(_ items: [String]) -> String {
+        items.count <= 1 ? items.joined() : items.dropLast().joined(separator: ", ") + " and " + items.last!
+    }
+
     public struct Round: Sendable {
         /// What the checks found going in.
         public var findings: [String]
@@ -102,8 +177,7 @@ public struct DoubleCheck: Sendable {
 
     /// The rounds, for the reply's log.
     public var log: String {
-        guard !found.isEmpty else { return "Double-check: no problems." }
-        var lines = ["Double-check: \(found.count) found, \(remaining.count) left."]
+        var lines = [found.isEmpty ? "Double-check: no problems." : "Double-check: \(found.count) found, \(remaining.count) left."]
         for (index, round) in rounds.enumerated() {
             var line = "Round \(index + 1): \(round.findings.count) going in; AI \(Self.duration(round.aiSeconds)), \(round.usage.inputTokens) in / \(round.usage.outputTokens) out tokens"
             if round.routingSeconds > 0 { line += "; routing \(Self.duration(round.routingSeconds))" }
@@ -113,6 +187,7 @@ public struct DoubleCheck: Sendable {
             if round.findings.count > 15 { lines.append("  - … \(round.findings.count - 15) more") }
         }
         if let stoppedEarly { lines.append("Stopped early: \(stoppedEarly)") }
+        lines += reviewLog
         return lines.joined(separator: "\n")
     }
 
@@ -129,16 +204,26 @@ public struct DoubleCheck: Sendable {
 
     /// For the footnote under the AI's reply.
     public var summary: String {
-        let text = outcome
-        guard !changes.isEmpty else { return text }
-        let shown = changes.count > 4 ? changes.prefix(3) + ["\(changes.count - 3) more changes"] : changes[...]
-        let list = shown.count == 1 ? shown[0] : shown.dropLast().joined(separator: ", ") + " and " + shown.last!
-        return text + " Doing so, it " + list + "."
+        var text = outcome
+        if !changes.isEmpty {
+            let shown = changes.count > 4 ? changes.prefix(3) + ["\(changes.count - 3) more changes"] : changes[...]
+            text += " Doing so, it " + Self.list(Array(shown)) + "."
+        }
+        if let reviewOutcome { text += "\n" + reviewOutcome }
+        return text
     }
+
+    /// The checks' findings the review overruled.
+    public var dismissed = 0
 
     private var outcome: String {
         if found.isEmpty { return "Double-checked: no problems found." }
-        let fixed = found.count - remaining.count
+        let fixed = found.count - remaining.count - dismissed
+        if dismissed > 0, remaining.isEmpty {
+            return fixed > 0
+                ? "Double-checked: fixed \(Self.count(fixed, "problem")) the checks found; the review says the other \(dismissed == 1 ? "isn't one" : "\(dismissed) aren't problems")."
+                : "Double-checked: the review says what the checks found \(dismissed == 1 ? "isn't a problem" : "aren't problems") on this board."
+        }
         if stoppedEarly != nil {
             return "Double-checked: fixed \(max(fixed, 0)) of \(found.count) problems the checks found, then the AI couldn't be reached. Ask it to fix the rest when you like."
         }
@@ -163,6 +248,7 @@ public struct DoubleCheck: Sendable {
     public static func run(
         _ design: Design,
         revise: Revise,
+        review: Review? = nil,
         status: @escaping @Sendable (PipelineStatus) -> Void,
         routingProgress: @escaping @Sendable (String) -> Void
     ) async throws -> (design: Design, check: DoubleCheck) {
@@ -233,11 +319,101 @@ public struct DoubleCheck: Sendable {
             let final = current
             findings = await Task.detached { DesignReview.findings(in: final) }.value
         }
+        if let review {
+            (current, findings) = try await check.review(current, findings: findings, review: review, revise: revise, status: status, routingProgress: routingProgress)
+        }
+
         let final = current
         check.shorts = await Task.detached { final.shorts.count }.value
-        check.remaining = findings
+        check.remaining = findings.filter { finding in !check.falseAlarms.contains { Self.same($0.check, finding) } }
+        check.dismissed = findings.count - check.remaining.count
         check.changes = Self.partChanges(from: design, to: current)
         return (current, check)
+    }
+
+    /// The engineering review of the checked board: what it finds to fix
+    /// goes to the AI once, and a second look says what's left. The fix is
+    /// kept only if the checks find no more than before.
+    mutating func review(
+        _ design: Design,
+        findings: [String],
+        review: Review,
+        revise: Revise,
+        status: @escaping @Sendable (PipelineStatus) -> Void,
+        routingProgress: @escaping @Sendable (String) -> Void
+    ) async throws -> (Design, [String]) {
+        var current = design, findings = findings
+        let clock = ContinuousClock()
+        func absorb(_ pass: ReviewPass, _ label: String, since start: ContinuousClock.Instant) {
+            reviewed = true
+            usage = usage + pass.usage
+            datasheetsRead += pass.datasheetsRead
+            datasheetProblems += pass.datasheetProblems
+            reviewLog.append("\(label): \(Self.duration(Self.seconds(clock.now - start))), \(pass.usage.inputTokens) in / \(pass.usage.outputTokens) out tokens; \(pass.result.fixes.count) to fix, \(pass.result.decisions.count) to decide, \(pass.result.falseAlarms.count) false alarms")
+            if !pass.datasheetsRead.isEmpty { reviewLog.append("  read: \(pass.datasheetsRead.joined(separator: ", "))") }
+            reviewLog += pass.datasheetProblems.map { "  - \($0)" }
+            reviewLog += pass.result.findings.map { "  - [\($0.severity.rawValue)] \($0.text)" }
+            reviewLog += pass.result.falseAlarms.map { "  - [false alarm] \($0.check) \($0.why)" }
+        }
+        do {
+            status(PipelineStatus("Engineering review…", detail: "Checking the board against the datasheets"))
+            var started = clock.now
+            var pass = try await review(current, findings, status)
+            absorb(pass, "Engineering review", since: started)
+            reviewFound = pass.result.fixes
+            reviewLeft = pass.result.fixes
+            if !pass.result.fixes.isEmpty {
+                status(PipelineStatus("Fixing what the review found…", detail: Self.count(pass.result.fixes.count, "problem")))
+                started = clock.now
+                let (revised, fixUsage) = try await revise(current, EngineeringReview.request(for: pass.result.fixes))
+                usage = usage + fixUsage
+                var line = "Review fix: AI \(Self.duration(Self.seconds(clock.now - started))), \(fixUsage.inputTokens) in / \(fixUsage.outputTokens) out tokens"
+                try Task.checkCancellation()
+                var fixed = revised
+                if fixed.clearCopper(invalidatedSince: current) && !fixed.nets.isEmpty {
+                    status(PipelineStatus("Routing the fixes…"))
+                    let routed = clock.now
+                    let routing = await Routing.route(fixed, progress: routingProgress)
+                    line += "; routing \(Self.duration(Self.seconds(clock.now - routed)))"
+                    try Task.checkCancellation()
+                    if !routing.cancelled { fixed = routing.design }
+                }
+                let (before, after) = (current, fixed)
+                let (afterFindings, shortsBefore, shortsAfter) = await Task.detached {
+                    (DesignReview.findings(in: after), before.shorts.count, after.shorts.count)
+                }.value
+                let kept = afterFindings.count <= findings.count && shortsAfter <= shortsBefore
+                reviewLog.append(line + "; checks find \(afterFindings.count) (were \(findings.count)), \(kept ? "kept" : "undone")")
+                if kept {
+                    current = fixed
+                    findings = afterFindings
+                    status(PipelineStatus("Checking the review's fixes…"))
+                    started = clock.now
+                    pass = try await review(current, findings, status)
+                    absorb(pass, "Second look", since: started)
+                    reviewLeft = pass.result.fixes
+                } else {
+                    reviewFixUndone = true
+                }
+            }
+            decisions = pass.result.decisions
+            falseAlarms = pass.result.falseAlarms
+        } catch {
+            try Task.checkCancellation()
+            if error is CancellationError { throw error }
+            reviewStoppedEarly = error.localizedDescription
+            reviewLog.append("Review stopped: \(error.localizedDescription)")
+        }
+        return (current, findings)
+    }
+
+    /// The same finding, as the review quoted it.
+    static func same(_ quoted: String, _ finding: String) -> Bool {
+        func plain(_ text: String) -> String {
+            text.trimmingCharacters(in: CharacterSet(charactersIn: " .\"“”\n")).lowercased()
+        }
+        let (a, b) = (plain(quoted), plain(finding))
+        return !a.isEmpty && (a == b || a.contains(b) || b.contains(a))
     }
 
     static func seconds(_ duration: Duration) -> Double {
@@ -301,6 +477,7 @@ public enum StartPipeline {
         _ design: Design,
         complete: Complete,
         revise: DoubleCheck.Revise,
+        review: DoubleCheck.Review? = nil,
         status: @escaping @Sendable (PipelineStatus) -> Void,
         routingProgress: @escaping @Sendable (String) -> Void,
         wired: (@Sendable (Design, CircuitResult) -> Void)? = nil
@@ -334,7 +511,7 @@ public enum StartPipeline {
         // user set stays, and so does a board with parts the user placed.
         if completed.intent.boardSize == nil, completed.parts.allSatisfy({ $0.origin == .ai }) { completed.trimEmptyMargins() }
 
-        var (checked, check) = try await DoubleCheck.run(completed, revise: revise, status: status, routingProgress: routingProgress)
+        var (checked, check) = try await DoubleCheck.run(completed, revise: revise, review: review, status: status, routingProgress: routingProgress)
         // With the parts where they'll stay, each connector's pins get their
         // nets printed beside them.
         checked.labelConnectorPins()

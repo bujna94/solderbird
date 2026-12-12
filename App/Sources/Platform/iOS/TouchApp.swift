@@ -1,5 +1,6 @@
 import PCBAI
 import PCBCore
+import PCBLibrary
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -12,6 +13,11 @@ import UniformTypeIdentifiers
 @main
 struct TouchApp: App {
     @State private var store = DesignStore()
+
+    init() {
+        // Datasheets the AI read here before.
+        DatasheetReader.loadSaved(into: .builtIn)
+    }
 
     var body: some Scene {
         WindowGroup {

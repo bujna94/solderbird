@@ -1,4 +1,6 @@
+import PCBAI
 import PCBCore
+import PCBLibrary
 import SwiftUI
 
 @main
@@ -9,6 +11,8 @@ struct SimplePCBApp: App {
         // Start on a new design rather than an Open panel; where it's saved
         // is decided on the first Save.
         UserDefaults.standard.register(defaults: ["NSShowAppCentricOpenPanelInsteadOfUntitledFile": false])
+        // Datasheets the AI read here before.
+        DatasheetReader.loadSaved(into: .builtIn)
     }
 
     var body: some Scene {

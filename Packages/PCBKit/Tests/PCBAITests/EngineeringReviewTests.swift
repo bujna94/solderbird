@@ -1,0 +1,211 @@
+import CoreGraphics
+import CoreText
+import Foundation
+import PCBCore
+import PCBLibrary
+import Synchronization
+import Testing
+@testable import PCBAI
+
+/// The engineering review after the checks, and the datasheets read for it.
+struct EngineeringReviewTests {
+    let wired = try! BoardTextToolTests().wiredBoard()
+
+    func finding(_ problem: String, _ severity: EngineeringReview.Finding.Severity = .fix) -> EngineeringReview.Finding {
+        EngineeringReview.Finding(severity: severity, parts: ["U1"], problem: problem, fix: "Change it.", basis: "datasheet p. 1")
+    }
+
+    /// Passes handed out in turn, and the checks each was given.
+    final class Reviews: Sendable {
+        let passes: Mutex<[EngineeringReview.Result]>
+        let seen = Mutex<[[String]]>([])
+        init(_ passes: [EngineeringReview.Result]) { self.passes = Mutex(passes) }
+        var review: DoubleCheck.Review {
+            { _, checks, _ in
+                self.seen.withLock { $0.append(checks) }
+                return DoubleCheck.ReviewPass(result: self.passes.withLock { $0.isEmpty ? EngineeringReview.Result() : $0.removeFirst() })
+            }
+        }
+    }
+
+    /// What the review finds goes to the AI; a second look finds it fixed.
+    @Test func whatTheReviewFindsIsFixedAndLookedAtAgain() async throws {
+        let reviews = Reviews([
+            EngineeringReview.Result(findings: [finding("EN2 is tied low, so the charger ignores ILIM."), finding("Which battery?", .decide)]),
+            EngineeringReview.Result(findings: [finding("Which battery?", .decide)]),
+        ])
+        let asked = Mutex<[String]>([])
+        let (design, check) = try await DoubleCheck.run(
+            wired,
+            revise: { design, request in
+                asked.withLock { $0.append(request) }
+                var moved = design
+                moved.parts[0].placement.position = .mm(31, 15)
+                return (moved, ClaudeUsage())
+            },
+            review: reviews.review,
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        let fromReview = asked.withLock { $0 }.filter { $0.hasPrefix("An engineering review") }
+        #expect(fromReview.count == 1)
+        #expect(fromReview.first?.contains("EN2 is tied low") == true)
+        #expect(fromReview.first?.contains("Which battery") == false, "a choice isn't the AI's to fix")
+        #expect(design.parts[0].placement.position == .mm(31, 15))
+        #expect(check.reviewFound.count == 1 && check.reviewLeft.isEmpty)
+        #expect(check.summary.contains("Engineering review: found and fixed 1 problem."), "\(check.summary)")
+        #expect(check.reviewMessages == ["Your call: U1: Which battery? Change it. (datasheet p. 1)"])
+        #expect(check.log.contains("Second look"))
+    }
+
+    /// A fix that makes the checks find more is undone, and what the
+    /// review found is listed for the user.
+    @Test func aFixThatMakesProblemsIsUndone() async throws {
+        let reviews = Reviews([EngineeringReview.Result(findings: [finding("Wrong value.")])])
+        let (design, check) = try await DoubleCheck.run(
+            wired,
+            revise: { design, _ in
+                var broken = design
+                broken.parts[0].placement.position = .mm(500, 500)
+                return (broken, ClaudeUsage())
+            },
+            review: reviews.review,
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(design.parts[0].placement.position == wired.parts[0].placement.position)
+        #expect(check.reviewFixUndone && check.reviewLeft.count == 1)
+        #expect(check.summary.contains("so that was undone"), "\(check.summary)")
+        #expect(reviews.seen.withLock { $0.count } == 1, "no second look at a fix that wasn't kept")
+    }
+
+    /// A check's finding the review says is wrong for the board isn't left
+    /// in red, and the user hears why.
+    @Test func aFalseAlarmLeavesTheProblems() async throws {
+        var design = wired
+        design.parts[0].placement.position = .mm(500, 500)
+        let alarm = DesignReview.findings(in: design).first { $0.contains("board edge") }
+        let quoted = try #require(alarm)
+        let reviews = Reviews([EngineeringReview.Result(falseAlarms: [EngineeringReview.FalseAlarm(check: quoted, why: "It's meant to hang over.")])])
+        let (_, check) = try await DoubleCheck.run(
+            design,
+            revise: { design, _ in (design, ClaudeUsage()) },
+            review: reviews.review,
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(!check.remaining.contains(quoted))
+        #expect(check.dismissed >= 1)
+        #expect(check.reviewMessages.contains { $0.hasPrefix("Not a problem: \(quoted)") })
+    }
+
+    /// The review couldn't be reached: the board stands, and the footnote
+    /// says the review didn't run.
+    @Test func aReviewThatFailsLeavesTheBoard() async throws {
+        let (design, check) = try await DoubleCheck.run(
+            wired,
+            revise: { design, _ in (design, ClaudeUsage()) },
+            review: { _, _, _ in throw ClaudeError.overloaded },
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(design.parts == wired.parts)
+        #expect(check.summary.contains("The engineering review couldn't run"), "\(check.summary)")
+    }
+
+    // MARK: Datasheets
+
+    /// A client that answers every request with `text`, and keeps what it
+    /// was sent.
+    final class Answering: AIClient {
+        let text: String
+        let sent = Mutex<[ClaudeRequest]>([])
+        init(_ text: String) { self.text = text }
+        func send(_ request: ClaudeRequest, onEvent: (@Sendable (ClaudeStreamEvent) -> Void)?) async throws -> ClaudeMessage {
+            sent.withLock { $0.append(request) }
+            return ClaudeMessage(id: "m", model: request.model.id, content: [ContentBlock(raw: ["type": "text", "text": .string(text)])], stopReason: "end_turn", usage: ClaudeUsage(inputTokens: 1_000, outputTokens: 100))
+        }
+    }
+
+    /// A PDF whose one page says `text`, many times over.
+    static func pdf(_ text: String) -> Data {
+        let data = NSMutableData()
+        var box = CGRect(x: 0, y: 0, width: 612, height: 792)
+        let consumer = CGDataConsumer(data: data)!
+        let context = CGContext(consumer: consumer, mediaBox: &box, nil)!
+        context.beginPDFPage(nil)
+        let font = CTFontCreateWithName("Helvetica" as CFString, 9, nil)
+        let line = NSAttributedString(string: text, attributes: [NSAttributedString.Key(kCTFontAttributeName as String): font])
+        for row in 0..<60 {
+            context.textPosition = CGPoint(x: 20, y: 20 + Double(row) * 12)
+            CTLineDraw(CTLineCreateWithAttributedString(line), context)
+        }
+        context.endPDFPage()
+        context.closePDF()
+        return data as Data
+    }
+
+    /// A chip the library knows nothing about has its datasheet read once:
+    /// the library learns it, a pin it says may be left open isn't called
+    /// floating, and it's kept for the next run.
+    @Test func readsAnUnknownChipsDatasheetOnce() async throws {
+        let library = PartLibrary(parts: MockNetworkTests.CircuitDesignerTests.library.parts)
+        var design = wired
+        let symbol = try #require(design.parts[0].library.symbol)
+        design.symbols[symbol]?.datasheet = "http://example.com/mcu.pdf"
+        #expect(DatasheetReader.unread(in: design, library: library).map(\.reference) == ["U1"])
+
+        let answer = """
+        {"part":"MCU","sources":[{"title":"MCU datasheet","url":"https://example.com/mcu.pdf","revision":"A"}],
+         "summary":"Decouple VDD.","supportParts":[],"layout":[],
+         "pinNotes":[{"pin":"IO0","note":"May be left open.","cite":"p. 1","mayLeaveOpen":true}],"mistakes":[]}
+        """
+        let client = Answering(answer)
+        let fetched = Mutex<[URL]>([])
+        let folder = FileManager.default.temporaryDirectory.appending(path: "datasheets-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var reader = DatasheetReader(client: client, model: .sonnet55, library: library, directory: folder)
+        reader.download = { url in
+            fetched.withLock { $0.append(url) }
+            return Self.pdf("VDD supply 3.3 V. IO0 may be left unconnected. ")
+        }
+        let outcome = try await reader.read(design)
+        #expect(outcome.read == ["U1 (\(design.parts[0].mpn ?? design.parts[0].value ?? "mcu"))"] || outcome.read.count == 1, "\(outcome.read) \(outcome.problems)")
+        #expect(fetched.withLock { $0 } == [URL(string: "https://example.com/mcu.pdf")!], "plain http goes as https")
+        let prompt = client.sent.withLock { $0.first?.messages.first?["content"]?.stringValue } ?? ""
+        #expect(prompt.contains("--- page 1 ---") && prompt.contains("IO0 may be left"))
+        #expect(library.knowledge(forSymbol: symbol)?.openPins == ["IO0"])
+        #expect(DatasheetReader.unread(in: design, library: library).isEmpty, "read once")
+
+        let later = PartLibrary(parts: MockNetworkTests.CircuitDesignerTests.library.parts)
+        DatasheetReader.loadSaved(into: later, from: folder)
+        #expect(later.knowledge(forSymbol: symbol)?.summary == "Decouple VDD.")
+    }
+
+    /// A link that isn't a PDF is a problem listed, not a failure.
+    @Test func aDatasheetThatIsntAPDFIsListed() async throws {
+        let library = PartLibrary(parts: MockNetworkTests.CircuitDesignerTests.library.parts)
+        var design = wired
+        let symbol = try #require(design.parts[0].library.symbol)
+        design.symbols[symbol]?.datasheet = "https://example.com/page-\(UUID().uuidString)"
+        var reader = DatasheetReader(client: Answering("{}"), model: .sonnet55, library: library, directory: nil)
+        reader.download = { _ in Data("<html>".utf8) }
+        let outcome = try await reader.read(design)
+        #expect(outcome.read.isEmpty && outcome.problems.count == 1)
+        #expect(outcome.problems.first?.contains("doesn't lead to a PDF") == true)
+        DatasheetReader.failed.withLock { _ = $0.remove(symbol) }
+    }
+
+    /// The review's brief: the board, what was asked, what the checks find.
+    @Test func theReviewSeesTheRequestAndTheChecks() async throws {
+        let client = Answering(#"{"findings":[],"falseAlarms":[]}"#)
+        let reviewer = EngineeringReview(client: client, model: .sonnet55, library: MockNetworkTests.CircuitDesignerTests.library)
+        let (result, _) = try await reviewer.review(wired, request: "Add a buzzer", checks: ["U1 is too far from C1."])
+        #expect(result.findings.isEmpty)
+        let request = try #require(client.sent.withLock { $0.first })
+        let brief = request.messages.first?["content"]?.stringValue ?? ""
+        #expect(brief.contains("Parts on the board") && brief.contains("Add a buzzer") && brief.contains("U1 is too far from C1."))
+        #expect(brief.contains("No datasheet notes for: U1"))
+        #expect(request.outputSchema == EngineeringReview.schema)
+    }
+}

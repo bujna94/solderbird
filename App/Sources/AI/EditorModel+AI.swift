@@ -201,7 +201,7 @@ extension EditorModel {
                 var check = DoubleCheck()
                 if changed != original {
                     let checked = clock.now
-                    (changed, check) = try await doubleCheck(changed, designer: designer, onEvent: progress, routingProgress: routingProgress)
+                    (changed, check) = try await doubleCheck(changed, designer: designer, request: text, onEvent: progress, routingProgress: routingProgress)
                     log.append("Double-check: \(DoubleCheck.duration(Self.seconds(clock.now - checked))), \(Self.formatCost(check.usage, model))")
                     log.append(check.log)
                 }
@@ -226,6 +226,9 @@ extension EditorModel {
                 if let shorts = check.shortsMessage { say(.problem, shorts) }
                 for problem in check.remaining.prefix(6) {
                     say(.problem, problem)
+                }
+                for message in check.reviewMessages.prefix(8) {
+                    say(.problem, message)
                 }
             } catch {
                 self?.finish(job, failedWith: error)

@@ -47,6 +47,7 @@ extension EditorModel {
                     original,
                     complete: { design in try await designer.complete(design, onEvent: progress) },
                     revise: Self.revise(with: designer, onEvent: progress),
+                    review: Self.review(with: designer, request: nil, onEvent: progress),
                     status: status,
                     routingProgress: routingProgress,
                     wired: wired
@@ -77,6 +78,9 @@ extension EditorModel {
                 if let shorts = check.shortsMessage { say(.problem, shorts) }
                 for problem in check.remaining.prefix(6) {
                     say(.problem, problem)
+                }
+                for message in check.reviewMessages.prefix(8) {
+                    say(.problem, message)
                 }
             } catch let asked as CircuitQuestions {
                 self?.ask(asked, job: job, from: original, model: model)
