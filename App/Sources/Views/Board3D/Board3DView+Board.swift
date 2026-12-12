@@ -68,12 +68,16 @@ extension Board3DView {
                 connections: broken.connections,
                 busy: activity == RepairPill.busyTitle,
                 blocked: activity != nil,
+                compact: pillDock != nil,
                 repair: { editor.repair(broken) },
                 dismiss: { dismissedRepair = broken.nets }
             )
             .fixedSize()
             .onGeometryChange(for: CGSize.self) { $0.size } action: { pillSize = $0 }
-            .position(pillCenter(above: anchor, in: size))
+            .position(pillDock.map { dock in
+                let frame = dock.frame(for: pillSize, width: size.width)
+                return CGPoint(x: frame.midX, y: frame.midY)
+            } ?? pillCenter(above: anchor, in: size))
             .transition(.opacity)
         }
     }

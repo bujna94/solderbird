@@ -15,6 +15,8 @@ struct Board3DView: View {
     let editor: EditorModel
     /// Where the cards and toolbar cover the view.
     var insets = EdgeInsets()
+    /// On iPhone and iPad, where the re-route pill sits.
+    var pillDock: PillDock?
     @State var scene: Board3DScene?
     @State private var cameraEntity: PerspectiveCamera?
     @State var camera: OrbitCamera?

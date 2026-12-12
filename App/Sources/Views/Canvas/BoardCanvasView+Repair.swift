@@ -44,6 +44,7 @@ extension BoardCanvasView {
             connections: broken.connections,
             busy: activity == RepairPill.busyTitle,
             blocked: activity != nil,
+            compact: pillDock != nil,
             repair: { [weak editor] in editor?.repair(broken) },
             dismiss: { [weak self] in
                 self?.dismissedRepair = broken.nets
@@ -60,6 +61,10 @@ extension BoardCanvasView {
             repairPill = host
         }
         let size = host.fittingSize
+        if let pillDock {
+            place(host, pillDock.frame(for: size, width: bounds.width))
+            return
+        }
         let low = viewPoint(anchor.min), high = viewPoint(anchor.max)
         let margin: CGFloat = 4, gap: CGFloat = 4
         var y = high.y + gap
@@ -120,6 +125,28 @@ extension BoardCanvasView {
     }
 }
 
+/// Where the re-route pill sits on iPhone and iPad: centred just under the
+/// view switcher, clear of the Undo buttons, rather than beside the part.
+struct PillDock: Equatable {
+    /// The top of the pill's capsule, in the view.
+    var top: CGFloat
+    /// Where the open space between the cards starts and ends, from each side.
+    var leading: CGFloat
+    var trailing: CGFloat
+    /// What's covered at the start of that space (the Undo buttons).
+    var covered: CGFloat
+
+    /// The frame for a pill `size` big, shadow margin included, in a view
+    /// `width` wide.
+    func frame(for size: CGSize, width: CGFloat) -> CGRect {
+        let margin = RepairPill.margin
+        var x = (leading + width - trailing - size.width) / 2
+        x = min(x, width - trailing - size.width + margin)
+        x = max(x, leading + covered - margin)
+        return CGRect(x: x.rounded(), y: (top - margin).rounded(), width: size.width, height: size.height)
+    }
+}
+
 /// "3 connections broken · Re-route these 3".
 struct RepairPill: View, Equatable {
     static let busyTitle = "Re-routing…"
@@ -132,11 +159,13 @@ struct RepairPill: View, Equatable {
     let busy: Bool
     /// Another job is running.
     let blocked: Bool
+    /// Docked on a phone's narrow screen: the button just says "Re-route".
+    var compact = false
     let repair: () -> Void
     let dismiss: () -> Void
 
     nonisolated static func == (lhs: RepairPill, rhs: RepairPill) -> Bool {
-        lhs.connections == rhs.connections && lhs.busy == rhs.busy && lhs.blocked == rhs.blocked
+        lhs.connections == rhs.connections && lhs.busy == rhs.busy && lhs.blocked == rhs.blocked && lhs.compact == rhs.compact
     }
 
     private var title: String {
@@ -149,6 +178,7 @@ struct RepairPill: View, Equatable {
 
     private var action: String {
         if busy { return Self.busyTitle }
+        if compact { return connections == 0 ? "Remove" : "Re-route" }
         switch connections {
         case 0: return "Remove Them"
         case 1: return "Re-route It"

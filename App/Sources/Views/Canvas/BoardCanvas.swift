@@ -9,6 +9,7 @@ struct BoardCanvas {
     let editor: EditorModel
     /// Where the cards and toolbar cover the canvas.
     var insets = EdgeInsets()
+    var pillDock: PillDock?
 
     func makeView() -> BoardCanvasView {
         let view = BoardCanvasView()
@@ -26,6 +27,7 @@ struct BoardCanvas {
     func update(_ view: BoardCanvasView, coordinator: Coordinator) {
         view.design = editor.design
         view.fitInsets = PlatformEdgeInsets(top: insets.top, left: insets.leading, bottom: insets.bottom, right: insets.trailing)
+        view.pillDock = pillDock
         view.selection = editor.selection
         view.selectedTracks = editor.selectedTracks
         view.selectedVias = editor.selectedVias

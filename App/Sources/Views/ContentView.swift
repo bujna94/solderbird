@@ -277,6 +277,8 @@ struct EditorView: View {
     /// How far the view switcher and the controls along the bottom reach
     /// over the board, so it's fitted between them.
     @State private var topControlsHeight: CGFloat = 0
+    /// The notice under the view switcher, 0 when there's none.
+    @State private var noticeHeight: CGFloat = 0
     @State private var bottomControlsHeight: CGFloat = 0
     @Binding var sheetTab: SheetTab
     #if os(iOS)
@@ -292,7 +294,7 @@ struct EditorView: View {
         GeometryReader { proxy in
             let insets = boardInsets(top: proxy.safeAreaInsets.top, bottom: proxy.safeAreaInsets.bottom)
             ZStack {
-                canvas(insets: insets)
+                canvas(insets: insets, pillDock: pillDock(top: proxy.safeAreaInsets.top, insets: insets))
                     .ignoresSafeArea()
                 HStack(alignment: .top, spacing: Self.margin) {
                     if showsLibrary && !isCompact {
@@ -481,14 +483,30 @@ struct EditorView: View {
     }
     #endif
 
-    private func canvas(insets: EdgeInsets) -> some View {
+    /// On iPhone and iPad the re-route pill sits just under the view
+    /// switcher, a small gap below it, clear of the Undo buttons.
+    private func pillDock(top: CGFloat, insets: EdgeInsets) -> PillDock? {
+        #if os(iOS)
+        PillDock(
+            top: top + Theme.Spacing.tight + topControlsHeight + Theme.Spacing.small
+                + (noticeHeight > 0 ? noticeHeight + Theme.Spacing.small : 0),
+            leading: max(insets.leading, Self.margin),
+            trailing: max(insets.trailing, Self.margin),
+            covered: UndoButtons.width + Theme.Spacing.small
+        )
+        #else
+        nil
+        #endif
+    }
+
+    private func canvas(insets: EdgeInsets, pillDock: PillDock?) -> some View {
         ZStack {
             switch editor.viewMode {
             case .board2D:
-                BoardCanvas(editor: editor, insets: insets)
+                BoardCanvas(editor: editor, insets: insets, pillDock: pillDock)
                     .onDrop(of: [.plainText], delegate: LibraryDropOnCanvas(editor: editor, part: $draggedPart))
             case .board3D:
-                Board3DView(editor: editor, insets: insets)
+                Board3DView(editor: editor, insets: insets, pillDock: pillDock)
             case .schematic:
                 SchematicView(editor: editor, insets: insets)
             }
@@ -507,6 +525,7 @@ struct EditorView: View {
                     ViewModeSwitcher(editor: editor)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { topControlsHeight = $0 }
                     NoticeBanner(editor: editor, onOpen: conversationOpener)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { noticeHeight = $0 }
                 }
             }
             .overlay(alignment: .bottom) {
@@ -658,6 +677,8 @@ private struct FloatingCard<Content: View>: View {
 /// Undo and Redo, floating at the board's corner while there's something
 /// to undo or redo.
 private struct UndoButtons: View {
+    static let width: CGFloat = 40
+
     let editor: EditorModel
     /// Bumped when the undo stack changes, which isn't observable.
     @State private var changes = 0
@@ -672,7 +693,7 @@ private struct UndoButtons: View {
                 VStack(spacing: 0) {
                     Button { manager?.undo() } label: {
                         Image(systemName: "arrow.uturn.backward")
-                            .frame(width: 40, height: 38)
+                            .frame(width: Self.width, height: 38)
                             .contentShape(.rect)
                     }
                     .disabled(!canUndo)
@@ -680,7 +701,7 @@ private struct UndoButtons: View {
                     Divider().frame(width: 22)
                     Button { manager?.redo() } label: {
                         Image(systemName: "arrow.uturn.forward")
-                            .frame(width: 40, height: 38)
+                            .frame(width: Self.width, height: 38)
                             .contentShape(.rect)
                     }
                     .disabled(!canRedo)

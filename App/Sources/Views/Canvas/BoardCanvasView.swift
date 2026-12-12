@@ -134,6 +134,11 @@ final class BoardCanvasView: PlatformView {
     var holePill: PlatformHostingView<HolePill>?
     /// The broken connections the pill was hidden for.
     var dismissedRepair: Set<ID<Net>>?
+    /// On iPhone and iPad, where the re-route pill sits instead of beside
+    /// the part.
+    var pillDock: PillDock? {
+        didSet { if pillDock != oldValue { updateRepairPill() } }
+    }
     /// What the AI or the router is doing, if anything.
     var activity: String? { didSet { if activity != oldValue { needsDisplay = true } } }
 
