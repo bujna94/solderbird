@@ -48,6 +48,22 @@ public enum Routing {
         return (routed.design, routed.unrouted, dead.tracks.count + dead.vias.count, false, routed.tooLarge)
     }
 
+    /// The nets with connections still to make.
+    public static func unroutedNets(_ design: Design) -> Set<ID<Net>> {
+        let checker = DesignRuleChecker(profile: FabProfile.presets.first { $0.id == design.board.fabProfileID })
+        return Set(checker.ratsnest(for: design).map(\.net))
+    }
+
+    /// Routes the whole board again: the router's own tracks and vias come
+    /// up (the user's and locked ones stay) and every connection is routed
+    /// afresh. For when copper laid earlier boxes in the last few.
+    public static func routeAgain(_ design: Design, progress: (@Sendable (String) -> Void)? = nil) async -> (design: Design, unrouted: Int, cancelled: Bool, tooLarge: Bool) {
+        var lifted = design
+        lifted.tracks.removeAll { $0.origin == .ai && !$0.locked }
+        lifted.vias.removeAll { $0.origin == .ai && !$0.locked }
+        return await route(lifted, progress: progress)
+    }
+
     public static let tooLargeMessage = "The board is too large for the autorouter (it handles up to about 490 × 490 mm on four layers). Route it by hand, or split it into smaller boards."
 
     public static func describe(_ progress: Autorouter.Progress) -> String {
@@ -108,6 +124,9 @@ public struct DoubleCheck: Sendable {
     /// Why it couldn't finish (the network, its service).
     public var reviewStoppedEarly: String?
     var reviewLog: [String] = []
+    /// Connections that didn't fit were routed again, the whole board if
+    /// need be.
+    public var routedAgain = false
 
     /// The engineering review: reads the datasheets not read yet, then
     /// reviews the board with the checks' findings.
@@ -334,6 +353,16 @@ public struct DoubleCheck: Sendable {
             (current, findings) = try await check.review(current, findings: findings, review: review, revise: revise, status: status, routingProgress: routingProgress)
         }
 
+        // The router keeps the copper it laid before, which can box in the
+        // last few connections: route them, then the whole board, again.
+        if let again = try await Self.routeAgain(current, findings: findings, status: status, routingProgress: routingProgress) {
+            check.reviewLog.append(again.log)
+            if again.kept {
+                check.routedAgain = true
+                (current, findings) = (again.design, again.findings)
+            }
+        }
+
         let final = current
         check.shorts = await Task.detached { final.shorts.count }.value
         check.remaining = findings.filter { finding in !check.falseAlarms.contains { Self.same($0.check, finding) } }
@@ -449,6 +478,50 @@ public struct DoubleCheck: Sendable {
             reviewLog.append("Review stopped: \(error.localizedDescription)")
         }
         return (current, findings)
+    }
+
+    /// `design` with its unrouted connections routed again: first just
+    /// their nets, loose ends lifted; then, if some still don't fit, the
+    /// whole board. Kept only when the checks find less and no more shorts.
+    /// nil when everything is routed.
+    static func routeAgain(_ design: Design, findings: [String], status: @Sendable (PipelineStatus) -> Void, routingProgress: @escaping @Sendable (String) -> Void) async throws -> (design: Design, findings: [String], kept: Bool, log: String)? {
+        let nets = await Task.detached { [design] in Routing.unroutedNets(design) }.value
+        guard !nets.isEmpty else { return nil }
+        let clock = ContinuousClock(), started = clock.now
+        let shortsBefore = await Task.detached { [design] in design.shorts.count }.value
+        func judge(_ candidate: Design) async -> (findings: [String], better: Bool, unrouted: Bool) {
+            let (found, shorts, left) = await Task.detached {
+                (DesignReview.findings(in: candidate), candidate.shorts.count, !Routing.unroutedNets(candidate).isEmpty)
+            }.value
+            return (found, found.count < findings.count && shorts <= shortsBefore, left)
+        }
+        status(PipelineStatus("Routing what didn't fit…", detail: count(nets.count, "net")))
+        var best: (design: Design, findings: [String])?
+        var how = ""
+        let rerouted = await Routing.reroute(design, nets: nets, progress: routingProgress)
+        try Task.checkCancellation()
+        var stillUnrouted = true
+        if !rerouted.cancelled {
+            let judged = await judge(rerouted.design)
+            stillUnrouted = judged.unrouted
+            if judged.better { (best, how) = ((rerouted.design, judged.findings), "those nets") }
+        }
+        if stillUnrouted {
+            status(PipelineStatus("Routing the whole board again…", detail: "Some connections are boxed in"))
+            let again = await Routing.routeAgain(best?.design ?? design, progress: routingProgress)
+            try Task.checkCancellation()
+            if !again.cancelled {
+                let judged = await judge(again.design)
+                if judged.better, judged.findings.count < (best?.findings.count ?? findings.count) {
+                    (best, how) = ((again.design, judged.findings), how.isEmpty ? "the whole board" : "those nets, then the whole board")
+                }
+            }
+        }
+        let took = duration(seconds(clock.now - started))
+        guard let best else {
+            return (design, findings, false, "Routing again (\(count(nets.count, "unrouted net"))): \(took); no better, left as it was")
+        }
+        return (best.design, best.findings, true, "Routed \(how) again: \(took); \(findings.count) → \(best.findings.count) problems")
     }
 
     /// `design` with the tracks and vias that short lifted and routed

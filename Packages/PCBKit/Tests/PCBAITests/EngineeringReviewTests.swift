@@ -132,6 +132,30 @@ struct EngineeringReviewTests {
         #expect(check.log.contains("Shorts rerouted first"))
     }
 
+    /// Copper the router laid earlier boxing in a connector: routing those
+    /// nets alone can't get out, so the whole board is routed again.
+    @Test func boxedInConnectionsGetTheWholeBoardRoutedAgain() async throws {
+        var design = wired
+        let bottom = CopperLayer.bottom(of: design.board.stackup)
+        let box = Rect.bounding([.mm(4, 7), .mm(16, 23)])!
+        let corners = [box.min, Point(x: box.max.x, y: box.min.y), box.max, Point(x: box.min.x, y: box.max.y)]
+        for layer in [CopperLayer.top, bottom] {
+            for index in corners.indices {
+                design.tracks.append(Track(net: nil, layer: layer, start: corners[index], end: corners[(index + 1) % 4], width: .mm(0.25), origin: .ai))
+            }
+        }
+        #expect(design.shorts.isEmpty)
+        let (fixed, check) = try await DoubleCheck.run(
+            design,
+            revise: { design, _ in (design, ClaudeUsage()) },
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(check.routedAgain, "\(check.log)")
+        #expect(Routing.unroutedNets(fixed).isEmpty, "\(check.log)")
+        #expect(check.log.contains("the whole board"), "\(check.log)")
+    }
+
     /// A check's finding the review says is wrong for the board isn't left
     /// in red, and the user hears why.
     @Test func aFalseAlarmLeavesTheProblems() async throws {

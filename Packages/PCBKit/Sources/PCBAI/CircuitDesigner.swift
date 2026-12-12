@@ -312,7 +312,9 @@ public struct CircuitDesigner: Sendable {
         - If the request can't be done (the library lacks the part, there's no room), change \
         nothing and say why in `finish`.
         Run `check` if you changed the wiring, then call `finish` with one or two sentences saying \
-        what changed. Make several tool calls in one turn when they don't depend on each other.
+        what changed. Routing is done for you after you finish (tracks, vias, pours): don't tell \
+        the user what needs routing or vias. Make several tool calls in one turn when they don't \
+        depend on each other.
         """
 
     public static let revisionTools: [JSONValue] = [
