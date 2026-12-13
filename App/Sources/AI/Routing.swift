@@ -19,14 +19,16 @@ extension EditorModel {
         let progress: @Sendable (String) -> Void = { [weak self] text in
             Task { @MainActor in self?.aiActivity?.detail = text }
         }
+        fourLayerOffer = nil
         let job = beginJob()
         startTask = Task { [weak self] in
             let first = await Routing.reroute(design, nets: broken.nets, progress: progress)
-            if !first.cancelled, !first.tooLarge, first.unrouted > 0 { self?.aiActivity = AIActivity(title: "Routing the whole board again…") }
+            if !first.cancelled, !first.tooLarge, first.unrouted > 0 { self?.aiActivity = AIActivity(title: Self.wholeBoardTitle) }
             let harder = first.cancelled || first.tooLarge
                 ? (design: first.design, unrouted: first.unrouted, cancelled: first.cancelled, wholeBoard: false)
                 : await Routing.finish(first.design, unrouted: first.unrouted, progress: progress)
             let result = (design: harder.design, unrouted: harder.unrouted, cancelled: harder.cancelled, tooLarge: first.tooLarge)
+            let four = result.cancelled || result.tooLarge ? nil : await self?.fourLayers(result.design, unrouted: result.unrouted, progress: progress)
             guard let self, isCurrent(job) else { return }
             aiActivity = nil
             guard !result.cancelled else { return }
@@ -44,7 +46,7 @@ extension EditorModel {
             if result.unrouted == 0 {
                 show("Re-routed the broken connections.")
             } else {
-                routingLeft("Re-routed what it could, then the whole board; \(Self.connections(result.unrouted)) still couldn't be routed: \(Routing.unroutedConnections(result.design)). \(Self.boxedInAdvice)")
+                routingLeft("Re-routed what it could, then the whole board; \(Self.connections(result.unrouted)) still couldn't be routed: \(Routing.unroutedConnections(result.design)). \(Self.advice(four))", offering: four)
             }
         }
     }
@@ -60,14 +62,16 @@ extension EditorModel {
         let progress: @Sendable (String) -> Void = { [weak self] text in
             Task { @MainActor in self?.aiActivity?.detail = text }
         }
+        fourLayerOffer = nil
         let job = beginJob()
         startTask = Task { [weak self] in
             let first = await Routing.route(design, progress: progress)
-            if !first.cancelled, !first.tooLarge, first.unrouted > 0 { self?.aiActivity = AIActivity(title: "Routing the whole board again…") }
+            if !first.cancelled, !first.tooLarge, first.unrouted > 0 { self?.aiActivity = AIActivity(title: Self.wholeBoardTitle) }
             let harder = first.cancelled || first.tooLarge
                 ? (design: first.design, unrouted: first.unrouted, cancelled: first.cancelled, wholeBoard: false)
                 : await Routing.finish(first.design, unrouted: first.unrouted, progress: progress)
             let (routed, unrouted, cancelled, tooLarge, wholeBoard) = (harder.design, harder.unrouted, harder.cancelled, first.tooLarge, harder.wholeBoard)
+            let four = cancelled || tooLarge ? nil : await self?.fourLayers(routed, unrouted: unrouted, progress: progress)
             guard let self, isCurrent(job) else { return }
             aiActivity = nil
             guard !cancelled else { return }
@@ -80,7 +84,7 @@ extension EditorModel {
                 if unrouted == 0 {
                     show("Everything is already routed.")
                 } else {
-                    routingLeft("The router tried connection by connection, then the whole board again, and found no room for \(Self.connections(unrouted)): \(Routing.unroutedConnections(design)). \(Self.boxedInAdvice)")
+                    routingLeft("The router tried connection by connection, then the whole board again, and found no room for \(Self.connections(unrouted)): \(Routing.unroutedConnections(design)). \(Self.advice(four))", offering: four)
                 }
                 return
             }
@@ -96,13 +100,41 @@ extension EditorModel {
                     ? "Routed everything. The last connections were boxed in, so the whole board was routed again."
                     : "Routed everything with \(added) track segments and \(routed.vias.count - design.vias.count) vias.")
             } else {
-                routingLeft("Routed most connections, then tried the whole board again; \(Self.connections(unrouted)) still couldn't be routed: \(Routing.unroutedConnections(routed)). \(Self.boxedInAdvice)")
+                routingLeft("Routed most connections, then tried the whole board again; \(Self.connections(unrouted)) still couldn't be routed: \(Routing.unroutedConnections(routed)). \(Self.advice(four))", offering: four)
             }
         }
     }
 
-    static var boxedInAdvice: String {
-        "Other parts or tracks box them in. Move the parts at their ends apart a little, or ask \(AISettings.shared.assistantName) to make room, then Route again. Four copper layers (Copper layers, in the board's settings) also give the router room."
+    static let wholeBoardTitle = "Routing the whole board again…"
+    static let fourLayersTitle = "Trying four copper layers…"
+
+    /// What to do about connections routing left. Four layers are offered
+    /// when they were tried and route everything.
+    static func advice(_ fourLayers: Design?) -> String {
+        let room = "move the parts at their ends apart a little, or ask \(AISettings.shared.assistantName) to make room, then Route again."
+        guard fourLayers != nil else { return "Other parts or tracks box them in: " + room }
+        return "On four copper layers, with a ground plane inside, everything routes; four-layer boards cost more to make. Or " + room
+    }
+
+    /// When routing left connections on a board with fewer than four
+    /// copper layers: the board routed on four, if that makes them all.
+    private func fourLayers(_ routed: Design, unrouted: Int, progress: @escaping @Sendable (String) -> Void) async -> Design? {
+        guard unrouted > 0, routed.board.stackup.copperLayerCount < 4 else { return nil }
+        aiActivity = AIActivity(title: Self.fourLayersTitle)
+        return await Routing.onFourLayers(routed, progress: progress).design
+    }
+
+    /// Switches to the four-layer board routing offered, as one undoable
+    /// step, if the board hasn't changed since.
+    func useFourLayers() {
+        guard let offer = fourLayerOffer else { return }
+        fourLayerOffer = nil
+        guard design == offer.base else {
+            show("The board changed since, so it wasn't switched. Route again to try four layers.")
+            return
+        }
+        guard perform(DesignEdit(name: "Use Four Copper Layers") { $0 = offer.routed }) else { return }
+        show("The board has four copper layers now, and everything is routed.")
     }
 
     static func connections(_ count: Int) -> String {
@@ -111,10 +143,22 @@ extension EditorModel {
 
     /// What routing couldn't do: kept in the conversation, so it's there to
     /// read even if the app wasn't on screen when routing ended, and shown.
-    private func routingLeft(_ text: String) {
+    private func routingLeft(_ text: String, offering fourLayers: Design? = nil) {
         say(.problem, text)
+        if let fourLayers, let entry = conversation.last {
+            fourLayerOffer = FourLayerOffer(entry: entry.id, base: design, routed: fourLayers)
+        }
         guard !showsConversation else { return }
         if repliesAsBadge { unreadReplies += 1 }
         show(text)
     }
+}
+
+/// Four copper layers, offered under the message about what two left.
+struct FourLayerOffer {
+    /// The conversation entry the offer shows under.
+    let entry: UUID
+    /// The board it was routed from; the offer stands while it's unchanged.
+    let base: Design
+    let routed: Design
 }

@@ -89,6 +89,9 @@ final class EditorModel {
     var conversationAtJobStart = 0
     /// The banner up when it began, likewise: an older one isn't its result.
     var noticeAtJobStart: UUID?
+    /// Routing that left connections found four copper layers route them
+    /// all: offered under that message while the board is still `base`.
+    var fourLayerOffer: FourLayerOffer?
     @ObservationIgnored var startTask: Task<Void, Never>?
     /// Start's board once the AI has wired it, before routing: kept if
     /// routing is then cut off, so only routing is left to do.

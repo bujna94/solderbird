@@ -166,6 +166,14 @@ struct ClaudeConversationPanel: View {
                     if entry.id == latestQuestions {
                         questions
                     }
+                } else if let offer = editor.fourLayerOffer, offer.entry == entry.id, offer.base == editor.design {
+                    ChatBubble(entry: entry) {
+                        Button("Use 4 Layers") { editor.useFourLayers() }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                            .help("Make the board four copper layers, routed with nothing left over")
+                            .padding(.top, 4)
+                    }
                 } else {
                     ChatBubble(entry: entry)
                 }
@@ -192,8 +200,16 @@ struct ClaudeConversationPanel: View {
     }
 }
 
-private struct ChatBubble: View {
+extension ChatBubble where Action == EmptyView {
+    init(entry: ChatEntry) {
+        self.init(entry: entry) { EmptyView() }
+    }
+}
+
+private struct ChatBubble<Action: View>: View {
     let entry: ChatEntry
+    /// What can be done about it, under the text.
+    @ViewBuilder var action: Action
 
     var body: some View {
         switch entry.role {
@@ -225,6 +241,7 @@ private struct ChatBubble: View {
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
+                    action
                 }
             }
         }

@@ -138,7 +138,7 @@ extension EditorModel {
             // reply it added, else the banner it showed (Route's result).
             // Never an older reply, which would tell of something else.
             let run = AIBackgroundRun.shared.current
-            let routing = [Self.autorouteTitle, "Re-routing…", "Routing the whole board again…"].contains(was.title)
+            let routing = [Self.autorouteTitle, "Re-routing…", Self.wholeBoardTitle, Self.fourLayersTitle].contains(was.title)
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 let said = conversation.count > conversationAtJobStart ? conversation.last : nil

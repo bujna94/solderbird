@@ -98,6 +98,30 @@ public enum Routing {
         return (best.design, best.unrouted, false, wholeBoard)
     }
 
+    /// The board on four copper layers, routed again from scratch, when two
+    /// layers left connections and four make every one: nil when four
+    /// don't, or the board already has four or more. The ground pour gets
+    /// a plane on the first inner layer too, as Start gives a four-layer
+    /// board. Nothing is changed; the caller offers it.
+    public static func onFourLayers(_ design: Design, progress: (@Sendable (String) -> Void)? = nil) async -> (design: Design?, cancelled: Bool) {
+        guard design.board.stackup.copperLayerCount < 4 else { return (nil, false) }
+        var stackup = design.board.stackup
+        stackup.copperLayerCount = 4
+        var four = design
+        guard (try? DesignEdit.setStackup(stackup).apply(to: &four)) != nil else { return (nil, false) }
+        let bottom = CopperLayer.bottom(of: stackup)
+        let inner = CopperLayer(index: 1)
+        if !four.zones.contains(where: { $0.layer == inner }),
+           let ground = four.zones.first(where: { $0.layer == bottom && $0.net.flatMap(four.net)?.netClass == .ground })?.net
+            ?? four.zones.first(where: { $0.layer == bottom })?.net {
+            four.zones.append(Zone(net: ground, layer: inner, outline: four.board.outline.contour, origin: .ai))
+        }
+        let routed = await routeAgain(four, progress: progress)
+        guard !routed.cancelled else { return (nil, true) }
+        guard routed.unrouted == 0, !routed.tooLarge, routed.design.shorts.count <= design.shorts.count else { return (nil, false) }
+        return (routed.design, false)
+    }
+
     public static let tooLargeMessage = "The board is too large for the autorouter (it handles up to about 490 × 490 mm on four layers). Route it by hand, or split it into smaller boards."
 
     public static func describe(_ progress: Autorouter.Progress) -> String {

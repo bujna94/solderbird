@@ -245,6 +245,33 @@ struct EngineeringReviewTests {
         #expect(finished.design.shorts.isEmpty)
     }
 
+    /// Connections two layers can't make, walled in on top and bottom, four
+    /// make through the inner layers: that board is offered, with a ground
+    /// plane inside, and nothing is offered for a board already on four.
+    @Test func fourLayersAreTriedWhenTwoLeaveConnections() async throws {
+        var design = wired
+        let bottom = CopperLayer.bottom(of: design.board.stackup)
+        let box = Rect.bounding([.mm(4, 7), .mm(16, 23)])!
+        let corners = [box.min, Point(x: box.max.x, y: box.min.y), box.max, Point(x: box.min.x, y: box.max.y)]
+        // Drawn by the user: routing again keeps them.
+        for layer in [CopperLayer.top, bottom] {
+            for index in corners.indices {
+                design.tracks.append(Track(net: nil, layer: layer, start: corners[index], end: corners[(index + 1) % 4], width: .mm(0.25), origin: .user))
+            }
+        }
+        let ground = try #require(design.nets.first { $0.netClass == .ground })
+        design.zones.append(Zone(net: ground.id, layer: bottom, outline: design.board.outline.contour, origin: .ai))
+        let two = await Routing.routeAgain(design)
+        #expect(two.unrouted > 0)
+
+        let four = try #require(await Routing.onFourLayers(two.design).design)
+        #expect(four.board.stackup.copperLayerCount == 4)
+        #expect(Routing.unroutedNets(four).isEmpty)
+        #expect(four.zones.contains { $0.layer == CopperLayer(index: 1) && $0.net == ground.id })
+        #expect(four.tracks.filter { $0.origin == .user }.count == 8)
+        #expect(await Routing.onFourLayers(four).design == nil)
+    }
+
     /// A part with pins left out of a wired circuit is a finding; a board
     /// not wired at all (before Start) isn't nagged about.
     @Test func aForgottenPartIsFound() throws {
