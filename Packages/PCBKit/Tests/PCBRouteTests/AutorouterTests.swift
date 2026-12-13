@@ -297,6 +297,34 @@ struct AutorouterTests {
         #expect(routed.tracks(of: signal).allSatisfy { $0.layer == .top })
     }
 
+    /// Pads an earlier attempt's tracks cut off from their pour are joined by
+    /// a track of their own, which tracks can't cut, not left to the pour.
+    @Test func detachedPadsAreJoinedByTracksNotThePour() async throws {
+        var board = TestBoard(width: 40, height: 30)
+        let j1 = board.place("header-1x04", at: 8, 20)
+        let j2 = board.place("header-1x04", at: 32, 20)
+        let gnd = board.net("GND", .ground, (j1, "1"), (j2, "1"))
+        try DesignEdit.addZone(Zone(
+            net: gnd,
+            layer: .bottom(of: .twoLayer),
+            outline: .rectangle(Rect(.mm(0, 0), .mm(40, 30)))
+        )).apply(to: &board.design)
+
+        // J2's ground pin is detached; J1's still has the pour, and J2's
+        // doesn't simply drop into the pour beside it: the track runs to J1.
+        var router = Autorouter()
+        router.detached = [PinReference(part: j2, pad: "1")]
+        let result = router.routeSynchronously(board.design, nets: nil, progress: nil)
+        #expect(result.unrouted.isEmpty)
+        let tracks = result.tracks.filter { $0.net == gnd }
+        let pins = board.design.padInstances().filter { $0.net == gnd }.map(\.center)
+        #expect(pins.count == 2)
+        #expect(pins.allSatisfy { pin in tracks.contains { $0.start == pin || $0.end == pin } })
+        var routed = board.design
+        try result.edit.apply(to: &routed)
+        #expect(DesignRuleChecker().check(routed).violations.filter { $0.kind != .unrouted }.isEmpty)
+    }
+
     /// A track that only ends in a pour is joined to it, as the design
     /// checks have it: nothing more is routed beside it.
     @Test func aTrackEndingInAPourIsJoinedToIt() async throws {

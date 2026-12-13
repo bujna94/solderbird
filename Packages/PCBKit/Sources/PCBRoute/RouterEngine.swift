@@ -892,6 +892,10 @@ final class RouterEngine {
         /// What each grid node belongs to, for telling what a path starts or
         /// ends on. Group copper wins over a path through the same node.
         var owner: [Int32: Attachment] = [:]
+        // A pad an earlier attempt's tracks cut off from its pour is joined
+        // by a track to copper of the net's, not by reaching into a pour
+        // that other nets' tracks can cut up again.
+        let byTrack = targetGroups.contains { plan.groups[$0].detached }
         func collect(groups: [Int], paths pathIndices: [Int], into nodes: inout [Int32]) {
             for index in pathIndices {
                 for node in paths[index].nodes where Int(node) < nodeCount && isAllowed(Int(node), net: net, widthClass: classAt(node)) {
@@ -903,7 +907,7 @@ final class RouterEngine {
                 padNodes(plan.groups[group], into: &nodes)
                 let start = nodes.count
                 existingNodes(plan.groups[group], net: net, widthClass: widthClass, into: &nodes)
-                pourNodes(plan.groups[group], net: net, widthClass: widthClass, into: &nodes)
+                if !byTrack { pourNodes(plan.groups[group], net: net, widthClass: widthClass, into: &nodes) }
                 for node in nodes[start...] { owner[node] = .group(group) }
             }
         }

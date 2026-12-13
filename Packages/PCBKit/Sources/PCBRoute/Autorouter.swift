@@ -111,6 +111,10 @@ public struct Autorouter: Sendable {
     /// Nets to route before all others, even power: ones a previous attempt
     /// left unrouted.
     var first: Set<ID<Net>> = []
+    /// Pins a pour joined before routing that a previous attempt's tracks
+    /// cut off: joined by tracks of their own this time, competing for room
+    /// with every other net, rather than left to the pour.
+    var detached: Set<PinReference> = []
 
     public init(options: Options = .init()) {
         self.options = options
@@ -159,18 +163,31 @@ public struct Autorouter: Sendable {
             if attempt.unrouted.count < best.unrouted.count { best = attempt; bestOptions = relaxed }
         }
         // Which net gets a crowded spot depends on the order nets go in.
-        // Give what's still unrouted the first pick.
+        // Give what's still unrouted the first pick. And a pour net's pads
+        // that tracks cut off from the pour (a ground pad boxed in by signal
+        // tracks on a two-layer board) get tracks of their own next time,
+        // which the other nets then have to make room for.
+        let poured = Set(design.zones.compactMap(\.net))
         var first: Set<ID<Net>> = []
-        var failed = Set(best.unrouted.map(\.net))
-        for _ in 0..<2 {
-            guard !best.isCancelled, !best.unrouted.isEmpty, !Task.isCancelled, !failed.isSubset(of: first) else { break }
-            first.formUnion(failed)
+        var detached: Set<PinReference> = []
+        var failed = best.unrouted
+        // Each round detaches a few more pads, and a dense board can take
+        // several before the last one fits; other nets get two rounds.
+        for round in 0..<8 {
+            guard !best.isCancelled, !best.unrouted.isEmpty, !Task.isCancelled else { break }
+            let cutOff = Set(failed.filter { poured.contains($0.net) }.flatMap { [$0.from, $0.to] })
+            let failedNets = Set(failed.map(\.net))
+            let moreCutOff = !cutOff.isSubset(of: detached)
+            guard moreCutOff || (round < 2 && !failedNets.isSubset(of: first)) else { break }
+            first.formUnion(failedNets)
+            detached.formUnion(cutOff)
             var router = Autorouter(options: bestOptions)
             router.first = first
+            router.detached = detached
             attempts += 1
             let attempt = router.routeCompletely(design, nets: nets, progress: reporting(attempts))
             guard !attempt.isCancelled, !Task.isCancelled else { return .cancelled(connections: best.statistics.connections) }
-            failed = Set(attempt.unrouted.map(\.net))
+            failed = attempt.unrouted
             if attempt.unrouted.count < best.unrouted.count { best = attempt }
         }
         if !best.isCancelled {
@@ -275,7 +292,8 @@ public struct Autorouter: Sendable {
             return result
         }
         let pours = design.zones.isEmpty ? [] : filledPours(design, fills: ZoneFiller.fill(design), nets: design.nets)
-        let groups = problem.padGroups(pours: pours)
+        let detachedPads = detached.isEmpty ? [] : Set(problem.pads.indices.filter { problem.pads[$0].pin.map(detached.contains) ?? false })
+        let groups = problem.padGroups(pours: pours, detached: detachedPads)
         let engine = RouterEngine(
             problem: problem,
             pours: pours,
