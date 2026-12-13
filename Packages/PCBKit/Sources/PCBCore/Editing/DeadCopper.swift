@@ -93,6 +93,21 @@ extension Design {
         vias.removeAll { dead.vias.contains($0.id) }
         return dead
     }
+
+    /// Removes the dead copper a change of `original` left: pieces that are
+    /// dead now and weren't before (new ones, and ones the change cut off).
+    /// What was already dead stays, for the user to see and remove. Returns
+    /// how many track pieces and vias went.
+    @discardableResult
+    public mutating func removeDeadCopper(leftSince original: Design) -> Int {
+        let dead = deadCopper(fills: zones.isEmpty ? nil : ZoneFiller.fill(self))
+        guard !dead.isEmpty else { return 0 }
+        let before = original.deadCopper(fills: original.zones.isEmpty ? nil : ZoneFiller.fill(original))
+        let goneTracks = dead.tracks.subtracting(before.tracks), goneVias = dead.vias.subtracting(before.vias)
+        tracks.removeAll { goneTracks.contains($0.id) }
+        vias.removeAll { goneVias.contains($0.id) }
+        return goneTracks.count + goneVias.count
+    }
 }
 
 extension DesignEdit {

@@ -70,6 +70,30 @@ struct DeadCopperTests {
         #expect(design.deadCopper().isEmpty)
     }
 
+    /// After a job, the loose ends it left go; a stub the user already had
+    /// stays for them to see.
+    @Test func aChangeTakesAwayOnlyTheLooseEndsItLeft() throws {
+        var (original, ids, net) = try design()
+        let usersStub = track(net, .mm(30.75, 16), .mm(34, 18))
+        original.tracks = [
+            track(net, .mm(10.75, 10), .mm(10.75, 14)),
+            track(net, .mm(10.75, 14), .mm(20.75, 14)),
+            track(net, .mm(20.75, 14), .mm(20.75, 10)),
+            track(net, .mm(20.75, 10), .mm(30.75, 10)),
+            usersStub,
+        ]
+        let before = original.deadCopper()
+        #expect(before.tracks == [usersStub.id])
+
+        var changed = original
+        try DesignEdit.moveParts([ids[0]], by: .mm(0, -5)).apply(to: &changed)
+        // And a new piece leading nowhere, as a reroute can leave.
+        changed.tracks.append(track(net, .mm(20.75, 10), .mm(24, 6)))
+        let removed = changed.removeDeadCopper(leftSince: original)
+        #expect(removed == 4)
+        #expect(changed.tracks.map(\.id) == [original.tracks[3].id, usersStub.id])
+    }
+
     @Test func aBranchGoesAndTheTrunkStays() throws {
         var (design, ids, net) = try design()
         // A trunk from R1.2 to R3.2 above the parts, and R2.2 teeing into it.

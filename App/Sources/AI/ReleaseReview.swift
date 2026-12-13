@@ -55,11 +55,12 @@ extension EditorModel {
             do {
                 let clock = ContinuousClock(), started = clock.now
                 guard let self else { return }
-                let (final, check) = try await doubleCheck(
+                let (checked, check) = try await doubleCheck(
                     original, designer: designer,
                     request: nil,
                     onEvent: progress, routingProgress: routingProgress
                 )
+                let final = await Self.withoutLooseEnds(checked, since: original)
                 guard isCurrent(job) else { return }
                 aiActivity = nil
                 if final != original {

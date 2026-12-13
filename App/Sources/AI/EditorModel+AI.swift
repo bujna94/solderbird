@@ -229,8 +229,9 @@ extension EditorModel {
                 }
                 log.insert("\(model.displayName): \(DoubleCheck.duration(Self.seconds(clock.now - started))) in all, \(DoubleCheck.duration(secondsInBackground - backgroundBefore)) of it in the background", at: 0)
                 guard isCurrent(job) else { return }
+                let final = await Self.withoutLooseEnds(changed, since: original)
+                guard isCurrent(job) else { return }
                 aiActivity = nil
-                let final = changed
                 if final != original {
                     guard design == original else {
                         reply(.problem, Self.boardChangedMessage(model.provider.assistant))

@@ -57,7 +57,8 @@ extension EditorModel {
                 aiActivity = nil
                 guard let outcome else { return }
                 let result = outcome.circuit, check = outcome.check
-                let final = outcome.design
+                let final = await Self.withoutLooseEnds(outcome.design, since: original)
+                guard isCurrent(job) else { return }
                 guard design == original else {
                     reply(.problem, Self.boardChangedMessage(model.provider.assistant))
                     return

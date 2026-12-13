@@ -143,7 +143,9 @@ public struct EngineeringReview: Sendable {
     problem in a sentence or two, the fix, and its basis: the datasheet and section from the \
     notes, or your calculation. severity "fix" when you're sure the board needs changing; \
     "decide" when the right answer depends on something only the user knows (which battery, how \
-    much current): say what to ask. Plain words, no markdown.
+    much current). The user reads a "decide" finding as it is, so its fix speaks to them: the \
+    question, as you'd put it to them ("What capacity is the cell you'll fit?"), then what each \
+    answer means for the board. Never "ask the user". Plain words, no markdown.
 
     For each of the automatic checks' findings that's wrong for this board (a pin the datasheet \
     says may be left open, say), add it to falseAlarms, quoted exactly, with why. Don't repeat \

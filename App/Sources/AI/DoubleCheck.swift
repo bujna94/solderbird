@@ -15,6 +15,17 @@ extension EditorModel {
         try await DoubleCheck.run(design, revise: Self.revise(with: designer, onEvent: onEvent), review: Self.review(with: designer, request: request, onEvent: onEvent), status: pipelineStatus, routingProgress: routingProgress)
     }
 
+    /// `design` without the loose track ends a job left since `original`:
+    /// rerouting around a short or a part moved by a fix can leave pieces
+    /// that lead nowhere, which the checks don't count.
+    nonisolated static func withoutLooseEnds(_ design: Design, since original: Design) async -> Design {
+        await Task.detached {
+            var tidy = design
+            tidy.removeDeadCopper(leftSince: original)
+            return tidy
+        }.value
+    }
+
     /// The engineering review after the checks: the datasheets of chips the
     /// library doesn't know yet are read first, once each.
     nonisolated static func review(with designer: CircuitDesigner, request: String?, onEvent: @escaping @Sendable (ClaudeStreamEvent) -> Void) -> DoubleCheck.Review {
