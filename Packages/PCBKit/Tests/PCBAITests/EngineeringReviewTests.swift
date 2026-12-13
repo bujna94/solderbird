@@ -236,6 +236,10 @@ struct EngineeringReviewTests {
         }
         let first = await Routing.route(design)
         #expect(first.unrouted > 0)
+        // What's left is named, part and pin, for the message.
+        let named = Routing.unroutedConnections(first.design)
+        #expect(named.contains(" pin ") && named.contains(" to "), "\(named)")
+        #expect(Routing.unroutedConnections(first.design, limit: 0).hasSuffix("more"), "\(named)")
         let finished = await Routing.finish(first.design, unrouted: first.unrouted)
         #expect(finished.unrouted == 0 && finished.wholeBoard)
         #expect(finished.design.shorts.isEmpty)

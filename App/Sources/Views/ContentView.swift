@@ -776,9 +776,12 @@ private struct ViewModeSwitcher: View {
 }
 
 /// A short message floating over the canvas, e.g. why an edit was refused.
-/// Disappears on its own; nothing needs dismissing.
+/// Disappears on its own; nothing needs dismissing. Its time to be read
+/// runs only while the app is on screen: one that arrives in the
+/// background (routing finishing there) waits to be seen.
 private struct NoticeBanner: View {
     let editor: EditorModel
+    @Environment(\.scenePhase) private var scenePhase
     /// Opens the conversation the notice came from, on a phone, where it
     /// isn't on screen.
     var onOpen: (() -> Void)?
@@ -807,14 +810,20 @@ private struct NoticeBanner: View {
             }
             .transition(.move(edge: .top).combined(with: .opacity))
             .id(notice.id)
-            .task(id: notice.id) {
+            .task(id: NoticeTimer(notice: notice.id, onScreen: scenePhase == .active)) {
+                guard scenePhase == .active else { return }
                 // Long enough to read: about three words a second.
-                try? await Task.sleep(for: .seconds(min(max(4, Double(words) / 3), 12)))
+                do { try await Task.sleep(for: .seconds(min(max(4, Double(words) / 3), 12))) } catch { return }
                 withAnimation { editor.notice = nil }
             }
             .accessibilityAddTraits(onOpen == nil ? .isStaticText : .isButton)
         }
     }
+}
+
+private struct NoticeTimer: Equatable {
+    let notice: UUID
+    let onScreen: Bool
 }
 
 /// Routes the board, once it has parts: an unwired board is wired first

@@ -41,9 +41,11 @@ extension EditorModel {
                 return
             }
             guard result.design != design, perform(DesignEdit(name: "Re-route") { $0 = result.design }) else { return }
-            show(result.unrouted == 0
-                ? "Re-routed the broken connections."
-                : "Re-routed what it could; \(result.unrouted) connection\(result.unrouted == 1 ? "" : "s") couldn't be routed. Try moving the part a little, or adding a layer.")
+            if result.unrouted == 0 {
+                show("Re-routed the broken connections.")
+            } else {
+                routingLeft("Re-routed what it could, then the whole board; \(Self.connections(result.unrouted)) still couldn't be routed: \(Routing.unroutedConnections(result.design)). \(Self.boxedInAdvice)")
+            }
         }
     }
 
@@ -75,7 +77,11 @@ extension EditorModel {
             }
             let added = routed.tracks.count - design.tracks.count
             guard routed != design else {
-                show(unrouted == 0 ? "Everything is already routed." : "The router couldn't find room for the remaining \(unrouted) connection\(unrouted == 1 ? "" : "s"). Try moving parts apart or adding a layer.")
+                if unrouted == 0 {
+                    show("Everything is already routed.")
+                } else {
+                    routingLeft("The router tried connection by connection, then the whole board again, and found no room for \(Self.connections(unrouted)): \(Routing.unroutedConnections(design)). \(Self.boxedInAdvice)")
+                }
                 return
             }
             // Routed from the board as it was: applying it would undo edits
@@ -85,11 +91,30 @@ extension EditorModel {
                 return
             }
             guard perform(DesignEdit(name: "Autoroute") { $0 = routed }) else { return }
-            show(unrouted == 0
-                ? (wholeBoard
+            if unrouted == 0 {
+                show(wholeBoard
                     ? "Routed everything. The last connections were boxed in, so the whole board was routed again."
                     : "Routed everything with \(added) track segments and \(routed.vias.count - design.vias.count) vias.")
-                : "Routed most connections, the whole board again too; \(unrouted) still couldn't be routed. Try moving parts apart or adding a layer.")
+            } else {
+                routingLeft("Routed most connections, then tried the whole board again; \(Self.connections(unrouted)) still couldn't be routed: \(Routing.unroutedConnections(routed)). \(Self.boxedInAdvice)")
+            }
         }
+    }
+
+    static var boxedInAdvice: String {
+        "Other parts or tracks box them in. Move the parts at their ends apart a little, or ask \(AISettings.shared.assistantName) to make room, then Route again. Four copper layers (Copper layers, in the board's settings) also give the router room."
+    }
+
+    static func connections(_ count: Int) -> String {
+        count == 1 ? "1 connection" : "\(count) connections"
+    }
+
+    /// What routing couldn't do: kept in the conversation, so it's there to
+    /// read even if the app wasn't on screen when routing ended, and shown.
+    private func routingLeft(_ text: String) {
+        say(.problem, text)
+        guard !showsConversation else { return }
+        if repliesAsBadge { unreadReplies += 1 }
+        show(text)
     }
 }

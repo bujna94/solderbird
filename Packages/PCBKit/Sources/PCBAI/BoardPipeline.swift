@@ -54,6 +54,18 @@ public enum Routing {
         return Set(checker.ratsnest(for: design).map(\.net))
     }
 
+    /// The connections routing left, named for the user: "GND (C3 pin 2 to
+    /// U4 pin 2), +5V (L2 pin 1 to C12 pin 1)". At most `limit`, then how
+    /// many more.
+    public static func unroutedConnections(_ design: Design, limit: Int = 4) -> String {
+        let checker = DesignRuleChecker(profile: FabProfile.presets.first { $0.id == design.board.fabProfileID })
+        func name(_ pin: PinReference) -> String { "\(design.part(pin.part)?.reference ?? "?") pin \(pin.pad)" }
+        let lines = checker.ratsnest(for: design)
+        var named = lines.prefix(limit).map { "\(design.net($0.net)?.name ?? "a net") (\(name($0.from)) to \(name($0.to)))" }
+        if lines.count > limit { named.append("\(lines.count - limit) more") }
+        return named.joined(separator: ", ")
+    }
+
     /// Routes the whole board again: the router's own tracks and vias come
     /// up (the user's and locked ones stay) and every connection is routed
     /// afresh. For when copper laid earlier boxes in the last few.
