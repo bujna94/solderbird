@@ -125,12 +125,15 @@ public enum DesignGuidelines {
                 var needed = Length.zero
                 // Pins too small for the full width: the branch to one carries
                 // what the pin does, so the track may narrow near it.
-                let smallPins = net.pins.compactMap { pads[$0] }.filter { min($0.pad.size.width, $0.pad.size.height) < ConductorRules.smallPinWidth }
+                // As the autorouter counts them: a pin just as wide is small too.
+                let smallPins = net.pins.compactMap { pads[$0] }.filter { min($0.pad.size.width, $0.pad.size.height) <= ConductorRules.smallPinWidth + .mm(0.001) }
                 for track in design.tracks where track.net == net.id && track.start.distance(to: track.end) > .mm(1.5) {
                     let outer = track.layer == .top || track.layer == bottom
                     let required = ConductorRules.trackWidth(forCurrent: amps, copper: outer ? ConductorRules.outerCopper : ConductorRules.innerCopper)
+                    // A neck lies wholly near the pin, as the router draws
+                    // one: a long narrow track that merely ends there isn't.
                     let nearSmallPin = smallPins.contains { pin in
-                        [track.start, track.end].contains { $0.distance(to: pin.center) < .mm(3) }
+                        [track.start, track.end].allSatisfy { $0.distance(to: pin.center) < .mm(3) }
                     }
                     if track.width < required * 0.98 && !nearSmallPin {
                         narrow.append(track)

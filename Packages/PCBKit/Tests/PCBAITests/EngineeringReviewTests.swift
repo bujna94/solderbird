@@ -193,6 +193,35 @@ struct EngineeringReviewTests {
         #expect(check.log.contains("the whole board"), "\(check.log)")
     }
 
+    /// Tracks too narrow for their net's current are routed again, not
+    /// handed to the AI, which can't set a width and spent rounds trying.
+    @Test func narrowTracksAreRoutedAgainNotAskedOfTheAI() async throws {
+        var design = await Routing.route(wired).design
+        let poured = Set(design.zones.compactMap(\.net))
+        let index = try #require(design.nets.firstIndex { net in
+            !poured.contains(net.id) && design.tracks.contains { $0.net == net.id && $0.start.distance(to: $0.end) > .mm(3) }
+        })
+        design.nets[index].current = 2
+        let net = design.nets[index].id
+        for track in design.tracks.indices where design.tracks[track].net == net {
+            design.tracks[track].width = .mm(0.25)
+        }
+        #expect(DesignReview.findings(in: design).contains(where: DoubleCheck.isTrackWidth))
+        let asked = Mutex<[String]>([])
+        let (fixed, check) = try await DoubleCheck.run(
+            design,
+            revise: { design, request in
+                asked.withLock { $0.append(request) }
+                return (design, ClaudeUsage())
+            },
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(check.log.contains("Routed again for track widths"), "\(check.log)")
+        #expect(!DesignReview.findings(in: fixed).contains(where: DoubleCheck.isTrackWidth), "\(check.log)")
+        #expect(asked.withLock { $0 }.allSatisfy { !$0.contains("tracks need to be at least") })
+    }
+
     /// Route and Re-route try harder the same way when connections are
     /// left: the whole board is routed again.
     @Test func finishingRoutesTheWholeBoardAgain() async throws {

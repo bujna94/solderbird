@@ -323,7 +323,26 @@ public struct DoubleCheck: Sendable {
             }
         }
 
-        for round in 1...maxRounds where !findings.isEmpty {
+        // Tracks too narrow for their current are the router's to widen: the
+        // AI can't set a track's width, and spent rounds of minutes trying.
+        if findings.contains(where: Self.isTrackWidth) {
+            status(PipelineStatus("Routing again for the current…"))
+            let unroutedBefore = await Task.detached { [current] in Routing.unroutedNets(current).count }.value
+            let shortsBefore = await Task.detached { [current] in current.shorts.count }.value
+            let again = await Routing.routeAgain(current, progress: routingProgress)
+            try Task.checkCancellation()
+            if !again.cancelled {
+                let (after, shorts) = await Task.detached { (DesignReview.findings(in: again.design), again.design.shorts.count) }.value
+                let better = after.count < findings.count && shorts <= shortsBefore && again.unrouted <= unroutedBefore
+                check.reviewLog.append("Routed again for track widths: \(findings.count) → \(after.count) problems, \(better ? "kept" : "no better")")
+                if better {
+                    current = again.design
+                    findings = after
+                }
+            }
+        }
+        // What only routing can change isn't asked of the AI.
+        for round in 1...maxRounds where findings.contains(where: { !Self.isTrackWidth($0) }) {
             status(PipelineStatus(
                 round == 1 ? "Fixing what the checks found…" : "Fixing what's left (round \(round) of \(maxRounds))…",
                 detail: findings.count == 1 ? "1 problem" : "\(findings.count) problems"
@@ -336,7 +355,7 @@ public struct DoubleCheck: Sendable {
             let revised: Design, usage: ClaudeUsage
             let asked = clock.now
             do {
-                (revised, usage) = try await revise(current, DesignReview.request(for: findings))
+                (revised, usage) = try await revise(current, DesignReview.request(for: findings.filter { !Self.isTrackWidth($0) }))
             } catch {
                 try Task.checkCancellation()
                 if error is CancellationError { throw error }
@@ -588,6 +607,12 @@ public struct DoubleCheck: Sendable {
         }
         let (a, b) = (plain(quoted), plain(finding))
         return !a.isEmpty && (a == b || a.contains(b) || b.contains(a))
+    }
+
+    /// A track narrower than its net's current needs (DesignGuidelines'
+    /// trackWidthForCurrent): routing sets widths, not the AI.
+    static func isTrackWidth(_ finding: String) -> Bool {
+        finding.contains(" carries ") && finding.contains("tracks need to be at least")
     }
 
     static func seconds(_ duration: Duration) -> Double {

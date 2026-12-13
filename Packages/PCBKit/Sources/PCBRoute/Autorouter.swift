@@ -229,7 +229,12 @@ public struct Autorouter: Sendable {
             let base = [.power, .ground, .highCurrent].contains(net.netClass) ? power : signal
             netWidths[net.id] = (max(base, required), required)
         }
-        let widths = Array(Set([minimum, signal, power] + netWidths.values.flatMap { [$0.width, $0.minimum] })).sorted()
+        // A current net narrows only near small pins, and as little as the pin
+        // allows: a 1 mm neck where a pin is that wide (an 0805 capacitor's),
+        // not the narrowest class.
+        let neck = Double(ConductorRules.smallPinWidth.nanometers)
+        let necks = netWidths.values.contains { $0.width > neck } ? [max(minimum, neck)] : []
+        let widths = Array(Set([minimum, signal, power] + necks + netWidths.values.flatMap { [$0.width, $0.minimum] })).sorted()
         return (widths, widths.firstIndex(of: signal)!, widths.firstIndex(of: power)!, netWidths.mapValues { (widths.firstIndex(of: $0.width)!, widths.firstIndex(of: $0.minimum)!) })
     }
 

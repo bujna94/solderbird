@@ -68,6 +68,30 @@ struct AutorouterTests {
         #expect(long.allSatisfy { $0.width == .mm(1.4) }, "\(long.map(\.width))")
     }
 
+    /// A 4 A supply between output capacitors narrows only to the 1 mm an
+    /// 0805 pad allows, never to the narrowest class, and the design checks
+    /// accept the neck the router draws (they once called a 1 mm pad not
+    /// small and flagged it, which nothing could fix).
+    @Test func necksIntoAn0805PadAreAsWideAsThePad() async throws {
+        var board = TestBoard()
+        let jack = board.place("xt30", at: 10, 15)
+        let first = board.place("c-0805", at: 30, 15, rotation: 90)
+        let second = board.place("c-0805", at: 35, 15, rotation: 90)
+        let net = board.net("+5V", .highCurrent, (jack, "1"), (first, "1"), (second, "1"))
+        board.design.nets[0].current = 4
+
+        let routed = try await route(board.design)
+        expectClean(routed)
+        let tracks = routed.tracks(of: net)
+        #expect(!tracks.isEmpty)
+        #expect(tracks.allSatisfy { $0.width >= .mm(1) }, "\(tracks.map(\.width))")
+        var design = board.design
+        design.tracks += routed.result.tracks
+        design.vias += routed.result.vias
+        let narrow = DesignGuidelines.check(design).filter { $0.rule == .trackWidthForCurrent }
+        #expect(narrow.isEmpty, "\(narrow.map(\.message))")
+    }
+
     /// Two nets that must cross on a board whose edges leave no way around:
     /// one has to drop to the bottom layer.
     @Test func crossingNetsUseVias() async throws {
