@@ -164,13 +164,19 @@ final class AIBackgroundRun {
     /// The run under way, to name when it ends.
     var current: String? { identifier }
 
-    /// The job ended; `outcome` is what was said last, to tell the user if
-    /// they're elsewhere. Nothing if another run began since.
-    func ended(_ outcome: ConversationEntry?, run: String?) {
+    /// The job ended; `outcome` is what it said in the conversation, else
+    /// `notice` what it showed, to tell the user if they're elsewhere.
+    /// Every job that ends says so, routing that left connections too.
+    /// Nothing if another run began since.
+    func ended(_ outcome: ConversationEntry?, notice: String?, routing: Bool, run: String?) {
         guard let run, identifier == run else { return }
-        let failed = outcome?.role == .problem
-        if UIApplication.shared.applicationState != .active, let outcome, outcome.role != .user {
-            notify(title: failed ? "\(AISettings.shared.assistantName) hit a problem" : "Your board is ready", body: outcome.text)
+        let said = outcome.flatMap { $0.role == .user ? nil : $0 }
+        let failed = said?.role == .problem
+        if UIApplication.shared.applicationState != .active, let body = said?.text ?? notice {
+            let title = routing
+                ? (failed ? "Routing left connections" : "Routing finished")
+                : (failed ? "\(AISettings.shared.assistantName) hit a problem" : "Your board is ready")
+            notify(title: title, body: body)
         }
         finish(success: !failed)
     }

@@ -84,6 +84,11 @@ final class EditorModel {
     @ObservationIgnored var repliesAsBadge = false
     /// Replies since the conversation was last on screen.
     var unreadReplies = 0
+    /// How long the conversation was when the running job began: what it
+    /// says lies beyond, and only that is told in its notification.
+    var conversationAtJobStart = 0
+    /// The banner up when it began, likewise: an older one isn't its result.
+    var noticeAtJobStart: UUID?
     @ObservationIgnored var startTask: Task<Void, Never>?
     /// Start's board once the AI has wired it, before routing: kept if
     /// routing is then cut off, so only routing is left to do.

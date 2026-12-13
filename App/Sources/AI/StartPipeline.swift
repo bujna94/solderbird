@@ -126,15 +126,25 @@ extension EditorModel {
         UIApplication.shared.isIdleTimerDisabled = aiActivity != nil
         switch (old, aiActivity) {
         case (nil, let now?):
+            conversationAtJobStart = conversation.count
+            noticeAtJobStart = notice?.id
             keepRunningInBackground(now.title)
         case (_?, let now?):
             // The step it's on ("Step 2 of 3 · Adding ground pours…"), not
             // the model's running thoughts, which change every moment.
             if now.title != old?.title { AIBackgroundRun.shared.progressed(now.title) }
-        case (_?, nil):
-            // What the job says comes just after it clears the activity.
+        case (let was?, nil):
+            // What the job says comes just after it clears the activity: a
+            // reply it added, else the banner it showed (Route's result).
+            // Never an older reply, which would tell of something else.
             let run = AIBackgroundRun.shared.current
-            Task { @MainActor [weak self] in AIBackgroundRun.shared.ended(self?.conversation.last, run: run) }
+            let routing = [Self.autorouteTitle, "Re-routing…", "Routing the whole board again…"].contains(was.title)
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                let said = conversation.count > conversationAtJobStart ? conversation.last : nil
+                let shown = notice.flatMap { $0.id == noticeAtJobStart ? nil : $0.message }
+                AIBackgroundRun.shared.ended(said, notice: shown, routing: routing, run: run)
+            }
         case (nil, nil):
             break
         }
