@@ -168,6 +168,16 @@ extension EditorModel {
         return phrases.contains { text.contains($0) }
     }
 
+    /// Hands a problem the checks found to the assistant to put right,
+    /// shown in the conversation as the user's request.
+    @discardableResult
+    func fixWithAssistant(_ problem: String) -> Bool {
+        askClaude(
+            "Fix this problem the board's checks found: \(problem)\nChange only what that takes and keep the rest of the board as it is; route again whatever the change disconnects.",
+            shown: "Fix: \(problem)"
+        )
+    }
+
     func askClaude(_ request: String, shown: String? = nil) -> Bool {
         let text = request.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, aiActivity == nil, let client = aiClient() else { return false }

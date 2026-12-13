@@ -907,7 +907,9 @@ private struct ProblemsBadge: View {
                                 editor.showsProblemList = false
                                 editor.focus(on: problem)
                             },
-                            fix: problem.text.map { text in { editor.moveTextClear(text) } }
+                            fix: fix(problem),
+                            fixHelp: problem.text == nil ? "Ask \(AISettings.shared.assistantName) to fix it" : "Move it to the nearest clear spot",
+                            canFix: editor.aiActivity == nil
                         )
                     }
                 }
@@ -927,6 +929,17 @@ private struct ProblemsBadge: View {
         }
     }
 
+    /// A text the fab would spoil the app moves clear itself; anything
+    /// else but what routing does goes to the assistant, as a request.
+    private func fix(_ problem: DesignAnalysis.Problem) -> (() -> Void)? {
+        if let text = problem.text { return { editor.moveTextClear(text) } }
+        guard problem.severity != .todo else { return nil }
+        return {
+            editor.showsProblemList = false
+            editor.fixWithAssistant(problem.message)
+        }
+    }
+
     private func icon(for severity: DesignAnalysis.Problem.Severity) -> String {
         switch severity {
         case .error: "xmark.octagon.fill"
@@ -943,8 +956,11 @@ private struct ProblemRow: View {
     let problem: DesignAnalysis.Problem
     let icon: String
     let show: () -> Void
-    /// Puts it right, for a problem the app can fix itself.
+    /// Puts it right: the app itself, or the assistant.
     var fix: (() -> Void)?
+    var fixHelp = ""
+    /// False while the assistant or the router is busy.
+    var canFix = true
     @State private var isHovered = false
 
     private var canShow: Bool { !problem.parts.isEmpty || problem.location != nil }
@@ -968,7 +984,8 @@ private struct ProblemRow: View {
                 Button("Fix", action: fix)
                     .buttonStyle(.bordered)
                     .controlSize(.small)
-                    .help("Move it to the nearest clear spot")
+                    .help(fixHelp)
+                    .disabled(!canFix)
             }
         }
     }
