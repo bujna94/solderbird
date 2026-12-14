@@ -468,7 +468,7 @@ public final class CircuitSession {
         if !decisions.isEmpty {
             lines.append("\nDecisions made:")
             for decision in decisions {
-                lines.append("- \(decision.question) → \(decision.answerText)")
+                lines.append("- \(decision.question) → \(decision.stage == .review && decision.chosen == nil ? "not answered yet; the board is as it is" : decision.answerText)")
             }
         }
         lines.append("\nParts on the board:")

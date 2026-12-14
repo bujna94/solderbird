@@ -60,7 +60,8 @@ extension EditorModel {
                     request: nil,
                     onEvent: progress, routingProgress: routingProgress
                 )
-                let final = await Self.withoutLooseEnds(checked, since: original)
+                var final = await Self.withoutLooseEnds(checked, since: original)
+                final.intent.ask(check.questions)
                 guard isCurrent(job) else { return }
                 aiActivity = nil
                 if final != original {
@@ -68,7 +69,7 @@ extension EditorModel {
                         reply(.problem, Self.boardChangedMessage(model.provider.assistant))
                         return
                     }
-                    guard perform(DesignEdit(name: "Review Before \(action == .order ? "Ordering" : "Export")") { $0 = final }.byAI) else { return }
+                    guard perform(DesignEdit(name: "Review Before \(action == .order ? "Ordering" : "Export")") { [final] in $0 = final }.byAI) else { return }
                 }
                 if check.reviewPassed { perform(.markEngineeringReviewed) }
                 let cost = Self.formatCost(check.usage, model)
@@ -90,7 +91,7 @@ extension EditorModel {
     /// After the review: straight on when it left nothing, otherwise the
     /// user sees what's left and chooses.
     private func goOn(after check: DoubleCheck, _ action: ReleaseAction) async {
-        let left = check.remaining + check.reviewLeft.map(\.text) + check.decisions.map { "Your call: \($0.text)" }
+        let left = check.remaining + check.reviewLeft.map(\.text) + check.decisions.map { "Your call: \($0.asQuestion?.question ?? $0.text)" }
         if !left.isEmpty || check.shorts > 0 || check.reviewStoppedEarly != nil {
             var lines = left.prefix(5).map { "• \($0)" }
             if left.count > 5 { lines.append("• and \(left.count - 5) more") }

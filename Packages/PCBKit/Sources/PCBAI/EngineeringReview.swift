@@ -33,13 +33,72 @@ public struct EngineeringReview: Sendable {
         public var fix: String
         /// The datasheet and section, or the calculation, it rests on.
         public var basis: String
+        /// For one to decide: a short key ("battery-capacity"), the
+        /// question put to the user, its likely answers and the one
+        /// recommended (an index into them).
+        public var id: String
+        public var question: String
+        public var options: [Choice]
+        public var recommended: Int
 
-        public init(severity: Severity, parts: [String], problem: String, fix: String, basis: String) {
+        /// A likely answer: what it is, what it means for the board, and
+        /// what to change for it (empty when the board suits it already).
+        public struct Choice: Codable, Hashable, Sendable {
+            public var title: String
+            public var detail: String
+            public var change: String
+
+            public init(title: String, detail: String = "", change: String = "") {
+                self.title = title
+                self.detail = detail
+                self.change = change
+            }
+        }
+
+        public init(severity: Severity, parts: [String], problem: String, fix: String, basis: String, id: String = "", question: String = "", options: [Choice] = [], recommended: Int = 0) {
             self.severity = severity
             self.parts = parts
             self.problem = problem
             self.fix = fix
             self.basis = basis
+            self.id = id
+            self.question = question
+            self.options = options
+            self.recommended = recommended
+        }
+
+        enum CodingKeys: String, CodingKey { case severity, parts, problem, fix, basis, id, question, options, recommended }
+
+        public init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            severity = try container.decode(Severity.self, forKey: .severity)
+            parts = try container.decode([String].self, forKey: .parts)
+            problem = try container.decode(String.self, forKey: .problem)
+            fix = try container.decode(String.self, forKey: .fix)
+            basis = try container.decode(String.self, forKey: .basis)
+            id = try container.decodeIfPresent(String.self, forKey: .id) ?? ""
+            question = try container.decodeIfPresent(String.self, forKey: .question) ?? ""
+            options = try container.decodeIfPresent([Choice].self, forKey: .options) ?? []
+            recommended = try container.decodeIfPresent(Int.self, forKey: .recommended) ?? 0
+        }
+
+        /// A "decide" finding as a question for the user, with its answers
+        /// to pick from; nil when it has fewer than two.
+        public var asQuestion: Decision? {
+            let choices = options.prefix(4).filter { !$0.title.isEmpty }
+            guard severity == .decide, choices.count >= 2 else { return nil }
+            let picked = choices.enumerated().map { index, choice in
+                Decision.Option(id: "option-\(index + 1)", title: choice.title, detail: choice.detail, change: choice.change.isEmpty ? nil : choice.change)
+            }
+            let asked = question.isEmpty ? fix : question
+            let key = id.isEmpty ? "review-" + (parts.isEmpty ? problem : parts.joined(separator: "-")).lowercased() : "review-" + id
+            return Decision(
+                id: key,
+                question: "\(parts.isEmpty ? "" : parts.joined(separator: ", ") + ": ")\(problem) \(asked)",
+                options: picked,
+                recommended: picked[min(max(recommended, 0), picked.count - 1)].id,
+                stage: .review
+            )
         }
 
         /// For the conversation and the designer.
@@ -143,9 +202,18 @@ public struct EngineeringReview: Sendable {
     problem in a sentence or two, the fix, and its basis: the datasheet and section from the \
     notes, or your calculation. severity "fix" when you're sure the board needs changing; \
     "decide" when the right answer depends on something only the user knows (which battery, how \
-    much current). The user reads a "decide" finding as it is, so its fix speaks to them: the \
-    question, as you'd put it to them ("What capacity is the cell you'll fit?"), then what each \
-    answer means for the board. Never "ask the user". Plain words, no markdown.
+    much current). Plain words, no markdown.
+
+    The user answers a "decide" finding by picking from its options, so give it: id, a short \
+    kebab-case key for the question ("battery-capacity"); question, the one question as you'd \
+    put it to the user ("What capacity is the LiPo cell you'll fit?"), never "ask the user"; \
+    options, two to four likely answers, each with a short title (the answer: "150 to 300 \
+    mAh"), detail (what it means for the board: "R4 becomes 5.9 kΩ, charging at 150 mA") and \
+    change (what to change on the board for that answer, as a request to the designer; empty \
+    when the board suits it as it is); and recommended, the index from 0 of the option you'd \
+    pick for this board as the user described it. Its fix says what the answer decides. A \
+    "fix" finding has an empty id and question, no options, and recommended 0. Questions under \
+    "Decisions made" were asked already: don't raise them again.
 
     For each of the automatic checks' findings that's wrong for this board (a pin the datasheet \
     says may be left open, say), add it to falseAlarms, quoted exactly, with why. Don't repeat \
@@ -161,13 +229,21 @@ public struct EngineeringReview: Sendable {
         "properties": [
             "findings": ["type": "array", "items": [
                 "type": "object", "additionalProperties": false,
-                "required": ["severity", "parts", "problem", "fix", "basis"],
+                "required": ["severity", "parts", "problem", "fix", "basis", "id", "question", "options", "recommended"],
                 "properties": [
                     "severity": ["type": "string", "enum": ["fix", "decide"]],
                     "parts": ["type": "array", "items": ["type": "string"]],
                     "problem": ["type": "string"],
                     "fix": ["type": "string"],
                     "basis": ["type": "string"],
+                    "id": ["type": "string"],
+                    "question": ["type": "string"],
+                    "options": ["type": "array", "items": [
+                        "type": "object", "additionalProperties": false,
+                        "required": ["title", "detail", "change"],
+                        "properties": ["title": ["type": "string"], "detail": ["type": "string"], "change": ["type": "string"]],
+                    ]],
+                    "recommended": ["type": "integer"],
                 ],
             ]],
             "falseAlarms": ["type": "array", "items": [

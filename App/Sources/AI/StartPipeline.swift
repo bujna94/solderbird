@@ -57,13 +57,14 @@ extension EditorModel {
                 aiActivity = nil
                 guard let outcome else { return }
                 let result = outcome.circuit, check = outcome.check
-                let final = await Self.withoutLooseEnds(outcome.design, since: original)
+                var final = await Self.withoutLooseEnds(outcome.design, since: original)
+                final.intent.ask(check.questions)
                 guard isCurrent(job) else { return }
                 guard design == original else {
                     reply(.problem, Self.boardChangedMessage(model.provider.assistant))
                     return
                 }
-                guard perform(DesignEdit(name: "Start (AI)") { $0 = final }.byAI) else { return }
+                guard perform(DesignEdit(name: "Start (AI)") { [final] in $0 = final }.byAI) else { return }
                 if check.reviewPassed { perform(.markEngineeringReviewed) }
 
                 // What Start did, in the conversation: the summary and notes,

@@ -178,6 +178,8 @@ struct ClaudeConversationPanel: View {
                     ChatBubble(entry: entry)
                 }
             }
+            ReviewQuestions(editor: editor)
+                .padding(.vertical, Theme.Spacing.tight)
             if let activity = editor.aiActivity {
                 HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.small) {
                     // On the first line of the text, centred on it.

@@ -206,11 +206,17 @@ public struct DoubleCheck: Sendable {
         }
     }
 
+    /// The review's questions for the user, with answers to pick from:
+    /// they go with the board, under Questions.
+    public var questions: [Decision] {
+        decisions.compactMap(\.asQuestion)
+    }
+
     /// What the review leaves for the user, for the conversation: problems
     /// it couldn't fix, choices, checks it overruled, datasheets unread.
     public var reviewMessages: [String] {
         reviewLeft.map(\.text)
-            + decisions.map { "Your call: \($0.text)" }
+            + decisions.filter { $0.asQuestion == nil }.map { "Your call: \($0.text)" }
             + falseAlarms.map { "Not a problem: \($0.check) \($0.why)" }
             + datasheetProblems
     }
@@ -232,6 +238,7 @@ public struct DoubleCheck: Sendable {
             text = "Engineering review: fixed \(Self.count(reviewFixed, "problem")); a last look finds \(reviewLeft.count) more, listed below."
         }
         if reviewed, let reviewStoppedEarly { text += " It couldn't finish: \(reviewStoppedEarly)." }
+        if !questions.isEmpty { text += questions.count == 1 ? " It has a question for you, under Questions." : " It has \(questions.count) questions for you, under Questions." }
         if !datasheetsRead.isEmpty { text += " It read the datasheet\(datasheetsRead.count == 1 ? "" : "s") of \(Self.list(datasheetsRead))." }
         return text
     }

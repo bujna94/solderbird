@@ -9,7 +9,8 @@ struct ClaudeQuestions: View {
 
     var body: some View {
         let decisions = editor.design.intent.decisions
-        if !decisions.isEmpty {
+        let planning = decisions.filter { $0.stage != .review }
+        if !planning.isEmpty {
             VStack(alignment: .leading, spacing: Theme.Spacing.small) {
                 HStack {
                     Text("Questions")
@@ -23,7 +24,7 @@ struct ClaudeQuestions: View {
                             .help("The board is built with these answers")
                     }
                 }
-                ForEach(decisions) { decision in
+                ForEach(planning) { decision in
                     DecisionCard(decision: decision) { option in
                         // Picking the recommended option answers the question
                         // too, so it folds away, but changes no hardware.
@@ -31,14 +32,11 @@ struct ClaudeQuestions: View {
                     } answer: { text in
                         editor.perform(.answer(text, for: decision.id))
                     }
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: Theme.Radius.control))
+                    .questionCard()
                 }
                 Text(editor.answersChanged
                     ? "Changed answers apply when you update the board."
-                    : decisions.contains { $0.chosen == nil }
+                    : planning.contains { $0.chosen == nil }
                         ? "The board is built with the recommended answers. Pick one to confirm it, another to change it, or write your own."
                         : "The board is built with these answers.")
                     .font(.caption)
@@ -46,6 +44,47 @@ struct ClaudeQuestions: View {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+    }
+}
+
+/// The engineering review's questions still to answer, at the end of the
+/// conversation, each with a recommended answer. Picking one has the
+/// assistant change the board to suit it; answered, a question goes (the
+/// conversation keeps the answer, and the brief tells the review).
+struct ReviewQuestions: View {
+    let editor: EditorModel
+
+    var body: some View {
+        let review = editor.design.intent.decisions.filter { $0.stage == .review && $0.chosen == nil }
+        if !review.isEmpty {
+            VStack(alignment: .leading, spacing: Theme.Spacing.small) {
+                Text("Your Call")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(.secondary)
+                ForEach(review) { decision in
+                    DecisionCard(decision: decision) { option in
+                        editor.answerReviewQuestion(decision.id, choosing: option)
+                    } answer: { text in
+                        editor.answerReviewQuestion(decision.id, ownAnswer: text)
+                    }
+                    .disabled(editor.aiActivity != nil)
+                    .questionCard()
+                }
+                Text("The engineering review needs these answers. Pick one and \(AISettings.shared.assistantName) changes the board to suit it, or write your own.")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+private extension View {
+    func questionCard() -> some View {
+        padding(.horizontal, 10)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.quaternary.opacity(0.6), in: RoundedRectangle(cornerRadius: Theme.Radius.control))
     }
 }
 
@@ -77,7 +116,7 @@ private struct DecisionCard: View {
     @State private var isReopened = false
     @FocusState private var fieldFocused: Bool
 
-    private var ownSelected: Bool { decision.effectiveChoice == Decision.ownAnswer }
+    private var ownSelected: Bool { decision.shownChoice == Decision.ownAnswer }
 
     var body: some View {
         if decision.chosen != nil && !isReopened && !isWriting {
@@ -121,8 +160,8 @@ private struct DecisionCard: View {
                     isReopened = false
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: Theme.Spacing.small) {
-                        Image(systemName: decision.effectiveChoice == option.id ? "largecircle.fill.circle" : "circle")
-                            .foregroundStyle(decision.effectiveChoice == option.id ? Color.accentColor : .secondary)
+                        Image(systemName: decision.shownChoice == option.id ? "largecircle.fill.circle" : "circle")
+                            .foregroundStyle(decision.shownChoice == option.id ? Color.accentColor : .secondary)
                         VStack(alignment: .leading, spacing: 1) {
                             if option.id == decision.recommended {
                                 // The badge follows a short title; a long one keeps
@@ -152,7 +191,7 @@ private struct DecisionCard: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .accessibilityAddTraits(decision.effectiveChoice == option.id ? .isSelected : [])
+                .accessibilityAddTraits(decision.shownChoice == option.id ? .isSelected : [])
             }
             ownAnswerRow
         }

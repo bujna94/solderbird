@@ -171,11 +171,16 @@ public struct Decision: Identifiable, Hashable, Sendable, Codable {
         public var id: String
         public var title: String
         public var detail: String
+        /// For a review's question: what to change on the board for this
+        /// answer, as a request to the designer; nil or empty when the
+        /// board suits it already.
+        public var change: String?
 
-        public init(id: String, title: String, detail: String = "") {
+        public init(id: String, title: String, detail: String = "", change: String? = nil) {
             self.id = id
             self.title = title
             self.detail = detail
+            self.change = change
         }
     }
 
@@ -195,6 +200,10 @@ public struct Decision: Identifiable, Hashable, Sendable, Codable {
         /// Before the circuit was wired, about how: answering it doesn't
         /// re-plan the board, wiring again uses it.
         case wiring
+        /// Left by the engineering review, about the board as it is: no
+        /// answer applies until the user picks one, and picking one asks
+        /// the designer for its change.
+        case review
     }
 
     /// The choice that stands for the user's own answer.
@@ -215,9 +224,29 @@ public struct Decision: Identifiable, Hashable, Sendable, Codable {
         chosen ?? recommended
     }
 
+    /// The option shown picked: a review's question has none until the
+    /// user picks one, since the board doesn't follow its recommendation.
+    public var shownChoice: Option.ID? {
+        stage == .review ? chosen : effectiveChoice
+    }
+
     /// The answer in words: the chosen option's title, or the user's own.
     public var answerText: String {
         if effectiveChoice == Self.ownAnswer { return ownAnswer ?? "" }
         return options.first { $0.id == effectiveChoice }?.title ?? effectiveChoice
+    }
+}
+
+extension Intent {
+    /// Adds the engineering review's questions. One the user answered
+    /// already stays as it is; an unanswered one is asked anew.
+    public mutating func ask(_ questions: [Decision]) {
+        for question in questions {
+            if let index = decisions.firstIndex(where: { $0.id == question.id }) {
+                if decisions[index].chosen == nil { decisions[index] = question }
+            } else {
+                decisions.append(question)
+            }
+        }
     }
 }

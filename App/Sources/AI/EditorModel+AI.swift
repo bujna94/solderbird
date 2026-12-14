@@ -39,8 +39,9 @@ extension Intent {
     /// Answers the user picked other than the recommended ones, by decision
     /// ID: an option ID, or their own answer in words.
     var answers: [String: String] {
-        // Answers before wiring don't change the plan: wiring again uses them.
-        Dictionary(decisions.filter { $0.stage != .wiring }.compactMap { decision in
+        // Answers before wiring don't change the plan: wiring again uses
+        // them. The review's are carried out as they're picked.
+        Dictionary(decisions.filter { $0.stage == nil }.compactMap { decision in
             decision.chosen.flatMap { $0 == decision.recommended ? nil : $0 }.map { chosen in
                 (decision.id, chosen == Decision.ownAnswer ? "none of the options; the user's own answer: \"\(decision.ownAnswer ?? "")\"" : chosen)
             }
@@ -55,8 +56,9 @@ extension EditorModel {
         let text = description.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, aiActivity == nil, let client = aiClient() else { return }
         // The same description again: an update with the answers given.
-        // Those asked before wiring are for wiring, not for the plan.
-        let decisions = design.intent.description == text ? design.intent.decisions.filter { $0.stage != .wiring } : []
+        // Those asked before wiring are for wiring, and the review's for
+        // the board as it is, not for the plan.
+        let decisions = design.intent.description == text ? design.intent.decisions.filter { $0.stage == nil } : []
         let answers = design.intent.description == text ? design.intent.answers : [:]
         let boardSize = boardIsRectangle ? design.intent.boardSize : nil
         let model = AISettings.shared.designModel
@@ -170,6 +172,31 @@ extension EditorModel {
 
     /// Hands a problem the checks found to the assistant to put right,
     /// shown in the conversation as the user's request.
+    /// Answers one of the engineering review's questions, and has the
+    /// assistant change the board to suit the answer when it doesn't yet.
+    func answerReviewQuestion(_ id: Decision.ID, choosing option: Decision.Option.ID? = nil, ownAnswer: String? = nil) {
+        guard aiActivity == nil, let decision = design.intent.decisions.first(where: { $0.id == id }) else { return }
+        let request: String
+        let shown: String
+        if let ownAnswer {
+            guard perform(.answer(ownAnswer, for: id)), !ownAnswer.isEmpty else { return }
+            request = "The engineering review asked: \(decision.question)\nThe user's answer: \(ownAnswer)\nChange the board to suit that answer; if it suits it already, change nothing and say so."
+            shown = "Your call: \(ownAnswer)"
+        } else if let option, let picked = decision.options.first(where: { $0.id == option }) {
+            guard perform(.choose(option, for: id)) else { return }
+            guard let change = picked.change, !change.isEmpty else {
+                say(.user, "Your call: \(picked.title)")
+                say(.claude, "The board suits that as it is, so nothing changed.")
+                return
+            }
+            request = "The engineering review asked: \(decision.question)\nThe user's answer: \(picked.title)\(picked.detail.isEmpty ? "" : " (\(picked.detail))")\n\(change)"
+            shown = "Your call: \(picked.title)"
+        } else {
+            return
+        }
+        askClaude(request, shown: shown)
+    }
+
     @discardableResult
     func fixWithAssistant(_ problem: String) -> Bool {
         askClaude(
@@ -229,18 +256,20 @@ extension EditorModel {
                 }
                 log.insert("\(model.displayName): \(DoubleCheck.duration(Self.seconds(clock.now - started))) in all, \(DoubleCheck.duration(secondsInBackground - backgroundBefore)) of it in the background", at: 0)
                 guard isCurrent(job) else { return }
-                let final = await Self.withoutLooseEnds(changed, since: original)
+                var final = await Self.withoutLooseEnds(changed, since: original)
                 guard isCurrent(job) else { return }
+                let boardChanged = final != original
+                final.intent.ask(check.questions)
                 aiActivity = nil
                 if final != original {
                     guard design == original else {
                         reply(.problem, Self.boardChangedMessage(model.provider.assistant))
                         return
                     }
-                    guard perform(DesignEdit(name: "Change from \(model.provider.assistant)") { $0 = final }.byAI) else { return }
+                    guard perform(DesignEdit(name: "Change from \(model.provider.assistant)") { [final] in $0 = final }.byAI) else { return }
                 }
                 if check.reviewPassed { perform(.markEngineeringReviewed) }
-                var message = result.summary.isEmpty ? (final == original ? "Nothing changed." : "Done.") : result.summary
+                var message = result.summary.isEmpty ? (boardChanged ? "Done." : "Nothing changed.") : result.summary
                 let cost = Self.formatCost(usage + check.usage, model)
                 let text = ([message] + result.notes).joined(separator: "\n\n")
                 // The notice keeps only the first note.

@@ -419,4 +419,45 @@ struct EngineeringReviewTests {
         #expect(brief.contains("No datasheet notes for: U1"))
         #expect(request.outputSchema == EngineeringReview.schema)
     }
+
+    /// A choice the review leaves becomes a question with answers to pick
+    /// from, the recommended one marked; an answered one isn't asked again.
+    @Test func choicesBecomeQuestionsWithARecommendedAnswer() throws {
+        let decide = EngineeringReview.Finding(
+            severity: .decide, parts: ["R4", "U2"], problem: "R4 sets the charge current to 300 mA.", fix: "The cell's capacity decides R4.", basis: "BQ24074 Table 7-1",
+            id: "battery-capacity", question: "What capacity is the LiPo cell you'll fit?",
+            options: [
+                .init(title: "Under 300 mAh", detail: "R4 becomes 5.9 kΩ: 150 mA", change: "Set R4 to 5.9 kΩ."),
+                .init(title: "300 mAh or more", detail: "R4 stays 3 kΩ"),
+            ],
+            recommended: 1
+        )
+        var check = DoubleCheck()
+        check.decisions = [decide, finding("Pick a colour.", .decide)]
+        let question = try #require(check.questions.first)
+        #expect(check.questions.count == 1)
+        #expect(question.id == "review-battery-capacity" && question.stage == .review)
+        #expect(question.question == "R4, U2: R4 sets the charge current to 300 mA. What capacity is the LiPo cell you'll fit?")
+        #expect(question.options.map(\.title) == ["Under 300 mAh", "300 mAh or more"])
+        #expect(question.options[0].change == "Set R4 to 5.9 kΩ." && question.options[1].change == nil)
+        #expect(question.recommended == question.options[1].id)
+        // Nothing shows picked until the user picks: the board doesn't follow it.
+        #expect(question.shownChoice == nil)
+        // The one without options is still said in the conversation.
+        #expect(check.reviewMessages == ["Your call: U1: Pick a colour. Change it. (datasheet p. 1)"])
+
+        var intent = Intent()
+        intent.ask([question])
+        intent.decisions[0].chosen = question.options[0].id
+        var again = question
+        again.question = "Asked again"
+        intent.ask([again])
+        #expect(intent.decisions.count == 1 && intent.decisions[0].chosen == question.options[0].id && intent.decisions[0].question != "Asked again")
+
+        // A review answer without the new fields (as tests and older replies
+        // give) still reads.
+        let old = #"{"severity":"fix","parts":["U1"],"problem":"p","fix":"f","basis":"b"}"#
+        let decoded = try JSONDecoder().decode(EngineeringReview.Finding.self, from: Data(old.utf8))
+        #expect(decoded.options.isEmpty && decoded.asQuestion == nil)
+    }
 }
