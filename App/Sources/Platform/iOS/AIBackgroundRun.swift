@@ -109,11 +109,16 @@ final class AIBackgroundRun {
     private func expired(id: String) {
         guard identifier == id else { return }
         let stop = onExpire
-        finish(success: false)
+        let onScreen = UIApplication.shared.applicationState == .active
+        let outcome = onScreen ? nil : stop?() ?? .paused
+        // Paused isn't failed: marked failed, its "Task failed" stays on the
+        // Lock Screen beside the run that carries the work on. Only a job
+        // that was lost failed; the notification says what happened.
+        finish(success: outcome != .lost)
         // On screen, the app runs anyway: only the background time is gone.
-        guard UIApplication.shared.applicationState != .active else { return }
+        guard let outcome else { return }
         let assistant = AISettings.shared.assistantName
-        switch stop?() ?? .paused {
+        switch outcome {
         case .paused:
             notify(title: "\(assistant) is paused", body: "iOS paused Solderbird in the background. Open it and \(assistant) carries on where it left off.")
         case .routesWhenBack:

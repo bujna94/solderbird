@@ -48,6 +48,26 @@ public enum Routing {
         return (routed.design, routed.unrouted, dead.tracks.count + dead.vias.count, false, routed.tooLarge)
     }
 
+    /// `design` with the tracks and vias that short or crowd another net
+    /// lifted and their nets routed again (the whole board too, if they
+    /// don't all fit). nil when nothing crowds, or routing again leaves as
+    /// many conflicts or more shorts. `left`, the conflicts still there.
+    public static func rerouteCrowded(_ design: Design, progress: (@Sendable (String) -> Void)? = nil) async -> (design: Design?, unrouted: Int, left: Int, cancelled: Bool) {
+        var cleared = design
+        let before = design.copperConflicts.count, shorts = design.shorts.count
+        let nets = cleared.removeConflictingCopper()
+        guard !nets.isEmpty else { return (nil, 0, before, false) }
+        let first = await reroute(cleared, nets: nets, progress: progress)
+        guard !first.cancelled else { return (nil, 0, before, true) }
+        let done = first.tooLarge || first.unrouted == 0
+            ? (design: first.design, unrouted: first.unrouted, cancelled: false, wholeBoard: false)
+            : await finish(first.design, unrouted: first.unrouted, progress: progress)
+        guard !done.cancelled else { return (nil, 0, before, true) }
+        let left = done.design.copperConflicts.count
+        guard left < before, done.design.shorts.count <= shorts else { return (nil, 0, before, false) }
+        return (done.design, done.unrouted, left, false)
+    }
+
     /// The nets with connections still to make.
     public static func unroutedNets(_ design: Design) -> Set<ID<Net>> {
         let checker = DesignRuleChecker(profile: FabProfile.presets.first { $0.id == design.board.fabProfileID })
@@ -355,15 +375,13 @@ public struct DoubleCheck: Sendable {
         var current = design
         var findings = check.found
 
-        // Copper shorted by a part that moved: lifting it and routing again
-        // takes seconds, where the AI takes minutes and may not manage.
-        if let rerouted = try await rerouteShorts(current, status: status, routingProgress: routingProgress) {
-            let after = await Task.detached { DesignReview.findings(in: rerouted) }.value
-            if after.count < findings.count {
-                check.reviewLog.append("Shorts rerouted first: \(findings.count) → \(after.count) problems")
-                current = rerouted
-                findings = after
-            }
+        // Copper shorted or crowded by a part that moved: lifting it and
+        // routing again takes seconds, where the AI, which doesn't see the
+        // copper, takes minutes and guesses.
+        let first = try await withConflictsRerouted(current, findings: findings, status: status, routingProgress: routingProgress)
+        if first.rerouted {
+            check.reviewLog.append("Copper too close rerouted first: \(findings.count) → \(first.findings.count) problems")
+            (current, findings) = (first.design, first.findings)
         }
 
         // Tracks too narrow for their current are the router's to widen: the
@@ -421,7 +439,10 @@ public struct DoubleCheck: Sendable {
                 if !routing.cancelled { fixed = routing.design }
             }
             let fixedDesign = fixed
-            let remaining = await Task.detached { DesignReview.findings(in: fixedDesign) }.value
+            var remaining = await Task.detached { DesignReview.findings(in: fixedDesign) }.value
+            // A part the fix moved can crowd copper that stayed: the router's.
+            let crowded = try await withConflictsRerouted(fixed, findings: remaining, status: status, routingProgress: routingProgress)
+            if crowded.rerouted { (fixed, remaining) = (crowded.design, crowded.findings) }
             round.left = remaining.count
             round.kept = remaining.count < findings.count
             check.rounds.append(round)
@@ -533,7 +554,7 @@ public struct DoubleCheck: Sendable {
                 if !kept, let rerouted = try await Self.rerouteShorts(fixed, status: status, routingProgress: routingProgress) {
                     fixed = rerouted
                     (afterFindings, kept) = await judge(fixed)
-                    reviewLog.append("Shorts rerouted: checks find \(afterFindings.count)")
+                    reviewLog.append("Copper too close rerouted: checks find \(afterFindings.count)")
                 }
                 if !kept {
                     status(PipelineStatus("Tidying up after the review's fixes…", detail: Self.count(afterFindings.count, "problem")))
@@ -627,20 +648,31 @@ public struct DoubleCheck: Sendable {
         return (best.design, best.findings, true, "Routed \(how) again: \(took); \(findings.count) → \(best.findings.count) problems")
     }
 
-    /// `design` with the tracks and vias that short lifted and routed
-    /// again; nil when none short, or routing again adds shorts.
+    /// `design` with the tracks and vias that short or come too close to
+    /// another net lifted, and their nets routed again; nil when there are
+    /// none, or routing again adds shorts.
     static func rerouteShorts(_ design: Design, status: @Sendable (PipelineStatus) -> Void, routingProgress: @escaping @Sendable (String) -> Void) async throws -> Design? {
-        let shorted = design
-        guard await Task.detached(operation: { !shorted.shorts.isEmpty }).value else { return nil }
-        var cleared = design
-        guard cleared.removeShortingCopper() else { return nil }
-        status(PipelineStatus("Rerouting around the shorts…"))
-        let routing = await Routing.route(cleared, progress: routingProgress)
+        let before = design
+        let (cleared, nets) = await Task.detached { () -> (Design, Set<ID<Net>>) in
+            var cleared = before
+            let nets = cleared.removeConflictingCopper()
+            return (cleared, nets)
+        }.value
+        guard cleared != design else { return nil }
+        status(PipelineStatus("Rerouting what's too close…"))
+        let routing = await Routing.reroute(cleared, nets: nets, progress: routingProgress).design
         try Task.checkCancellation()
-        guard !routing.cancelled else { return nil }
-        let (before, after) = (cleared, routing.design)
+        let after = routing
         let worse = await Task.detached { after.shorts.count > before.shorts.count }.value
-        return worse ? cleared : routing.design
+        return worse ? nil : after
+    }
+
+    /// `design` with its conflicting copper rerouted when that leaves the
+    /// checks fewer problems and no more shorts; otherwise as it was.
+    static func withConflictsRerouted(_ design: Design, findings: [String], status: @Sendable (PipelineStatus) -> Void, routingProgress: @escaping @Sendable (String) -> Void) async throws -> (design: Design, findings: [String], rerouted: Bool) {
+        guard let rerouted = try await rerouteShorts(design, status: status, routingProgress: routingProgress) else { return (design, findings, false) }
+        let after = await Task.detached { DesignReview.findings(in: rerouted) }.value
+        return after.count < findings.count ? (rerouted, after, true) : (design, findings, false)
     }
 
     /// The same finding, as the review quoted it.

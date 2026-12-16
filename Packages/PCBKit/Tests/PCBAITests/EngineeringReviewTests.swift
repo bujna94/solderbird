@@ -166,7 +166,40 @@ struct EngineeringReviewTests {
         )
         #expect(fixed.shorts.isEmpty)
         #expect(!asked.withLock { $0 }.contains { $0.contains("shorting") }, "\(asked.withLock { $0 })")
-        #expect(check.log.contains("Shorts rerouted first"))
+        #expect(check.log.contains("Copper too close rerouted first"))
+    }
+
+    /// A track that passes too close to another net's pad (a part moved
+    /// next to it) is rerouted by the router, not left to the AI, which
+    /// can't see the copper.
+    @Test func copperTooCloseIsReroutedBeforeAskingTheAI() async throws {
+        var design = wired
+        let gnd = try #require(design.nets.first { $0.name == "GND" })
+        // A top pad on another net, with nothing else of the board just above it.
+        let pads = design.padInstances()
+        let pad = try #require(pads.first { pad in
+            guard let net = pad.net, net != gnd.id, pad.layers.contains(.top) else { return false }
+            let top = pad.contour.bounds.max.y
+            return !pads.contains { other in other != pad && other.layers.contains(.top) && other.contour.bounds.min.y < top + .mm(1.5) && other.contour.bounds.max.y > top && abs((other.center.x - pad.center.x).millimeters) < 4 }
+        })
+        // 0.08 mm of copper clear of the pad's edge: closer than the 0.15 mm wanted.
+        let y = pad.contour.bounds.max.y + .mm(0.125 + 0.08)
+        design.tracks.append(Track(net: gnd.id, layer: .top, start: Point(x: pad.center.x - .mm(1.5), y: y), end: Point(x: pad.center.x + .mm(1.5), y: y), width: .mm(0.25), origin: .ai))
+        #expect(design.shorts.isEmpty)
+        #expect(!design.copperConflicts.isEmpty)
+        let asked = Mutex<[String]>([])
+        let (fixed, check) = try await DoubleCheck.run(
+            design,
+            revise: { design, request in
+                asked.withLock { $0.append(request) }
+                return (design, ClaudeUsage())
+            },
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(fixed.copperConflicts.isEmpty)
+        #expect(!asked.withLock { $0 }.contains { $0.contains("they need") }, "\(asked.withLock { $0 })")
+        #expect(check.log.contains("Copper too close rerouted first"))
     }
 
     /// Copper the router laid earlier boxing in a connector: routing those

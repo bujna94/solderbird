@@ -908,7 +908,7 @@ private struct ProblemsBadge: View {
                                 editor.focus(on: problem)
                             },
                             fix: fix(problem),
-                            fixHelp: problem.text == nil ? "Ask \(AISettings.shared.assistantName) to fix it" : "Move it to the nearest clear spot",
+                            fixHelp: problem.text != nil ? "Move it to the nearest clear spot" : problem.reroutes ? "Route these tracks again, clear of the other net" : "Ask \(AISettings.shared.assistantName) to fix it",
                             canFix: editor.aiActivity == nil
                         )
                     }
@@ -929,11 +929,18 @@ private struct ProblemsBadge: View {
         }
     }
 
-    /// A text the fab would spoil the app moves clear itself; anything
-    /// else but what routing does goes to the assistant, as a request.
+    /// A text the fab would spoil the app moves clear itself, and copper too
+    /// close to another net the router routes again; anything else but
+    /// what routing does goes to the assistant, as a request.
     private func fix(_ problem: DesignAnalysis.Problem) -> (() -> Void)? {
         if let text = problem.text { return { editor.moveTextClear(text) } }
         guard problem.severity != .todo else { return nil }
+        if problem.reroutes {
+            return {
+                editor.showsProblemList = false
+                editor.rerouteCrowdedCopper()
+            }
+        }
         return {
             editor.showsProblemList = false
             editor.fixWithAssistant(problem.message)

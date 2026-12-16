@@ -244,10 +244,26 @@ extension EditorModel {
                     changed = routing.design
                     log.append("Routing the changes: \(DoubleCheck.duration(Self.seconds(clock.now - routed)))")
                 }
+                // Nothing changed, yet tracks crowd another net (the user
+                // asked to fix that, say): the router's to fix, in seconds,
+                // with nothing else to check again.
+                var reroutedOnly = false
+                if changed == original, await Task.detached(operation: { !original.copperConflicts.isEmpty }).value {
+                    aiActivity = AIActivity(title: RepairPill.busyTitle)
+                    let routed = clock.now
+                    let crowded = await Routing.rerouteCrowded(original, progress: routingProgress)
+                    guard isCurrent(job) else { return }
+                    guard !crowded.cancelled else { aiActivity = nil; return }
+                    if let design = crowded.design {
+                        changed = design
+                        reroutedOnly = true
+                        log.append("Crowded tracks rerouted: \(DoubleCheck.duration(Self.seconds(clock.now - routed))), \(crowded.left) left")
+                    }
+                }
                 // A change gets checked, and so does the board when the user
                 // asks for a check; a question answered leaves it as it was.
                 var check = DoubleCheck()
-                let checking = changed != original || Self.asksForReview(text)
+                let checking = (changed != original && !reroutedOnly) || Self.asksForReview(text)
                 if checking {
                     let checked = clock.now
                     (changed, check) = try await doubleCheck(changed, designer: designer, request: text, onEvent: progress, routingProgress: routingProgress)

@@ -51,6 +51,41 @@ extension EditorModel {
         }
     }
 
+    /// Routes again the copper that shorts or comes too close to another
+    /// net, as one undoable step: the router makes room in seconds, where
+    /// the assistant doesn't see the copper and can only guess.
+    func rerouteCrowdedCopper() {
+        guard aiActivity == nil else { return }
+        let design = design
+        tool = .select
+        aiActivity = AIActivity(title: RepairPill.busyTitle)
+        let progress: @Sendable (String) -> Void = { [weak self] text in
+            Task { @MainActor in self?.aiActivity?.detail = text }
+        }
+        fourLayerOffer = nil
+        let job = beginJob()
+        startTask = Task { [weak self] in
+            let result = await Routing.rerouteCrowded(design, progress: progress)
+            guard let self, isCurrent(job) else { return }
+            aiActivity = nil
+            guard !result.cancelled else { return }
+            guard let routed = result.design else {
+                show("Routing again didn't find a clearer way. Move the part a little, then Route.")
+                return
+            }
+            guard self.design == design else {
+                show("The board changed while re-routing, so nothing was changed. Try again.")
+                return
+            }
+            guard perform(DesignEdit(name: "Re-route Crowded Tracks") { $0 = routed }) else { return }
+            if result.unrouted > 0 {
+                routingLeft("Routed the crowded tracks again; \(Self.connections(result.unrouted)) still couldn't be routed: \(Routing.unroutedConnections(routed)). \(Self.advice(nil))")
+            } else {
+                show(result.left == 0 ? "Routed the crowded tracks again, clear of the other nets." : "Routed the crowded tracks again; \(result.left) still \(result.left == 1 ? "is" : "are") too close.")
+            }
+        }
+    }
+
     static let autorouteTitle = "Routing…"
 
     /// Routes everything that isn't routed yet, as one undoable step.

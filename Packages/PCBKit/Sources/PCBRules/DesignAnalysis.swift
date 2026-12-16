@@ -18,6 +18,9 @@ public struct DesignAnalysis: Sendable {
         /// The text it's about, for a text the fab would spoil: it can be
         /// moved clear.
         public var text: PCBCore.ID<BoardText>? = nil
+        /// Routed copper shorting or too close to another net's: routing it
+        /// again puts it right.
+        public var reroutes = false
     }
 
     public let revision: Int
@@ -65,8 +68,8 @@ public struct DesignAnalysis: Sendable {
         placementIssues = design.placementIssues()
 
         var problems: [Problem] = []
-        func add(_ severity: Problem.Severity, _ message: String, parts: [ID<Part>] = [], location: Point? = nil, text: ID<BoardText>? = nil) {
-            problems.append(Problem(id: problems.count, severity: severity, message: message, parts: parts, location: location, text: text))
+        func add(_ severity: Problem.Severity, _ message: String, parts: [ID<Part>] = [], location: Point? = nil, text: ID<BoardText>? = nil, reroutes: Bool = false) {
+            problems.append(Problem(id: problems.count, severity: severity, message: message, parts: parts, location: location, text: text, reroutes: reroutes))
         }
         for issue in design.board.validate() {
             add(.error, issue.message)
@@ -81,7 +84,8 @@ public struct DesignAnalysis: Sendable {
         }
         for violation in drc.violations where violation.kind != .unrouted {
             let severity: Problem.Severity = violation.kind == .short || violation.kind == .keepoutArea ? .error : .warning
-            add(severity, violation.message, parts: violation.parts, location: violation.location)
+            let routed = (violation.kind == .short || violation.kind == .clearance) && (!violation.tracks.isEmpty || !violation.vias.isEmpty)
+            add(severity, violation.message, parts: violation.parts, location: violation.location, reroutes: routed)
         }
         // Text the fab would cut short, as a part past the edge is a warning.
         for issue in design.textIssues(profile: profile) {
@@ -106,7 +110,7 @@ public struct DesignAnalysis: Sendable {
             if let index = indexByMessage[problem.message] {
                 counts[index] += 1
                 let existing = grouped[index]
-                grouped[index] = Problem(id: existing.id, severity: min(existing.severity, problem.severity), message: existing.message, parts: Array(Set(existing.parts + problem.parts)), location: existing.location, text: existing.text)
+                grouped[index] = Problem(id: existing.id, severity: min(existing.severity, problem.severity), message: existing.message, parts: Array(Set(existing.parts + problem.parts)), location: existing.location, text: existing.text, reroutes: existing.reroutes && problem.reroutes)
             } else {
                 indexByMessage[problem.message] = grouped.count
                 grouped.append(problem)
@@ -115,7 +119,7 @@ public struct DesignAnalysis: Sendable {
         }
         for index in grouped.indices where counts[index] > 1 {
             let problem = grouped[index]
-            grouped[index] = Problem(id: problem.id, severity: problem.severity, message: "\(problem.message) (×\(counts[index]))", parts: problem.parts, location: problem.location, text: problem.text)
+            grouped[index] = Problem(id: problem.id, severity: problem.severity, message: "\(problem.message) (×\(counts[index]))", parts: problem.parts, location: problem.location, text: problem.text, reroutes: problem.reroutes)
         }
         self.problems = grouped.sorted { $0.severity < $1.severity }
         partNames = design.partNames()

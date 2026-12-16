@@ -353,8 +353,11 @@ public struct CircuitDesigner: Sendable {
         nothing and say why in `finish`.
         Run `check` if you changed the wiring, then call `finish` with one or two sentences saying \
         what changed. Routing is done for you after you finish (tracks, vias, pours): don't tell \
-        the user what needs routing or vias. Make several tool calls in one turn when they don't \
-        depend on each other.
+        the user what needs routing or vias. A track too close to a pad or another track, or \
+        shorting one ("…they need 0.15 mm", "…shorting different nets"), is routing too: tracks \
+        that crowd another net are routed again after you finish. Don't move parts for that; \
+        if it's all that's asked, change nothing and say it's rerouted. Make several tool calls \
+        in one turn when they don't depend on each other.
         """
 
     public static let revisionTools: [JSONValue] = [
