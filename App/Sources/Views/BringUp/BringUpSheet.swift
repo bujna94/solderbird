@@ -744,7 +744,7 @@ private struct BringUpTrouble: View {
         let saw = answer.note?.trimmingCharacters(in: .whitespacesAndNewlines).nonEmpty ?? (answer.result == .no ? "it didn’t read like that" : "something else happened")
         let shown = "Bring-up check, “\(step.title)”: \(saw)"
         let from = editor.conversation.count
-        if editor.askClaude(Self.question(step, answer), shown: shown) {
+        if editor.askClaude(Self.question(step, answer), shown: shown, remember: false) {
             check.asked(step.id, BringUpCheck.Question(from: from, shown: shown))
         }
     }

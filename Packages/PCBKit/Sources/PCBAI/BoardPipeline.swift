@@ -43,9 +43,29 @@ public enum Routing {
         guard !nets.isEmpty else { return (design, 0, 0, false, false) }
         var pruned = design
         let dead = pruned.removeDeadCopper(on: nets, fills: design.zones.isEmpty ? nil : ZoneFiller.fill(design))
-        let routed = await route(pruned, nets: nets, progress: progress)
+        let checker = DesignRuleChecker(profile: FabProfile.presets.first { $0.id == design.board.fabProfileID })
+        func openElsewhere(_ design: Design) -> [ID<Net>: Int] {
+            Dictionary(grouping: checker.ratsnest(for: design).filter { !nets.contains($0.net) }, by: \.net).mapValues(\.count)
+        }
+        let before = openElsewhere(pruned)
+        var routed = await route(pruned, nets: nets, progress: progress)
         guard !routed.cancelled else { return (design, 0, 0, true, false) }
+        // A new track can cut another net's pour in two, leaving that net a
+        // connection short: those nets are routed too, and counted.
+        if !routed.tooLarge {
+            let cut = Set(openElsewhere(routed.design).filter { $0.value > before[$0.key, default: 0] }.keys)
+            if !cut.isEmpty {
+                let rest = await route(routed.design, nets: cut, progress: progress)
+                guard !rest.cancelled else { return (design, 0, 0, true, false) }
+                routed = (rest.design, routed.unrouted + rest.unrouted, false, rest.tooLarge)
+            }
+        }
         return (routed.design, routed.unrouted, dead.tracks.count + dead.vias.count, false, routed.tooLarge)
+    }
+
+    /// How many connections the whole board still lacks.
+    public static func unroutedCount(_ design: Design) -> Int {
+        DesignRuleChecker(profile: FabProfile.presets.first { $0.id == design.board.fabProfileID }).ratsnest(for: design).count
     }
 
     /// `design` with the tracks and vias that short or crowd another net
@@ -402,8 +422,14 @@ public struct DoubleCheck: Sendable {
                 }
             }
         }
-        // What only routing can change isn't asked of the AI.
-        for round in 1...maxRounds where findings.contains(where: { !Self.isTrackWidth($0) }) {
+        // What only routing can change isn't asked of the AI: track widths,
+        // and copper too close to another net that rerouting didn't clear.
+        // It can't see the copper, and spent an hour and a half guessing at
+        // one via.
+        for round in 1...maxRounds {
+            let routing = await Task.detached { [current] in Set(current.copperConflicts.map(\.message)) }.value
+            let askable = findings.filter { !Self.isTrackWidth($0) && !routing.contains($0) }
+            guard !askable.isEmpty else { break }
             status(PipelineStatus(
                 round == 1 ? "Fixing what the checks found…" : "Fixing what's left (round \(round) of \(maxRounds))…",
                 detail: findings.count == 1 ? "1 problem" : "\(findings.count) problems"
@@ -416,7 +442,7 @@ public struct DoubleCheck: Sendable {
             let revised: Design, usage: ClaudeUsage
             let asked = clock.now
             do {
-                (revised, usage) = try await revise(current, DesignReview.request(for: findings.filter { !Self.isTrackWidth($0) }))
+                (revised, usage) = try await revise(current, DesignReview.request(for: askable))
             } catch {
                 try Task.checkCancellation()
                 if error is CancellationError { throw error }
@@ -430,7 +456,7 @@ public struct DoubleCheck: Sendable {
             check.usage = check.usage + usage
             try Task.checkCancellation()
             var fixed = revised
-            if fixed.clearCopper(invalidatedSince: current) && !fixed.nets.isEmpty {
+            if fixed.clearCopper(changedSince: current) && !fixed.nets.isEmpty {
                 status(PipelineStatus("Routing the fixes…"))
                 let routed = clock.now
                 let routing = await Routing.route(fixed, progress: routingProgress)
@@ -532,7 +558,7 @@ public struct DoubleCheck: Sendable {
                 var line = "Review fix \(cycle): AI \(Self.duration(Self.seconds(clock.now - started))), \(fixUsage.tokensForLog)"
                 try Task.checkCancellation()
                 var fixed = revised
-                if fixed.clearCopper(invalidatedSince: current) && !fixed.nets.isEmpty {
+                if fixed.clearCopper(changedSince: current) && !fixed.nets.isEmpty {
                     status(PipelineStatus("Routing the fixes…"))
                     let routed = clock.now
                     let routing = await Routing.route(fixed, progress: routingProgress)
@@ -565,7 +591,7 @@ public struct DoubleCheck: Sendable {
                     var tidy = tidied
                     var tidyLine = "Tidy-up: AI \(Self.duration(Self.seconds(clock.now - started))), \(tidyUsage.tokensForLog)"
                     try Task.checkCancellation()
-                    if tidy.clearCopper(invalidatedSince: fixed) && !tidy.nets.isEmpty {
+                    if tidy.clearCopper(changedSince: fixed) && !tidy.nets.isEmpty {
                         status(PipelineStatus("Routing the fixes…"))
                         let routed = clock.now
                         let routing = await Routing.route(tidy, progress: routingProgress)

@@ -127,6 +127,12 @@ public struct Intent: Hashable, Sendable, Codable {
     /// A short name for the board from its plan ("ESP32-S3 LED Ring"), for
     /// a file the user hasn't named.
     public var title: String?
+    /// What the user asked the assistant to change since the board was
+    /// planned, oldest first, in their words. They override the
+    /// description and the decisions where they differ: without them, a
+    /// later fix reads "LED on the button side" in the decisions and
+    /// undoes the user's "put the LED on the other side".
+    public var requests: [String] = []
 
     public init(description: String = "", decisions: [Decision] = [], boardSize: Size? = nil, aiChanged: Bool = false, reviewed: Bool = false, engineeringReviewed: Bool = false, title: String? = nil) {
         self.description = description
@@ -139,7 +145,15 @@ public struct Intent: Hashable, Sendable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case description, decisions, boardSize, aiChanged, reviewed, engineeringReviewed, title
+        case description, decisions, boardSize, aiChanged, reviewed, engineeringReviewed, title, requests
+    }
+
+    /// Keeps a change the user asked for, for later requests and reviews
+    /// to respect: the last twenty, each cut to a few lines.
+    public mutating func remember(_ request: String) {
+        let text = String(request.trimmingCharacters(in: .whitespacesAndNewlines).prefix(400))
+        guard !text.isEmpty, requests.last != text else { return }
+        requests = Array((requests + [text]).suffix(20))
     }
 
     public init(from decoder: any Decoder) throws {
@@ -152,6 +166,20 @@ public struct Intent: Hashable, Sendable, Codable {
         reviewed = try container.decodeIfPresent(Bool.self, forKey: .reviewed) ?? false
         engineeringReviewed = try container.decodeIfPresent(Bool.self, forKey: .engineeringReviewed) ?? false
         title = try container.decodeIfPresent(String.self, forKey: .title)
+        requests = try container.decodeIfPresent([String].self, forKey: .requests) ?? []
+    }
+
+    public func encode(to encoder: any Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(description, forKey: .description)
+        try container.encode(decisions, forKey: .decisions)
+        try container.encodeIfPresent(boardSize, forKey: .boardSize)
+        try container.encode(aiChanged, forKey: .aiChanged)
+        try container.encode(reviewed, forKey: .reviewed)
+        try container.encode(engineeringReviewed, forKey: .engineeringReviewed)
+        try container.encodeIfPresent(title, forKey: .title)
+        // Left out while empty, so files without any read the same as before.
+        if !requests.isEmpty { try container.encode(requests, forKey: .requests) }
     }
 }
 

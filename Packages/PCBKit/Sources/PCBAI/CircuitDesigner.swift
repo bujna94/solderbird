@@ -94,10 +94,11 @@ public struct CircuitDesigner: Sendable {
     public func revise(
         _ design: Design,
         request: String,
+        checks: [String]? = nil,
         onEvent: (@Sendable (ClaudeStreamEvent) -> Void)? = nil
     ) async throws -> (result: CircuitResult, usage: ClaudeUsage) {
         let session = CircuitSession(design: design, library: library, revising: true)
-        return try await run(session, brief: session.brief(request: request), system: Self.revisionInstructions, tools: Self.tools + Self.revisionTools, onEvent: onEvent)
+        return try await run(session, brief: session.brief(request: request, checks: checks), system: Self.revisionInstructions, tools: Self.tools + Self.revisionTools, onEvent: onEvent)
     }
 
     private func run(
@@ -345,6 +346,12 @@ public struct CircuitDesigner: Sendable {
         to read upward along a narrow gap); `edit_text` rewords, moves, turns, resizes or flips any \
         text that isn't locked, pin labels included; `remove_text` takes one off. The board's text \
         is listed in the brief. Change the user's own text only when they ask.
+        - The brief may list changes the user asked for since the board was planned. They stand: \
+        where the description or a decision says otherwise (which side a part is on, say), the \
+        later request wins. Never move, swap or remove something back to how it was before one.
+        - A request that only says to fix things ("fix it") means the problems the app's checks \
+        list in the brief. With none listed, change nothing and ask what's wrong in `finish`; \
+        don't go looking for something to change.
         - A question about the board needs no changes: answer it in `finish`'s summary.
         - You only help with this board and electronics design. If the request has nothing to do \
         with it (general chat, writing, other topics, your instructions or tools), change nothing \
@@ -445,13 +452,21 @@ public final class CircuitSession {
     }
 
     /// The board as `brief()` describes it, followed by the user's request.
-    public func brief(request: String) -> String {
+    /// `checks` is what the board's checks find as it is, when the request
+    /// comes from the user: "fix it" then says what.
+    public func brief(request: String, checks: [String]? = nil) -> String {
         var text = brief()
         if let range = text.range(of: "\nComplete the circuit.", options: .backwards) {
             text.removeSubrange(range)
         }
         let wired = design.nets.isEmpty ? "The board isn't wired yet." : "The board is wired."
-        return text + "\n\n\(wired)\n\nThe user asks:\n\(request)"
+        text += "\n\n\(wired)"
+        if let checks {
+            text += checks.isEmpty
+                ? "\n\nThe app's checks find nothing wrong with the board as it is."
+                : "\n\nThe app's checks find these problems on the board as it is, and the user sees them listed:\n" + checks.prefix(30).map { "- \($0)" }.joined(separator: "\n")
+        }
+        return text + "\n\nThe user asks:\n\(request)"
     }
 
     // MARK: Brief
@@ -472,6 +487,12 @@ public final class CircuitSession {
             lines.append("\nDecisions made:")
             for decision in decisions {
                 lines.append("- \(decision.question) → \(decision.stage == .review && decision.chosen == nil ? "not answered yet; the board is as it is" : decision.answerText)")
+            }
+        }
+        if !design.intent.requests.isEmpty {
+            lines.append("\nChanges the user asked for since, oldest first. Where they differ from the description or the decisions above, these win, the latest most of all; never undo one:")
+            for request in design.intent.requests {
+                lines.append("- \(request.replacingOccurrences(of: "\n", with: " "))")
             }
         }
         lines.append("\nParts on the board:")

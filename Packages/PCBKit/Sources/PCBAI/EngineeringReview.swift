@@ -194,7 +194,8 @@ public struct EngineeringReview: Sendable {
     against regulator, charger and connector limits, heat in linear parts.
     - Interfaces: USB-C CC resistors, ESD, polarity, battery protection, logic levels between \
     chips, I2C pull-ups, antenna keep-outs.
-    - What the user asked for: the board does it.
+    - What the user asked for: the board does it. Changes they asked for since (listed in the \
+    brief) win over the description and the decisions; never report one as a problem.
 
     Report only real problems: what would stop the board working, damage a part, break a \
     datasheet requirement, or miss what the user asked for. Not style, not optional \

@@ -493,4 +493,42 @@ struct EngineeringReviewTests {
         let decoded = try JSONDecoder().decode(EngineeringReview.Finding.self, from: Data(old.utf8))
         #expect(decoded.options.isEmpty && decoded.asQuestion == nil)
     }
+
+    /// A via left where a moved part's pad lands is cleared with the part's
+    /// own nets, so routing the change leaves nothing too close.
+    @Test func copperInAMovedPartsWayIsCleared() async throws {
+        let original = wired
+        var moved = original
+        // Another net's via right beside a pad, as if the part had just landed on it.
+        let gnd = try #require(moved.nets.first { $0.name == "GND" })
+        let pad = try #require(moved.padInstances().first { $0.net != nil && $0.net != gnd.id && $0.layers.contains(.top) })
+        // 0.05 mm of copper clear of the pad: the via is 0.6 mm across.
+        moved.vias.append(Via(net: gnd.id, position: Point(x: pad.contour.bounds.max.x + .mm(0.35), y: pad.center.y), drill: .mm(0.3), diameter: .mm(0.6), span: .top ... CopperLayer(index: 1), origin: .ai))
+        #expect(!moved.copperConflicts.isEmpty)
+        let needsRouting = moved.clearCopper(changedSince: original)
+        #expect(needsRouting)
+        #expect(moved.copperConflicts.isEmpty)
+    }
+
+    /// What the user asked to change since the plan goes with the board and
+    /// into every brief, over the decisions; "fix it" is told what the
+    /// checks list.
+    @Test func laterRequestsAndListedProblemsReachTheDesigner() throws {
+        var design = wired
+        design.intent.remember("The LED has to be on the other side")
+        design.intent.remember("The LED has to be on the other side")
+        #expect(design.intent.requests == ["The LED has to be on the other side"])
+        let session = CircuitSession(design: design, library: .builtIn, revising: true)
+        let brief = session.brief(request: "Fix it", checks: ["D1 pad 2 (GND) is 0.1 mm from Track (VBUS) on the top layer; they need 0.15 mm."])
+        #expect(brief.contains("Changes the user asked for since") && brief.contains("- The LED has to be on the other side"))
+        #expect(brief.contains("- D1 pad 2 (GND) is 0.1 mm from Track (VBUS)"))
+        #expect(session.brief(request: "Fix it", checks: []).contains("checks find nothing wrong"))
+
+        // Saved with the board; a board with none reads and writes as before.
+        let saved = try JSONDecoder().decode(Intent.self, from: JSONEncoder().encode(design.intent))
+        #expect(saved.requests == design.intent.requests)
+        #expect(!String(decoding: try JSONEncoder().encode(Intent()), as: UTF8.self).contains("requests"))
+        for index in 0..<30 { design.intent.remember("Request \(index)") }
+        #expect(design.intent.requests.count == 20 && design.intent.requests.last == "Request 29")
+    }
 }

@@ -32,6 +32,19 @@ extension Design {
         return Set(lifted.compactMap(\.net) + liftedVias.compactMap(\.net))
     }
 
+    /// Clears the copper a change of `original` made wrong, for routing
+    /// again: what `clearCopper(invalidatedSince:)` takes (the nets of parts
+    /// that moved), and the copper of other nets that now shorts or crowds
+    /// something, such as a via where a moved part's pad landed, with the
+    /// pieces that leaves dangling. Returns whether there's routing to do.
+    public mutating func clearCopper(changedSince original: Design) -> Bool {
+        let stale = clearCopper(invalidatedSince: original)
+        let crowded = removeConflictingCopper()
+        guard !crowded.isEmpty else { return stale }
+        removeDeadCopper(on: crowded, fills: zones.isEmpty ? nil : ZoneFiller.fill(self))
+        return true
+    }
+
     /// Removes the tracks and vias in shorts, so those connections show as
     /// unrouted instead. Shorts between pads (parts too close) stay. Returns
     /// whether anything was removed.

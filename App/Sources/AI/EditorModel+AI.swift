@@ -194,18 +194,21 @@ extension EditorModel {
         } else {
             return
         }
-        askClaude(request, shown: shown)
+        askClaude(request, shown: shown, remember: false)
     }
 
     @discardableResult
     func fixWithAssistant(_ problem: String) -> Bool {
         askClaude(
             "Fix this problem the board's checks found: \(problem)\nChange only what that takes and keep the rest of the board as it is; route again whatever the change disconnects.",
-            shown: "Fix: \(problem)"
+            shown: "Fix: \(problem)",
+            remember: false
         )
     }
 
-    func askClaude(_ request: String, shown: String? = nil) -> Bool {
+    /// `remember` keeps the request with the board, for later requests and
+    /// reviews to respect; not for the app's own (a listed problem's Fix).
+    func askClaude(_ request: String, shown: String? = nil, remember: Bool = true) -> Bool {
         let text = request.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty, aiActivity == nil, let client = aiClient() else { return false }
         let model = AISettings.shared.designModel
@@ -230,11 +233,21 @@ extension EditorModel {
                 let clock = ContinuousClock()
                 let started = clock.now
                 var log: [String] = []
-                let (result, usage) = try await designer.revise(original, request: text, onEvent: progress)
+                // What the checks list, so "fix it" says what.
+                let listed = await Task.detached { DesignReview.findings(in: original) }.value
+                let (result, usage) = try await designer.revise(original, request: text, checks: listed, onEvent: progress)
                 guard let self, isCurrent(job) else { return }
                 log.append("AI: \(DoubleCheck.duration(Self.seconds(clock.now - started))), \(result.turns) steps\(result.finished ? "" : " (ran out before finishing)"), \(usage.tokensForLog), \(Self.formatCost(usage, model))")
-                var changed = result.design
-                let rerouted = changed.clearCopper(invalidatedSince: original)
+                // Copper in a moved part's way goes with its own nets' copper.
+                let revised = result.design
+                var (changed, rerouted) = await Task.detached { () -> (Design, Bool) in
+                    // Left as it was, the board's crowded tracks are seen to below.
+                    guard revised != original else { return (original, false) }
+                    var cleared = revised
+                    let rerouted = cleared.clearCopper(changedSince: original)
+                    return (cleared, rerouted)
+                }.value
+                guard isCurrent(job) else { return }
                 if rerouted && !changed.nets.isEmpty {
                     aiActivity = AIActivity(title: "Routing the changes…")
                     let routed = clock.now
@@ -275,6 +288,8 @@ extension EditorModel {
                 var final = await Self.withoutLooseEnds(changed, since: original)
                 guard isCurrent(job) else { return }
                 let boardChanged = final != original
+                // In the user's words, as shown, without what the app wrapped around them.
+                if boardChanged && remember && !reroutedOnly { final.intent.remember(shown ?? text) }
                 final.intent.ask(check.questions)
                 aiActivity = nil
                 if final != original {
