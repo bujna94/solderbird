@@ -51,6 +51,14 @@ enum Theme {
         static let large: CGFloat = 20
     }
 
+    /// The width of the mark a checklist row starts with, and of the icon of
+    /// the title over it.
+    #if os(macOS)
+    static let checkColumn: CGFloat = 20
+    #else
+    static let checkColumn: CGFloat = 28
+    #endif
+
     enum Radius {
         static let control: CGFloat = 8
         static let panel: CGFloat = 14

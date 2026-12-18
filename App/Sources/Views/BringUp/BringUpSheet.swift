@@ -27,6 +27,33 @@ struct BringUpSheet: View {
     @State private var turnOver = 0
     @State private var confirmsStartOver = false
     @State private var keys: Any?
+    /// The sheet's width, which decides how it's laid out.
+    @State private var width: CGFloat = 0
+    /// The list of steps, where it has no column of its own.
+    @State private var showsSteps = false
+    @State private var keyboardUp = false
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    /// How the list of steps, the board and the step share the sheet.
+    private enum Layout {
+        /// Side by side: the Mac's window, and an iPad's full width.
+        case columns
+        /// The board beside the step, the list behind a button: an iPad's
+        /// sheet, a phone on its side.
+        case pair
+        /// The board over the step, the list behind a button: a phone.
+        case stack
+    }
+
+    private var layout: Layout {
+        #if os(macOS)
+        .columns
+        #else
+        // Until it's measured, by the kind of screen.
+        let width = width > 0 ? width : sizeClass == .compact ? 400 : 800
+        return width >= 1000 ? .columns : width >= 640 ? .pair : .stack
+        #endif
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -35,7 +62,19 @@ struct BringUpSheet: View {
                 .overlay(alignment: .leading) { progress }
             content
         }
+        #if os(macOS)
         .frame(minWidth: 1100, idealWidth: 1320, maxWidth: .infinity, minHeight: 720, idealHeight: 860, maxHeight: .infinity)
+        #else
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            withAnimation(.easeOut(duration: 0.25)) { keyboardUp = true }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            withAnimation(.easeOut(duration: 0.25)) { keyboardUp = false }
+        }
+        .sheet(isPresented: $showsSteps) { stepsSheet }
+        #endif
         .onChange(of: editor.document.revision, initial: true) { check.refresh() }
         .onAppear(perform: watchKeys)
         .onDisappear(perform: stopWatchingKeys)
@@ -64,16 +103,15 @@ struct BringUpSheet: View {
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
-            Spacer()
+            Spacer(minLength: 0)
             if let plan = check.plan, plan.ready, !plan.steps.isEmpty {
-                Button("Start Over", systemImage: "arrow.counterclockwise") { confirmsStartOver = true }
-                    .disabled(check.answers.isEmpty)
-                    .help("Clear the answers and start from the first step")
-                    .confirmationDialog("Clear every answer?", isPresented: $confirmsStartOver) {
-                        Button("Clear Answers", role: .destructive) { check.startOver() }
-                    } message: {
-                        Text("The check starts again from the first step.")
-                    }
+                if layout == .columns {
+                    startOver
+                } else {
+                    Button("Steps", systemImage: "list.bullet") { showsSteps = true }
+                        .labelStyle(.iconOnly)
+                        .help("Every step, and how each one went")
+                }
             }
             Button("Done") { dismiss() }
                 .keyboardShortcut(.cancelAction)
@@ -83,6 +121,39 @@ struct BringUpSheet: View {
         .padding(.horizontal, Theme.Spacing.large)
         .padding(.vertical, Theme.Spacing.regular)
     }
+
+    private var startOver: some View {
+        Button("Start Over", systemImage: "arrow.counterclockwise") { confirmsStartOver = true }
+            .disabled(check.answers.isEmpty)
+            .help("Clear the answers and start from the first step")
+            .confirmationDialog("Clear every answer?", isPresented: $confirmsStartOver) {
+                Button("Clear Answers", role: .destructive) { check.startOver() }
+            } message: {
+                Text("The check starts again from the first step.")
+            }
+    }
+
+    #if os(iOS)
+    /// The list of steps as a sheet of its own. Choosing a step goes there.
+    @ViewBuilder
+    private var stepsSheet: some View {
+        if let plan = check.plan {
+            NavigationStack {
+                BringUpStepList(check: check, plan: plan)
+                    .navigationTitle("Steps")
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar {
+                        ToolbarItem(placement: .topBarLeading) { startOver }
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Done") { showsSteps = false }
+                        }
+                    }
+            }
+            .presentationDetents([.medium, .large])
+            .onChange(of: check.position) { showsSteps = false }
+        }
+    }
+    #endif
 
     @ViewBuilder
     private var progress: some View {
@@ -111,32 +182,34 @@ struct BringUpSheet: View {
             if !plan.ready || plan.steps.isEmpty {
                 message(icon: "exclamationmark.triangle.fill", tint: .orange, title: "Not ready for a bring-up check", text: plan.blocked ?? "There’s nothing to check on this board yet.")
             } else {
-                HStack(spacing: 0) {
-                    BringUpStepList(check: check, plan: plan)
-                        .frame(width: 260)
-                    Divider()
-                    board
-                    Divider()
-                    VStack(spacing: 0) {
-                        ScrollView {
-                            Group {
-                                switch check.page {
-                                case .step(let index)?:
-                                    BringUpStepView(editor: editor, check: check, step: plan.steps[index])
-                                        .id(plan.steps[index].id)
-                                case .summary?:
-                                    BringUpSummary(check: check)
-                                case nil:
-                                    EmptyView()
-                                }
-                            }
-                            .padding(Theme.Spacing.large + 4)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                        }
+                switch layout {
+                case .columns:
+                    HStack(spacing: 0) {
+                        BringUpStepList(check: check, plan: plan)
+                            .frame(width: 260)
                         Divider()
-                        footer
+                        board
+                        Divider()
+                        step(in: plan)
+                            .frame(width: 440)
                     }
-                    .frame(width: 440)
+                case .pair:
+                    HStack(spacing: 0) {
+                        board
+                        Divider()
+                        step(in: plan)
+                            .frame(width: min(400, width * 0.5))
+                    }
+                case .stack:
+                    GeometryReader { proxy in
+                        VStack(spacing: 0) {
+                            // Out of the keyboard's way while a note is typed.
+                            board
+                                .frame(height: keyboardUp ? 96 : min(max(proxy.size.height * 0.4, 190), 360))
+                            Divider()
+                            step(in: plan)
+                        }
+                    }
                 }
             }
         } else {
@@ -145,6 +218,37 @@ struct BringUpSheet: View {
                 Text("Working out what to check…").foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    /// The step being done, or the summary, over Back and Next.
+    private func step(in plan: BringUpPlan) -> some View {
+        let margin = layout == .stack ? Theme.Spacing.large : Theme.Spacing.large + 4
+        return VStack(spacing: 0) {
+            ScrollView {
+                Group {
+                    switch check.page {
+                    case .step(let index)?:
+                        BringUpStepView(editor: editor, check: check, step: plan.steps[index])
+                            .id(plan.steps[index].id)
+                    case .summary?:
+                        BringUpSummary(check: check)
+                    case nil:
+                        EmptyView()
+                    }
+                }
+                .padding(margin)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            // Each step starts from its top.
+            .id(check.position)
+            #if os(iOS)
+            .scrollDismissesKeyboard(.interactively)
+            #endif
+            Divider()
+            footer
+                .padding(.horizontal, margin)
+                .padding(.vertical, Theme.Spacing.regular)
         }
     }
 
@@ -158,6 +262,7 @@ struct BringUpSheet: View {
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 380)
+                .padding(.horizontal, Theme.Spacing.large)
             Button("Back to the Editor") { dismiss() }
                 .controlSize(.large)
                 .padding(.top, Theme.Spacing.small)
@@ -180,22 +285,28 @@ struct BringUpSheet: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
             if let note = sideNote(for: step) {
+                // Beside the buttons where there's no room under the board
+                // for both in a row.
                 Text(note)
                     .font(.callout.weight(.semibold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .glassEffect(.regular, in: .capsule)
-                    .padding(.bottom, Theme.Spacing.regular)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(layout == .stack ? .all : .bottom, Theme.Spacing.regular)
+                    .padding(.trailing, layout == .stack ? 96 : 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: layout == .stack ? .bottomLeading : .bottom)
                     .allowsHitTesting(false)
             }
             if step != nil {
-                HStack(spacing: 2) {
+                HStack(spacing: layout == .stack ? 10 : 2) {
                     Button("Turn Over", systemImage: "arrow.up.and.down.righttriangle.up.righttriangle.down") { turnOver += 1 }
                         .help("See the other side")
                     Button("Re-center", systemImage: "scope") { recenter += 1 }
                         .help("Back to this step’s view (or double-click the board)")
                 }
+                .labelStyle(BoardButtonLabel(iconOnly: layout == .stack))
                 .buttonStyle(.borderless)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -286,8 +397,6 @@ struct BringUpSheet: View {
             }
         }
         .controlSize(.large)
-        .padding(.horizontal, Theme.Spacing.large + 4)
-        .padding(.vertical, Theme.Spacing.regular)
     }
 
     // MARK: - Keys
@@ -312,6 +421,19 @@ struct BringUpSheet: View {
         if let keys { NSEvent.removeMonitor(keys) }
         #endif
         keys = nil
+    }
+}
+
+/// The buttons over the board: named, or only their icons on a phone.
+private struct BoardButtonLabel: LabelStyle {
+    let iconOnly: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        if iconOnly {
+            Label(configuration).labelStyle(.iconOnly).font(.title3)
+        } else {
+            Label(configuration).labelStyle(.titleAndIcon)
+        }
     }
 }
 
@@ -367,6 +489,15 @@ private struct ProbeChip: View {
 private struct BringUpStepList: View {
     let check: BringUpCheck
     let plan: BringUpPlan
+
+    #if os(macOS)
+    private static let rowFont = Font.callout
+    private static let rowPadding: CGFloat = 5
+    #else
+    // Rows a finger taps.
+    private static let rowFont = Font.body
+    private static let rowPadding: CGFloat = 10
+    #endif
 
     var body: some View {
         ScrollViewReader { reader in
@@ -432,9 +563,9 @@ private struct BringUpStepList: View {
                             Text("Optional").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
                         }
                     }
-                    .font(.callout)
+                    .font(Self.rowFont)
                     .padding(.horizontal, 10)
-                    .padding(.vertical, 5)
+                    .padding(.vertical, Self.rowPadding)
                     .background(here ? Color.accentColor.opacity(0.12) : .clear, in: .rect(cornerRadius: Theme.Radius.control))
                     .contentShape(.rect)
                 }

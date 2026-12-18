@@ -150,15 +150,43 @@ extension View {
         #endif
     }
 
-    /// A checkbox on the Mac, a switch on iPad and iPhone.
+    /// A point to tick off: a checkbox on the Mac, and on iPad and iPhone a
+    /// row to tap with a circle that fills. A switch there would read as a
+    /// setting, and takes the width the text needs.
     @ViewBuilder func checkboxToggleStyle() -> some View {
         #if os(macOS)
         toggleStyle(.checkbox)
         #else
-        toggleStyle(.switch)
+        toggleStyle(ChecklistToggleStyle())
         #endif
     }
 }
+
+#if os(iOS)
+private struct ChecklistToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button {
+            configuration.isOn.toggle()
+        } label: {
+            HStack(alignment: .top, spacing: Theme.Spacing.regular) {
+                Image(systemName: configuration.isOn ? "checkmark.circle.fill" : "circle")
+                    .font(.title2)
+                    .foregroundStyle(configuration.isOn ? AnyShapeStyle(.tint) : AnyShapeStyle(.tertiary))
+                    .contentTransition(.symbolEffect(.replace))
+                    .frame(width: Theme.checkColumn)
+                configuration.label
+                    .multilineTextAlignment(.leading)
+                    .padding(.top, 2)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .sensoryFeedback(.selection, trigger: configuration.isOn)
+        .accessibilityAddTraits(configuration.isOn ? .isSelected : [])
+    }
+}
+#endif
 
 // MARK: - Sounds and links
 

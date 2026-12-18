@@ -49,13 +49,28 @@ struct ContentView: View {
             .toolbar { toolbar }
             .focusedSceneValue(\.editor, editor)
             #if DEBUG && os(iOS)
-            // `-sheet claude` or `-sheet settings` opens the phone's sheet,
-            // for screenshots.
+            // `-sheet claude`, `settings`, `review` or `bringup` opens that
+            // sheet on the phone, for screenshots.
             .task {
                 guard let tab = UserDefaults.standard.string(forKey: "sheet") else { return }
                 try? await Task.sleep(for: .seconds(1))
-                sheetTab = tab == "claude" ? .claude : .settings
-                showsInspector = true
+                switch tab {
+                case "review": editor.showsSafetyReview = true
+                case "bringup":
+                    // `-step 4` goes to that page, `-answer no` answers it.
+                    editor.openBringUpCheck()
+                    try? await Task.sleep(for: .seconds(2))
+                    let check = editor.bringUpCheck
+                    if UserDefaults.standard.object(forKey: "step") != nil {
+                        check.go(to: UserDefaults.standard.integer(forKey: "step"))
+                    }
+                    if let step = check.currentStep, let result = UserDefaults.standard.string(forKey: "answer").flatMap(BringUpCheck.Answer.Result.init(rawValue:)) {
+                        check.answer(step.id, BringUpCheck.Answer(result: result, note: nil, at: .now))
+                    }
+                default:
+                    sheetTab = tab == "claude" ? .claude : .settings
+                    showsInspector = true
+                }
             }
             #endif
             .sheet(isPresented: $editor.showsSafetyReview, onDismiss: { editor.pendingRelease = nil }) {
@@ -63,6 +78,10 @@ struct ContentView: View {
             }
             .sheet(isPresented: $editor.showsBringUp) {
                 BringUpSheet(editor: editor, check: editor.bringUpCheck)
+                    #if os(iOS)
+                    // On an iPad, a sheet with room for the board in 3D.
+                    .presentationSizing(.page)
+                    #endif
             }
             .onAppear {
                 editor.undoManager = undoManager
