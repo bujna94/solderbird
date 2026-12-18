@@ -79,6 +79,18 @@ final class DesignStore {
             newDesign(Examples.document(example), named: example.title)
             return
         }
+        // `-design /path/to/design.json` opens that design, for the tests
+        // of the phone's screens.
+        if let path = UserDefaults.standard.string(forKey: "design"),
+           let data = try? Data(contentsOf: URL(filePath: path)),
+           let design = try? JSONDecoder().decode(Design.self, from: data) {
+            // The same file each time, so the tests don't fill the list,
+            // and none of an earlier run's bring-up answers.
+            let url = folder.appending(path: "Test Board.spcb")
+            UserDefaults.standard.removeObject(forKey: "BringUpCheck.v1:\(url.standardizedFileURL.path)")
+            current = Open(url: url, document: PCBDocument(design: design))
+            return
+        }
         // `-new YES` starts a new design, as on a first launch.
         if UserDefaults.standard.bool(forKey: "new") {
             newDesign()

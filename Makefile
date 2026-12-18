@@ -10,7 +10,7 @@ ifneq ($(DEV_IDENTITY),)
 XCODEBUILD_FLAGS += CODE_SIGN_IDENTITY=$(DEV_IDENTITY) CODE_SIGN_STYLE=Manual
 endif
 
-.PHONY: bootstrap project test build selftest routebench run library release clean
+.PHONY: bootstrap project test build selftest phonecheck routebench run library release clean
 
 ## Install the tools needed to build (XcodeGen).
 bootstrap:
@@ -31,6 +31,17 @@ build: project
 ## Build, then run the app's offscreen UI self-test (images in build/selftest).
 selftest: build
 	Tools/selftest/selftest.sh $(APP) build/selftest
+
+## Open each of the iPhone app's screens in the simulator and fail when one
+## doesn't fit the screen (screenshots in build/phonecheck). PHONE is the
+## simulator's identifier, from `xcrun simctl list devices`: the first iPhone
+## unless you say otherwise, and an iPad works too.
+PHONE ?= $(shell xcrun simctl list devices available | grep -m1 iPhone | grep -oE '[0-9A-F-]{36}')
+phonecheck: project
+	rm -rf build/phonecheck && mkdir -p build/phonecheck
+	TEST_RUNNER_SHOTS_DIR=$(CURDIR)/build/phonecheck xcodebuild -project $(PROJECT) -scheme SolderbirdTouchUITests -configuration Debug \
+		-destination 'platform=iOS Simulator,id=$(PHONE)' -derivedDataPath build/DerivedData-iOS \
+		-resultBundlePath build/phonecheck/result.xcresult CODE_SIGNING_ALLOWED=NO test
 
 ## Route the benchmark boards from scratch; fails if any is left unrouted
 ## or has design rule problems.

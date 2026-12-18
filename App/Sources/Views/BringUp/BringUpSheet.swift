@@ -27,8 +27,8 @@ struct BringUpSheet: View {
     @State private var turnOver = 0
     @State private var confirmsStartOver = false
     @State private var keys: Any?
-    /// The sheet's width, which decides how it's laid out.
-    @State private var width: CGFloat = 0
+    /// The sheet's size, which decides how it's laid out.
+    @State private var size = CGSize.zero
     /// The list of steps, where it has no column of its own.
     @State private var showsSteps = false
     @State private var keyboardUp = false
@@ -50,7 +50,7 @@ struct BringUpSheet: View {
         .columns
         #else
         // Until it's measured, by the kind of screen.
-        let width = width > 0 ? width : sizeClass == .compact ? 400 : 800
+        let width = size.width > 0 ? size.width : sizeClass == .compact ? 400 : 800
         return width >= 1000 ? .columns : width >= 640 ? .pair : .stack
         #endif
     }
@@ -66,7 +66,7 @@ struct BringUpSheet: View {
         .frame(minWidth: 1100, idealWidth: 1320, maxWidth: .infinity, minHeight: 720, idealHeight: 860, maxHeight: .infinity)
         #else
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
             withAnimation(.easeOut(duration: 0.25)) { keyboardUp = true }
         }
@@ -182,34 +182,24 @@ struct BringUpSheet: View {
             if !plan.ready || plan.steps.isEmpty {
                 message(icon: "exclamationmark.triangle.fill", tint: .orange, title: "Not ready for a bring-up check", text: plan.blocked ?? "There’s nothing to check on this board yet.")
             } else {
-                switch layout {
-                case .columns:
-                    HStack(spacing: 0) {
+                // One arrangement turned on its side rather than three
+                // views: the board in 3D stays the same view when a phone
+                // is turned, and isn't built again.
+                let stacked = layout == .stack
+                let arrangement = stacked ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+                arrangement {
+                    if layout == .columns {
                         BringUpStepList(check: check, plan: plan)
                             .frame(width: 260)
                         Divider()
-                        board
-                        Divider()
-                        step(in: plan)
-                            .frame(width: 440)
                     }
-                case .pair:
-                    HStack(spacing: 0) {
-                        board
-                        Divider()
-                        step(in: plan)
-                            .frame(width: min(400, width * 0.5))
-                    }
-                case .stack:
-                    GeometryReader { proxy in
-                        VStack(spacing: 0) {
-                            // Out of the keyboard's way while a note is typed.
-                            board
-                                .frame(height: keyboardUp ? 96 : min(max(proxy.size.height * 0.4, 190), 360))
-                            Divider()
-                            step(in: plan)
-                        }
-                    }
+                    // Over the step on a phone, and out of the keyboard's
+                    // way while a note is typed.
+                    board
+                        .frame(height: stacked ? (keyboardUp ? 96 : min(max(size.height * 0.36, 190), 360)) : nil)
+                    Divider()
+                    step(in: plan)
+                        .frame(width: stacked ? nil : layout == .columns ? 440 : min(400, size.width * 0.5))
                 }
             }
         } else {
@@ -225,30 +215,45 @@ struct BringUpSheet: View {
     private func step(in plan: BringUpPlan) -> some View {
         let margin = layout == .stack ? Theme.Spacing.large : Theme.Spacing.large + 4
         return VStack(spacing: 0) {
-            ScrollView {
-                Group {
-                    switch check.page {
-                    case .step(let index)?:
-                        BringUpStepView(editor: editor, check: check, step: plan.steps[index])
-                            .id(plan.steps[index].id)
-                    case .summary?:
-                        BringUpSummary(check: check)
-                    case nil:
-                        EmptyView()
+            ScrollViewReader { reader in
+                ScrollView {
+                    Group {
+                        switch check.page {
+                        case .step(let index)?:
+                            BringUpStepView(editor: editor, check: check, step: plan.steps[index])
+                                .id(plan.steps[index].id)
+                        case .summary?:
+                            BringUpSummary(check: check)
+                        case nil:
+                            EmptyView()
+                        }
+                    }
+                    .padding(margin)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                // Each step starts from its top.
+                .id(check.position)
+                #if os(iOS)
+                .scrollDismissesKeyboard(.interactively)
+                // The keyboard leaves little of a phone: the note being
+                // typed goes to the top of what's left, whole.
+                .onChange(of: keyboardUp) {
+                    guard keyboardUp else { return }
+                    Task {
+                        try? await Task.sleep(for: .milliseconds(350))
+                        withAnimation { reader.scrollTo(BringUpTrouble.noteID, anchor: .top) }
                     }
                 }
-                .padding(margin)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                #endif
             }
-            // Each step starts from its top.
-            .id(check.position)
-            #if os(iOS)
-            .scrollDismissesKeyboard(.interactively)
-            #endif
-            Divider()
-            footer
-                .padding(.horizontal, margin)
-                .padding(.vertical, Theme.Spacing.regular)
+            // While a note is typed the room is the note's: Back and Next
+            // come back with the keyboard gone.
+            if !keyboardUp {
+                Divider()
+                footer
+                    .padding(.horizontal, margin)
+                    .padding(.vertical, Theme.Spacing.regular)
+            }
         }
     }
 
@@ -274,6 +279,9 @@ struct BringUpSheet: View {
 
     private var board: some View {
         let step = check.currentStep
+        // Without the Mac's width, the note and the buttons under the
+        // board don't fit in a row with their names.
+        let tight = layout != .columns
         return ZStack {
             BringUpBoardView(editor: editor, target: target(for: step), recenter: recenter, turnOver: turnOver, seen: $seen)
             if let step, step.red != nil || step.black != nil {
@@ -285,8 +293,6 @@ struct BringUpSheet: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
             if let note = sideNote(for: step) {
-                // Beside the buttons where there's no room under the board
-                // for both in a row.
                 Text(note)
                     .font(.callout.weight(.semibold))
                     .lineLimit(1)
@@ -294,19 +300,19 @@ struct BringUpSheet: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 6)
                     .glassEffect(.regular, in: .capsule)
-                    .padding(layout == .stack ? .all : .bottom, Theme.Spacing.regular)
-                    .padding(.trailing, layout == .stack ? 96 : 0)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: layout == .stack ? .bottomLeading : .bottom)
+                    .padding(tight ? .all : .bottom, Theme.Spacing.regular)
+                    .padding(.trailing, tight ? 96 : 0)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: tight ? .bottomLeading : .bottom)
                     .allowsHitTesting(false)
             }
             if step != nil {
-                HStack(spacing: layout == .stack ? 10 : 2) {
+                HStack(spacing: tight ? 10 : 2) {
                     Button("Turn Over", systemImage: "arrow.up.and.down.righttriangle.up.righttriangle.down") { turnOver += 1 }
                         .help("See the other side")
                     Button("Re-center", systemImage: "scope") { recenter += 1 }
                         .help("Back to this step’s view (or double-click the board)")
                 }
-                .labelStyle(BoardButtonLabel(iconOnly: layout == .stack))
+                .labelStyle(BoardButtonLabel(iconOnly: tight))
                 .buttonStyle(.borderless)
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
@@ -760,6 +766,9 @@ private struct BringUpTrouble: View {
 
     private var assistant: String { AISettings.shared.assistantName }
 
+    /// The note and its question, to scroll to while it's typed.
+    static let noteID = "bring-up-note"
+
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.Spacing.regular) {
             VStack(alignment: .leading, spacing: 4) {
@@ -779,6 +788,7 @@ private struct BringUpTrouble: View {
                 .textFieldStyle(.roundedBorder)
                 .focused($editingNote)
             }
+            .id(Self.noteID)
             .onAppear {
                 if answer.result == .other && (answer.note ?? "").isEmpty { editingNote = true }
             }

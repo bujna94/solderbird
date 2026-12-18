@@ -174,6 +174,8 @@ private struct HazardSection: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .checkboxToggleStyle()
+                // For the tests of the phone's screens to find the points.
+                .accessibilityIdentifier("review-point")
                 .padding(.leading, Self.indent)
             }
         }

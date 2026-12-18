@@ -170,6 +170,25 @@ targets:
               public.filename-extension:
                 - $(DESIGN_FILE_EXTENSION)
 
+  # Opens each of the phone's screens in the simulator and fails when one
+  # doesn't fit the screen. Run with `make phonecheck`.
+  SolderbirdTouchUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - App/UITests
+    dependencies:
+      - target: SolderbirdTouch
+    settings:
+      base:
+        PRODUCT_NAME: SolderbirdTouchUITests
+        PRODUCT_BUNDLE_IDENTIFIER: org.simplepcb.app.uitests
+        TEST_TARGET_NAME: SolderbirdTouch
+        GENERATE_INFOPLIST_FILE: YES
+        ENABLE_HARDENED_RUNTIME: NO
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+
 schemes:
   simplePCB:
     build:
@@ -194,3 +213,14 @@ schemes:
         SolderbirdTouch: all
     run:
       config: Debug
+  # Kept apart from SolderbirdTouch, so building or archiving the app for a
+  # phone never builds the tests.
+  SolderbirdTouchUITests:
+    build:
+      targets:
+        SolderbirdTouch: all
+        SolderbirdTouchUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - SolderbirdTouchUITests

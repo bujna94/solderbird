@@ -63,6 +63,7 @@ the AI, and to PCBWay only when you order. See [SECURITY.md](SECURITY.md).
 make bootstrap   # once: installs XcodeGen
 make test        # runs the core test suite
 make selftest    # builds the app and runs its offscreen UI self-test
+make phonecheck  # opens the iPhone app's screens in the simulator; fails when one doesn't fit
 make run         # generates the Xcode project, builds and launches the app
 ```
 
