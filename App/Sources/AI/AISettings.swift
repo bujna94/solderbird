@@ -108,10 +108,21 @@ final class AISettings {
         didSet { UserDefaults.standard.set(designModelID, forKey: "designModel") }
     }
 
+    /// The most a job spends, in dollars, on the checking and fixing it does
+    /// on its own after a change; 0 for no limit.
+    var jobSpendingLimit: Double {
+        didSet { UserDefaults.standard.set(jobSpendingLimit, forKey: "jobSpendingLimit") }
+    }
+
+    /// The limits offered, in dollars; 0 is none.
+    static let spendingLimits: [Double] = [2, 5, 10, 20, 0]
+    static let defaultSpendingLimit: Double = 5
+
     private static var isSnapshot: Bool { ProcessInfo.processInfo.arguments.contains("--snapshot") }
 
     private init() {
         designModelID = UserDefaults.standard.string(forKey: "designModel") ?? AIModel.fable52.id
+        jobSpendingLimit = UserDefaults.standard.object(forKey: "jobSpendingLimit") as? Double ?? Self.defaultSpendingLimit
         // Snapshot runs never touch the keychain: an item saved by another
         // build would bring up a password prompt.
         for provider in AIProvider.allCases {
@@ -198,6 +209,17 @@ final class AISettings {
         case .anthropic: ClaudeClient(apiKey: key)
         case .openAI: OpenAIClient(apiKey: key)
         }
+    }
+
+    /// `designer` for the work a job does on its own after the change the
+    /// user asked for (the checks' fix rounds, the engineering review and
+    /// its fixes): the same, but it stops asking the AI at the spending
+    /// limit. Each job gets its own.
+    func limited(_ designer: CircuitDesigner) -> CircuitDesigner {
+        guard jobSpendingLimit > 0 else { return designer }
+        var limited = designer
+        limited.client = BudgetedClient(designer.client, budget: JobBudget(limit: jobSpendingLimit))
+        return limited
     }
 
     /// Fetches the models each key can use.

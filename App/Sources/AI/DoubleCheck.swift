@@ -4,15 +4,17 @@ import PCBCore
 
 extension EditorModel {
     /// Runs the double-check (`DoubleCheck.run`) on `design`, showing its
-    /// progress in the activity line.
+    /// progress in the activity line. With `reviewIf`, the engineering
+    /// review runs only when it says so of the checked board.
     func doubleCheck(
         _ design: Design,
         designer: CircuitDesigner,
         request: String?,
+        reviewIf: (@Sendable (Design) -> Bool)? = nil,
         onEvent: @escaping @Sendable (ClaudeStreamEvent) -> Void,
         routingProgress: @escaping @Sendable (String) -> Void
     ) async throws -> (design: Design, check: DoubleCheck) {
-        try await DoubleCheck.run(design, revise: Self.revise(with: designer, onEvent: onEvent), review: Self.review(with: designer, request: request, onEvent: onEvent), status: pipelineStatus, routingProgress: routingProgress)
+        try await DoubleCheck.run(design, revise: Self.revise(with: designer, onEvent: onEvent), review: Self.review(with: designer, request: request, onEvent: onEvent), reviewIf: reviewIf, status: pipelineStatus, routingProgress: routingProgress)
     }
 
     /// `design` without the loose track ends a job left since `original`:

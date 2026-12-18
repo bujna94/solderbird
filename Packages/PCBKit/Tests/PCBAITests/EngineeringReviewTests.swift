@@ -531,4 +531,109 @@ struct EngineeringReviewTests {
         for index in 0..<30 { design.intent.remember("Request \(index)") }
         #expect(design.intent.requests.count == 20 && design.intent.requests.last == "Request 29")
     }
+
+    // MARK: Limits
+
+    /// A budgeted client counts each reply's cost and sends nothing once
+    /// the job's limit is reached; the reply that passed it still arrives.
+    @Test func aSpentBudgetSendsNothingMore() async throws {
+        let model = AIModel.fable52
+        let reply = ClaudeUsage(inputTokens: 1_000, outputTokens: 100)
+        let each = try #require(reply.cost(for: model))
+        let base = Answering("ok")
+        let budget = JobBudget(limit: each * 1.5)
+        let client = BudgetedClient(base, budget: budget)
+        let request = ClaudeRequest(model: model, system: [], messages: [], tools: [])
+        _ = try await client.send(request, onEvent: nil)
+        #expect(!budget.isSpent)
+        _ = try await client.send(request, onEvent: nil)
+        #expect(budget.isSpent && abs(budget.spent - each * 2) < 1e-9)
+        await #expect(throws: SpendingLimitReached.self) { _ = try await client.send(request, onEvent: nil) }
+        #expect(base.sent.withLock { $0.count } == 2)
+        #expect(SpendingLimitReached(limit: 5).errorDescription == "The job reached its $5 spending limit.")
+        #expect(SpendingLimitReached.format(2.5) == "$2.50")
+    }
+
+    /// The limit reached while the checks' problems are being fixed: the
+    /// board stands as it was, and the footnote says what stopped it and
+    /// that the review waits.
+    @Test func theSpendingLimitStopsTheFixingAndSaysSo() async throws {
+        var design = wired
+        design.parts[0].placement.position = .mm(500, 500)
+        #expect(!DesignReview.findings(in: design).isEmpty)
+        let (after, check) = try await DoubleCheck.run(
+            design,
+            revise: { _, _ in throw SpendingLimitReached(limit: 5) },
+            review: { _, _, _ in throw SpendingLimitReached(limit: 5) },
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(after.parts == design.parts)
+        #expect(check.limitReached == 5)
+        #expect(check.summary.contains("then stopped at your $5 spending limit. Raise the limit in Settings, or ask again to carry on."), "\(check.summary)")
+        #expect(check.summary.contains("Engineering review: not run, as the job had reached your $5 spending limit. It runs before you export or order."), "\(check.summary)")
+        #expect(check.summary.components(separatedBy: "Raise the limit").count == 2, "said once: \(check.summary)")
+        #expect(!check.reviewPassed)
+        #expect(!check.remaining.isEmpty)
+    }
+
+    /// The limit reached while the review's fix is made: the fix isn't
+    /// kept, and what the review found and asked is still told.
+    @Test func theSpendingLimitDuringAReviewFixKeepsWhatWasFound() async throws {
+        let reviews = Reviews([EngineeringReview.Result(findings: [finding("EN2 is tied low."), finding("Which battery?", .decide)])])
+        let (design, check) = try await DoubleCheck.run(
+            wired,
+            revise: { _, _ in throw SpendingLimitReached(limit: 2) },
+            review: reviews.review,
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(design.parts == wired.parts)
+        #expect(check.reviewLeft.count == 1 && check.decisions.count == 1)
+        #expect(check.summary.contains("It stopped at your $2 spending limit before finishing."), "\(check.summary)")
+        #expect(!check.reviewPassed)
+    }
+
+    /// A change that left the circuit as it was isn't reviewed again: the
+    /// review comes before export or order. One that changed it is.
+    @Test func theReviewWaitsWhenTheCircuitIsAsItWas() async throws {
+        let original = wired
+        var moved = original
+        moved.parts[0].placement.position = moved.parts[0].placement.position + Point(x: .mm(0.2), y: .zero)
+        #expect(!moved.circuitDiffers(from: original))
+        let reviews = Reviews([])
+        let (_, check) = try await DoubleCheck.run(
+            moved,
+            revise: { design, _ in (design, ClaudeUsage()) },
+            review: reviews.review,
+            reviewIf: { $0.circuitDiffers(from: original) },
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(reviews.seen.withLock { $0.isEmpty })
+        #expect(check.reviewDeferred && !check.reviewed && !check.reviewPassed)
+        #expect(check.summary.contains("Engineering review: not run, as the circuit is as it was. It runs before you export or order."), "\(check.summary)")
+
+        var changed = original
+        changed.parts[0].value = "something else"
+        #expect(changed.circuitDiffers(from: original))
+        var rewired = original
+        let net = try #require(rewired.nets.firstIndex { $0.pins.count > 1 })
+        rewired.nets[net].pins.removeLast()
+        #expect(rewired.circuitDiffers(from: original))
+        var reordered = original
+        reordered.nets[net].pins.reverse()
+        reordered.tracks.removeAll()
+        #expect(!reordered.circuitDiffers(from: original), "the copper and the order of a net's pins aren't the circuit")
+        let (_, reviewed) = try await DoubleCheck.run(
+            changed,
+            revise: { design, _ in (design, ClaudeUsage()) },
+            review: reviews.review,
+            reviewIf: { $0.circuitDiffers(from: original) },
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(reviews.seen.withLock { $0.count } == 1)
+        #expect(reviewed.reviewed && !reviewed.reviewDeferred)
+    }
 }

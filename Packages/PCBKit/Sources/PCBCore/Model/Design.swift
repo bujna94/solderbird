@@ -190,6 +190,26 @@ extension Design {
     public var needsReview: Bool {
         (intent.aiChanged || parts.contains { $0.origin == .ai }) && !intent.reviewed
     }
+
+    /// Whether the circuit differs from `other`'s: a part added, taken away
+    /// or swapped for another, a value changed, or a pin connected
+    /// differently. Where the parts sit, the copper and the texts aren't the
+    /// circuit: a board with only those changed is wired as it was.
+    public func circuitDiffers(from other: Design) -> Bool {
+        struct Component: Hashable {
+            var id: ID<Part>, reference: String, library: LibraryReference, mpn: String?, value: String?
+        }
+        struct Connection: Hashable {
+            var name: String, netClass: NetClass, pins: Set<PinReference>, current: Double?, voltage: Double?
+        }
+        func components(_ design: Design) -> Set<Component> {
+            Set(design.parts.map { Component(id: $0.id, reference: $0.reference, library: $0.library, mpn: $0.mpn, value: $0.value) })
+        }
+        func connections(_ design: Design) -> Set<Connection> {
+            Set(design.nets.map { Connection(name: $0.name, netClass: $0.netClass, pins: Set($0.pins), current: $0.current, voltage: $0.voltage) })
+        }
+        return components(self) != components(other) || connections(self) != connections(other)
+    }
 }
 
 /// A multiple-choice question the app asked, with its recommended answer and

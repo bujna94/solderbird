@@ -223,6 +223,12 @@ public struct DoubleCheck: Sendable {
     public var datasheetProblems: [String] = []
     /// Why it couldn't finish (the network, its service).
     public var reviewStoppedEarly: String?
+    /// The job's spending limit, in dollars, when reaching it is what
+    /// stopped the fixing or the review.
+    public var limitReached: Double?
+    /// The review was left for later: the change kept the circuit as it
+    /// was, and the review comes before the board is exported or ordered.
+    public var reviewDeferred = false
     var reviewLog: [String] = []
     /// Connections that didn't fit were routed again, the whole board if
     /// need be.
@@ -261,10 +267,26 @@ public struct DoubleCheck: Sendable {
             + datasheetProblems
     }
 
+    /// "your $5 spending limit", when that's what stopped the job.
+    private var theLimit: String? {
+        limitReached.map { "your \(SpendingLimitReached.format($0)) spending limit" }
+    }
+
+    /// How to go on after the limit stopped the job.
+    static let afterTheLimit = "Raise the limit in Settings, or ask again to carry on."
+
     private var reviewOutcome: String? {
+        if reviewDeferred, !reviewed, reviewStoppedEarly == nil {
+            return "Engineering review: not run, as the circuit is as it was. It runs before you export or order."
+        }
         guard reviewed || reviewStoppedEarly != nil else { return nil }
         var text: String
-        if let reviewStoppedEarly, !reviewed {
+        if reviewStoppedEarly != nil, !reviewed, let theLimit {
+            text = "Engineering review: not run, as the job had reached \(theLimit). It runs before you export or order."
+            // Said once, with the checks' fixing, when that stopped there too.
+            if stoppedEarly == nil { text += " " + Self.afterTheLimit }
+            return text
+        } else if let reviewStoppedEarly, !reviewed {
             text = "The engineering review couldn't run: \(reviewStoppedEarly)."
         } else if reviewFound.isEmpty {
             text = reviewLeft.isEmpty ? "Engineering review: no problems." : "Engineering review: \(Self.count(reviewLeft.count, "problem")), listed below."
@@ -277,7 +299,11 @@ public struct DoubleCheck: Sendable {
         } else {
             text = "Engineering review: fixed \(Self.count(reviewFixed, "problem")); a last look finds \(reviewLeft.count) more, listed below."
         }
-        if reviewed, let reviewStoppedEarly { text += " It couldn't finish: \(reviewStoppedEarly)." }
+        if reviewed, reviewStoppedEarly != nil, let theLimit {
+            text += " It stopped at \(theLimit) before finishing. " + Self.afterTheLimit
+        } else if reviewed, let reviewStoppedEarly {
+            text += " It couldn't finish: \(reviewStoppedEarly)."
+        }
         if !questions.isEmpty { text += questions.count == 1 ? " It has a question for you, under Questions." : " It has \(questions.count) questions for you, under Questions." }
         if !datasheetsRead.isEmpty { text += " It read the datasheet\(datasheetsRead.count == 1 ? "" : "s") of \(Self.list(datasheetsRead))." }
         return text
@@ -361,6 +387,9 @@ public struct DoubleCheck: Sendable {
                 ? "Double-checked: fixed \(Self.count(fixed, "problem")) the checks found; the review says the other \(dismissed == 1 ? "isn't one" : "\(dismissed) aren't problems")."
                 : "Double-checked: the review says what the checks found \(dismissed == 1 ? "isn't a problem" : "aren't problems") on this board."
         }
+        if stoppedEarly != nil, let theLimit {
+            return "Double-checked: fixed \(max(fixed, 0)) of \(found.count) problems the checks found, then stopped at \(theLimit). " + Self.afterTheLimit
+        }
         if stoppedEarly != nil {
             return "Double-checked: fixed \(max(fixed, 0)) of \(found.count) problems the checks found, then the AI couldn't be reached. Ask it to fix the rest when you like."
         }
@@ -386,6 +415,7 @@ public struct DoubleCheck: Sendable {
         _ design: Design,
         revise: Revise,
         review: Review? = nil,
+        reviewIf: (@Sendable (Design) -> Bool)? = nil,
         status: @escaping @Sendable (PipelineStatus) -> Void,
         routingProgress: @escaping @Sendable (String) -> Void
     ) async throws -> (design: Design, check: DoubleCheck) {
@@ -447,6 +477,7 @@ public struct DoubleCheck: Sendable {
                 try Task.checkCancellation()
                 if error is CancellationError { throw error }
                 check.stoppedEarly = error.localizedDescription
+                check.limitReached = (error as? SpendingLimitReached)?.limit
                 round.aiSeconds = Self.seconds(clock.now - asked)
                 check.rounds.append(round)
                 break
@@ -493,8 +524,18 @@ public struct DoubleCheck: Sendable {
             let final = current
             findings = await Task.detached { DesignReview.findings(in: final) }.value
         }
+        // The review reads the circuit. A change that left it as it was (a
+        // part moved, a track rerouted) waits for the review every board
+        // gets before it's exported or ordered, rather than paying for one
+        // after each such change.
         if let review {
-            (current, findings) = try await check.review(current, findings: findings, review: review, revise: revise, status: status, routingProgress: routingProgress)
+            let checked = current
+            if await Task.detached(operation: { reviewIf?(checked) ?? true }).value {
+                (current, findings) = try await check.review(current, findings: findings, review: review, revise: revise, status: status, routingProgress: routingProgress)
+            } else {
+                check.reviewDeferred = true
+                check.reviewLog.append("Engineering review: left for export or order, the circuit being as it was")
+            }
         }
 
         // The router keeps the copper it laid before, which can box in the
@@ -530,6 +571,9 @@ public struct DoubleCheck: Sendable {
         let clock = ContinuousClock()
         func absorb(_ pass: ReviewPass, _ label: String, since start: ContinuousClock.Instant) {
             reviewed = true
+            // Kept from each look, so a later step failing doesn't lose them.
+            decisions = pass.result.decisions
+            falseAlarms = pass.result.falseAlarms
             usage = usage + pass.usage
             datasheetsRead += pass.datasheetsRead
             datasheetProblems += pass.datasheetProblems
@@ -619,12 +663,11 @@ public struct DoubleCheck: Sendable {
                     break
                 }
             }
-            decisions = pass.result.decisions
-            falseAlarms = pass.result.falseAlarms
         } catch {
             try Task.checkCancellation()
             if error is CancellationError { throw error }
             reviewStoppedEarly = error.localizedDescription
+            if let limit = (error as? SpendingLimitReached)?.limit { limitReached = limit }
             reviewLog.append("Review stopped: \(error.localizedDescription)")
         }
         return (current, findings)

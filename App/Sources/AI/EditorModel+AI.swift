@@ -213,7 +213,19 @@ extension EditorModel {
         guard !text.isEmpty, aiActivity == nil, let client = aiClient() else { return false }
         let model = AISettings.shared.designModel
         let designer = CircuitDesigner(client: client, model: model, library: library)
+        // What follows the change itself stops at the spending limit.
+        let followUps = AISettings.shared.limited(designer)
+        // "Check it", in the user's own words; not the app's wording of a
+        // listed problem's Fix or a bring-up question, which says "checks".
+        let wantsCheck = remember && Self.asksForReview(text)
         let original = design
+        // The engineering review reads the circuit: it follows a change to
+        // it, or a request for a check. A part moved leaves it for the
+        // review before export or order.
+        var reviewIf: (@Sendable (Design) -> Bool)?
+        if !wantsCheck {
+            reviewIf = { checked in checked.circuitDiffers(from: original) }
+        }
         tool = .select
         clearSelection()
         say(.user, shown ?? text)
@@ -228,6 +240,7 @@ extension EditorModel {
 
         let job = beginJob()
         let backgroundBefore = secondsInBackground
+        let reviewOnly = reviewIf
         startTask = Task { [weak self] in
             do {
                 let clock = ContinuousClock()
@@ -276,10 +289,10 @@ extension EditorModel {
                 // A change gets checked, and so does the board when the user
                 // asks for a check; a question answered leaves it as it was.
                 var check = DoubleCheck()
-                let checking = (changed != original && !reroutedOnly) || Self.asksForReview(text)
+                let checking = (changed != original && !reroutedOnly) || wantsCheck
                 if checking {
                     let checked = clock.now
-                    (changed, check) = try await doubleCheck(changed, designer: designer, request: text, onEvent: progress, routingProgress: routingProgress)
+                    (changed, check) = try await doubleCheck(changed, designer: followUps, request: text, reviewIf: reviewOnly, onEvent: progress, routingProgress: routingProgress)
                     log.append("Double-check: \(DoubleCheck.duration(Self.seconds(clock.now - checked))), \(Self.formatCost(check.usage, model))")
                     log.append(check.log)
                 }

@@ -19,6 +19,9 @@ extension EditorModel {
         guard canStart, let client = aiClient() else { return }
         let model = AISettings.shared.designModel
         let designer = CircuitDesigner(client: client, model: model, library: library)
+        // Wiring the circuit always finishes; the checking and fixing after
+        // it stop at the spending limit.
+        let followUps = AISettings.shared.limited(designer)
         let original = design
         tool = .select
         clearSelection()
@@ -46,8 +49,8 @@ extension EditorModel {
                 let outcome = try await StartPipeline.run(
                     original,
                     complete: { design in try await designer.complete(design, onEvent: progress) },
-                    revise: Self.revise(with: designer, onEvent: progress),
-                    review: Self.review(with: designer, request: nil, onEvent: progress),
+                    revise: Self.revise(with: followUps, onEvent: progress),
+                    review: Self.review(with: followUps, request: nil, onEvent: progress),
                     status: status,
                     routingProgress: routingProgress,
                     wired: wired

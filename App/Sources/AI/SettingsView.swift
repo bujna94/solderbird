@@ -29,6 +29,18 @@ struct SettingsView: View {
                 Text("AI features call the chosen model directly from your \(Self.device) with your own key, and usage is billed to that provider. Your design goes only to that provider, and only when you use an AI feature. The prompts were tuned on Claude Opus 5.5; other models work too and may plan differently.")
                     .foregroundStyle(.secondary)
             }
+            Section {
+                Picker("Stop checking at", selection: $settings.jobSpendingLimit) {
+                    ForEach(AISettings.spendingLimits, id: \.self) { limit in
+                        Text(limit > 0 ? SpendingLimitReached.format(limit) : "No limit").tag(limit)
+                    }
+                }
+            } header: {
+                Text("Spending")
+            } footer: {
+                Text(spendingNote)
+                    .foregroundStyle(.secondary)
+            }
             APIKeySection(
                 settings: settings,
                 provider: .anthropic,
@@ -63,6 +75,16 @@ struct SettingsView: View {
         #else
         UIDevice.current.userInterfaceIdiom == .pad ? "iPad" : "iPhone"
         #endif
+    }
+
+    private var spendingNote: String {
+        let assistant = settings.assistantName
+        if settings.designModel.price == nil {
+            return "Solderbird doesn't know \(settings.designModel.displayName)'s prices yet, so its jobs can't be limited."
+        }
+        return settings.jobSpendingLimit > 0
+            ? "\(assistant) always finishes the change you ask for. The checking and fixing that follow stop once they have cost this much: what's left is listed, and the engineering review waits until you export or order."
+            : "After a change, \(assistant) checks the board and fixes what it finds for as long as that takes."
     }
 
     private var costNote: String {
