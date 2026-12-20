@@ -11,6 +11,22 @@ struct SafetyReviewTests {
         )
     }
 
+    /// Each point has a key and a short reference of its own, and the ones
+    /// only a person can confirm say so.
+    @Test func pointsAreKeyedAndTheUsersOwnAreMarked() throws {
+        let board = design("Smart plug switching 230V with a relay, runs from a 1S LiPo when unplugged", parts: [("PS1", "hlk-pm01")], nets: ["+80V"])
+        let points = SafetyReview.points(in: board)
+        #expect(points.count == SafetyReview.hazards(in: board).map(\.checks.count).reduce(0, +))
+        #expect(Set(points.map(\.key)).count == points.count && Set(points.map(\.ref)).count == points.count)
+        #expect(points.first?.ref == "mains-1" && points.first?.check.personal == true)
+        let polarity = try #require(points.first { $0.check.text.contains("polarity") })
+        #expect(polarity.check.personal && polarity.ref == "lithium-4" && polarity.key == "lithium:" + polarity.check.text)
+        let fuse = try #require(points.first { $0.check.text.hasPrefix("A fuse sized") })
+        #expect(!fuse.check.personal && fuse.hazard == "Lithium battery")
+        // What a person has looked at or will do is theirs to confirm.
+        #expect(points.filter(\.check.personal).count == 5, "\(points.filter(\.check.personal).map(\.ref))")
+    }
+
     @Test func aPlainBoardGetsOnlyTheGeneralPoints() {
         let hazards = SafetyReview.hazards(in: design("ESP32 reads a BME280", nets: ["+3V3", "GND", "SDA"]))
         #expect(hazards.map(\.kind) == [.general])

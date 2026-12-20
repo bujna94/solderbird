@@ -219,6 +219,9 @@ public struct DoubleCheck: Sendable {
     /// The checks' findings it says are wrong for this board, left out of
     /// `remaining`.
     public var falseAlarms: [EngineeringReview.FalseAlarm] = []
+    /// What it made of the safety review's points, for the board as the
+    /// double-check leaves it. Empty when no look at that board finished.
+    public var points: [PointCheck] = []
     public var datasheetsRead: [String] = []
     public var datasheetProblems: [String] = []
     /// Why it couldn't finish (the network, its service).
@@ -377,6 +380,14 @@ public struct DoubleCheck: Sendable {
     /// for the AI to fix (choices for the user aside).
     public var reviewPassed: Bool {
         reviewed && reviewStoppedEarly == nil && reviewLeft.isEmpty
+    }
+
+    /// What the review is to leave on the board's record, once the board
+    /// is in place: that it passed, and the points it answered. Nil when
+    /// it didn't run.
+    public var record: DesignEdit? {
+        guard reviewed else { return nil }
+        return .engineeringReview(passed: reviewPassed, points: points)
     }
 
     private var outcome: String {
@@ -574,6 +585,7 @@ public struct DoubleCheck: Sendable {
             // Kept from each look, so a later step failing doesn't lose them.
             decisions = pass.result.decisions
             falseAlarms = pass.result.falseAlarms
+            points = EngineeringReview.pointChecks(pass.result.points, on: current)
             usage = usage + pass.usage
             datasheetsRead += pass.datasheetsRead
             datasheetProblems += pass.datasheetProblems
@@ -582,6 +594,7 @@ public struct DoubleCheck: Sendable {
             reviewLog += pass.datasheetProblems.map { "  - \($0)" }
             reviewLog += pass.result.findings.map { "  - [\($0.severity.rawValue)] \($0.text)" }
             reviewLog += pass.result.falseAlarms.map { "  - [false alarm] \($0.check) \($0.why)" }
+            reviewLog += pass.result.points.map { "  - [point \($0.id): \($0.verdict.rawValue)] \($0.note)" }
         }
         do {
             status(PipelineStatus("Engineering review…", detail: "Checking the board against the datasheets"))
@@ -651,6 +664,8 @@ public struct DoubleCheck: Sendable {
                 reviewLog.append(kept ? "Review fix \(cycle) kept" : "Review fix \(cycle) undone")
                 if kept {
                     current = fixed
+                    // The points were answered for the board before the fix.
+                    points = []
                     findings = afterFindings
                     reviewFixed += toFix.count
                     status(PipelineStatus("Checking the review's fixes…", detail: cycle == 1 ? nil : "Look \(cycle + 1)"))

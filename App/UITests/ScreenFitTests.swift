@@ -14,12 +14,37 @@ final class ScreenFitTests: XCTestCase {
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         .appending(path: "Packages/PCBKit/Tests/Examples/lipo-charger.design.json").path
 
+    /// The test board as the assistant's review leaves it: four of its
+    /// seven points verified, one found wrong, two left to the user with
+    /// what to look at. Written beside the simulator's other files, which
+    /// the app can read.
+    private static func checkedBoard() throws -> String {
+        var design = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: URL(filePath: board))) as? [String: Any])
+        var intent = try XCTUnwrap(design["intent"] as? [String: Any])
+        func point(_ key: String, _ verdict: String, _ note: String) -> [String: String] {
+            ["point": key, "verdict": verdict, "note": note]
+        }
+        intent["pointChecks"] = [
+            point("lithium:The cells are protected against over-charge, over-discharge and short circuit, on the board or by the pack's own BMS.", "verified", "U2 (DW01A) with Q1 cuts the cell off at 4.3 V, at 2.4 V and on a short."),
+            point("lithium:A fuse sized for the pack sits close to the battery connector.", "problem", "There is no fuse between J2 and the charger. Ask for a 1 A fuse beside J2."),
+            point("lithium:The charge voltage and current suit your cells (check the charger's setting resistors).", "yours", "R1 (2 kΩ) sets 500 mA, to 4.2 V: right for a single LiPo cell of 500 mAh or more."),
+            point("lithium:The battery connector's polarity matches your pack. Ready-made leads are often wired the other way.", "yours", "J2's pin 1, nearer the board edge, is +: your pack's red lead goes there."),
+            point("general:Each chip's power, ground and the pins the AI chose match its datasheet.", "verified", "U1's five pins match the MCP73831 datasheet, section 3."),
+            point("general:Part values (resistors, capacitors, inductors) and ratings (voltage, current, power) suit where they're used.", "verified", "C1 and C2 are 4.7 µF, 10 V, on rails of 5 V and 4.2 V; R2 gives the LED 2 mA."),
+            point("general:Connectors' pin order matches what plugs into them.", "verified", "J1 is a USB-C receptacle wired to the standard: CC1 and CC2 each have 5.1 kΩ to ground."),
+        ]
+        design["intent"] = intent
+        let url = FileManager.default.temporaryDirectory.appending(path: "checked-board.design.json")
+        try JSONSerialization.data(withJSONObject: design).write(to: url)
+        return url.path
+    }
+
     /// The app on the test board, with `arguments` saying what to open.
-    private func launch(_ arguments: [String] = []) -> XCUIApplication {
+    private func launch(_ arguments: [String] = [], board: String = ScreenFitTests.board) -> XCUIApplication {
         continueAfterFailure = true
         XCUIDevice.shared.orientation = .portrait
         let app = XCUIApplication()
-        app.launchArguments = ["-design", Self.board] + arguments
+        app.launchArguments = ["-design", board] + arguments
         app.launch()
         XCTAssertTrue(app.wait(for: .runningForeground, timeout: 30), "the app didn't start")
         return app
@@ -150,6 +175,63 @@ final class ScreenFitTests: XCTestCase {
         sleep(2)
         check(app, "review-landscape")
         XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// Once the assistant's review has answered the points: the ones it
+    /// verified are folded away under one line, and only the rest are the
+    /// user's to tick, each with what to look at.
+    func testReviewAfterTheAssistantsCheck() throws {
+        let app = launch(["-sheet", "review"], board: try Self.checkedBoard())
+        XCTAssertTrue(app.staticTexts["Review Before Manufacturing"].waitForExistence(timeout: 30))
+        check(app, "review-checked")
+        let finish = app.buttons["Mark as Reviewed"]
+        let points = app.switches.matching(identifier: "review-point")
+        XCTAssertEqual(points.count, 3, "only the points the assistant left are the user's to tick")
+        XCTAssertTrue(app.staticTexts["0 of 3 confirmed"].exists && !finish.isEnabled)
+        XCTAssertFalse(app.buttons["review-with-assistant"].exists, "the check is offered though it was done")
+        XCTAssertFalse(app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "No fuse found")).firstMatch.exists, "the guess from part names shows beside the assistant's own answer")
+
+        // What it verified, and how, is one tap away.
+        let verified = app.buttons["review-verified"]
+        let evidence = app.staticTexts.containing(NSPredicate(format: "label CONTAINS %@", "MCP73831 datasheet")).firstMatch
+        XCTAssertTrue(verified.exists && !evidence.exists)
+        for _ in 0..<4 where !verified.isHittable || verified.frame.midY > finish.frame.minY - 40 {
+            app.scrollViews.firstMatch.swipeUp(velocity: .slow)
+        }
+        verified.tap()
+        XCTAssertTrue(evidence.waitForExistence(timeout: 5), "what the assistant checked isn't shown")
+        check(app, "review-checked-open")
+        verified.tap()
+        app.scrollViews.firstMatch.swipeDown(velocity: .fast)
+
+        for index in 0..<3 {
+            let point = points.element(boundBy: index)
+            for _ in 0..<6 where !point.isHittable || point.frame.midY > finish.frame.minY - 40 {
+                app.scrollViews.firstMatch.swipeUp(velocity: .slow)
+            }
+            // On the circle: a long point's middle may lie under the bar.
+            point.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.1)).withOffset(CGVector(dx: 6, dy: 6)).tap()
+            XCTAssertEqual(point.value as? String, "1", "a tap didn't tick the point")
+        }
+        XCTAssertTrue(app.staticTexts["3 of 3 confirmed"].waitForExistence(timeout: 5))
+        XCTAssertTrue(finish.isEnabled && finish.isHittable)
+        check(app, "review-checked-ticked")
+
+        XCUIDevice.shared.orientation = .landscapeLeft
+        sleep(2)
+        check(app, "review-checked-landscape")
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// With no answers from the assistant yet, the sheet offers its check
+    /// above the points.
+    func testReviewOffersTheAssistant() {
+        let app = launch(["-sheet", "review", "-offer", "YES"])
+        XCTAssertTrue(app.staticTexts["Review Before Manufacturing"].waitForExistence(timeout: 30))
+        let offer = app.buttons["review-with-assistant"]
+        XCTAssertTrue(offer.exists && offer.isHittable, "the assistant's check isn't offered")
+        XCTAssertEqual(app.switches.matching(identifier: "review-point").count, 7)
+        check(app, "review-offer")
     }
 
     /// The bring-up check: the step fits under the board, the list of

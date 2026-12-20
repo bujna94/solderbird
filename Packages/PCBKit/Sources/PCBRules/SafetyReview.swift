@@ -17,9 +17,54 @@ public enum SafetyReview {
         /// Protection the board seems to lack; worth a closer look.
         public var missing: [String]
         /// What to confirm, one checkbox each.
-        public var checks: [String]
+        public var checks: [Check]
 
         public var id: Kind { kind }
+    }
+
+    /// One point to confirm.
+    public struct Check: Hashable, Sendable, ExpressibleByStringLiteral {
+        public var text: String
+        /// Only a person can confirm it (who has looked at the board, what
+        /// they'll plug in, how they'll use it): a review by the assistant
+        /// can say what to look at, never that it holds.
+        public var personal: Bool
+
+        public init(_ text: String, personal: Bool = false) {
+            self.text = text
+            self.personal = personal
+        }
+
+        public init(stringLiteral value: String) {
+            self.init(value)
+        }
+
+        static func personal(_ text: String) -> Check { Check(text, personal: true) }
+    }
+
+    /// A point as the assistant's review is asked about it, and as its
+    /// answer is kept with the board.
+    public struct Point: Hashable, Sendable {
+        /// Stays the same while the point's wording does: "lithium:A fuse…".
+        public var key: String
+        /// Short, for the review to answer by: "lithium-2".
+        public var ref: String
+        public var hazard: String
+        public var check: Check
+    }
+
+    /// The key a point's answer is kept under.
+    public static func key(_ hazard: Hazard, _ check: Check) -> String {
+        "\(hazard.kind.rawValue):\(check.text)"
+    }
+
+    /// Every point to confirm on `design`, in the order the review shows them.
+    public static func points(in design: Design) -> [Point] {
+        hazards(in: design).flatMap { hazard in
+            hazard.checks.enumerated().map { index, check in
+                Point(key: key(hazard, check), ref: "\(hazard.kind.rawValue)-\(index + 1)", hazard: hazard.title, check: check)
+            }
+        }
     }
 
     /// The hazards on `design`, most serious first, with the general points
@@ -35,9 +80,9 @@ public enum SafetyReview {
                 found: found,
                 missing: board.has(fuse) ? [] : ["No fuse found. Mains inputs need one on the live wire."],
                 checks: [
-                    "A qualified person has reviewed the mains side. Solderbird doesn't check creepage, isolation or slots between mains and low-voltage copper.",
+                    .personal("A qualified person has reviewed the mains side. Solderbird doesn't check creepage, isolation or slots between mains and low-voltage copper."),
                     "Mains comes in through a certified, enclosed AC-DC module or a fused, isolated design.",
-                    "Mains copper is kept well apart from low-voltage parts and from the board's mounting holes.",
+                    .personal("Mains copper is kept well apart from low-voltage parts and from the board's mounting holes."),
                 ]
             ))
         }
@@ -55,7 +100,7 @@ public enum SafetyReview {
                 title: hazardous ? "Hazardous voltage" : "Higher supply voltage",
                 found: found,
                 missing: [],
-                checks: (hazardous ? ["Exposed copper and connectors above 60 V can't be touched in use, and a qualified person has reviewed the board."] : []) + [
+                checks: (hazardous ? [.personal("Exposed copper and connectors above 60 V can't be touched in use, and a qualified person has reviewed the board.")] : []) + [
                     "Every capacitor, TVS diode and regulator on the high-voltage rail is rated above its highest voltage, with margin. Ceramic capacitors lose much of their capacitance near their rating.",
                     "Parts that only take 5 V or less (USB ESD diodes, small regulators, logic) aren't connected to that rail.",
                 ]
@@ -71,7 +116,7 @@ public enum SafetyReview {
                 checks: [
                     "The driver's current limit suits your motor, and the driver has copper and vias under it to shed heat.",
                     "The supply has bulk capacitance near the driver and survives the voltage a braking motor pushes back. Relay and solenoid coils have flyback diodes.",
-                    "Motors are never plugged in or unplugged while the board is powered.",
+                    .personal("Motors are never plugged in or unplugged while the board is powered."),
                 ]
             ))
         }
@@ -114,7 +159,7 @@ public enum SafetyReview {
                 "The cells are protected against over-charge, over-discharge and short circuit, on the board or by the pack's own BMS.",
                 "A fuse sized for the pack sits close to the battery connector.",
                 "The charge voltage and current suit your cells (check the charger's setting resistors).",
-                "The battery connector's polarity matches your pack. Ready-made leads are often wired the other way.",
+                .personal("The battery connector's polarity matches your pack. Ready-made leads are often wired the other way."),
             ]
         )
     }

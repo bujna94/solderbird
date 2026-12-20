@@ -133,6 +133,11 @@ public struct Intent: Hashable, Sendable, Codable {
     /// later fix reads "LED on the button side" in the decisions and
     /// undoes the user's "put the LED on the other side".
     public var requests: [String] = []
+    /// What the assistant's engineering review made of the points of the
+    /// safety review, for the board as it is: the ones it verified aren't
+    /// asked of the user again. Any change to the board empties it, as it
+    /// clears `engineeringReviewed`.
+    public var pointChecks: [PointCheck] = []
 
     public init(description: String = "", decisions: [Decision] = [], boardSize: Size? = nil, aiChanged: Bool = false, reviewed: Bool = false, engineeringReviewed: Bool = false, title: String? = nil) {
         self.description = description
@@ -145,7 +150,7 @@ public struct Intent: Hashable, Sendable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case description, decisions, boardSize, aiChanged, reviewed, engineeringReviewed, title, requests
+        case description, decisions, boardSize, aiChanged, reviewed, engineeringReviewed, title, requests, pointChecks
     }
 
     /// Keeps a change the user asked for, for later requests and reviews
@@ -167,6 +172,7 @@ public struct Intent: Hashable, Sendable, Codable {
         engineeringReviewed = try container.decodeIfPresent(Bool.self, forKey: .engineeringReviewed) ?? false
         title = try container.decodeIfPresent(String.self, forKey: .title)
         requests = try container.decodeIfPresent([String].self, forKey: .requests) ?? []
+        pointChecks = try container.decodeIfPresent([PointCheck].self, forKey: .pointChecks) ?? []
     }
 
     public func encode(to encoder: any Encoder) throws {
@@ -180,6 +186,33 @@ public struct Intent: Hashable, Sendable, Codable {
         try container.encodeIfPresent(title, forKey: .title)
         // Left out while empty, so files without any read the same as before.
         if !requests.isEmpty { try container.encode(requests, forKey: .requests) }
+        if !pointChecks.isEmpty { try container.encode(pointChecks, forKey: .pointChecks) }
+    }
+}
+
+/// What the assistant's review made of one point of the safety review.
+public struct PointCheck: Hashable, Sendable, Codable {
+    public enum Verdict: String, Hashable, Sendable, Codable {
+        /// Checked on this board, and it holds.
+        case verified
+        /// Checked, and it doesn't hold.
+        case problem
+        /// Rests on what the board can't show (which pack, what plugs in):
+        /// the user confirms it.
+        case yours
+    }
+
+    /// The point, by its key in the safety review.
+    public var point: String
+    public var verdict: Verdict
+    /// What was checked, with the parts and numbers; or, for one left to
+    /// the user, what to look at on this board.
+    public var note: String
+
+    public init(point: String, verdict: Verdict, note: String) {
+        self.point = point
+        self.verdict = verdict
+        self.note = note
     }
 }
 

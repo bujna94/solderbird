@@ -899,12 +899,28 @@ enum SnapshotRunner {
         }
         // The safety review before manufacturing, for a board with a battery
         // and motors, as the AI would leave it.
-        for (name, appearance) in [("safety-review-light", NSAppearance.Name.aqua), ("safety-review-dark", .darkAqua)] {
+        // The same once the assistant's review has answered the points: the
+        // ones it verified fold away, and what it left says what to look at.
+        for (name, appearance, checked) in [("safety-review-light", NSAppearance.Name.aqua, false), ("safety-review-dark", .darkAqua, false), ("safety-review-offer", .aqua, false), ("safety-review-checked-light", .aqua, true), ("safety-review-checked-dark", .darkAqua, true)] {
             var design = Design.Examples.cm5MotorController
             design.intent.aiChanged = true
+            if checked {
+                design.intent.pointChecks = SafetyReview.points(in: design).map { point in
+                    if point.check.personal {
+                        return PointCheck(point: point.key, verdict: .yours, note: point.check.text.contains("polarity") ? "BT1's + pad is the one nearer the board edge: your pack's red lead goes there." : "")
+                    }
+                    if point.check.text.hasPrefix("Connectors") {
+                        return PointCheck(point: point.key, verdict: .yours, note: "J3 is wired 1 = A+, 2 = A−, 3 = B+, 4 = B−. Check it against your motor's lead order.")
+                    }
+                    if point.check.text.hasPrefix("The driver's current limit") {
+                        return PointCheck(point: point.key, verdict: .problem, note: "R7 (0.11 Ω) sets 1.8 A a coil, more than a 1.2 A motor takes. Ask for 0.22 Ω, or tell me your motor's rating.")
+                    }
+                    return PointCheck(point: point.key, verdict: .verified, note: "F1, a 2 A fuse, sits 3 mm from BT1's + pad; U3 (DW01A) cuts the cell off at 2.4 V and 4.3 V.")
+                }
+            }
             let editor = EditorModel(document: PCBDocument(design: design))
             editor.pendingRelease = .order
-            let host = NSHostingView(rootView: SafetyReviewSheet(editor: editor))
+            let host = NSHostingView(rootView: SafetyReviewSheet(editor: editor, assistantAvailable: name.hasSuffix("offer")))
             let window = NSWindow(contentRect: CGRect(origin: .zero, size: host.fittingSize), styleMask: [.titled], backing: .buffered, defer: false)
             window.appearance = NSAppearance(named: appearance)
             window.contentView = host

@@ -123,6 +123,30 @@ default: ClaudeClient(apiKey: key)
 let viaAPI = via == "api" || via == "openai" || via == "local"
 let library = PartLibrary.builtIn
 
+// `--review board.json` runs the engineering review once on a saved board
+// (a .spcb's design.json), as the app does before export, and prints what it
+// finds and what it makes of the points the user would confirm.
+if let path = option("--review") {
+    let design = try JSONDecoder().decode(Design.self, from: Data(contentsOf: URL(fileURLWithPath: path)))
+    let thinker: any AIClient = viaAPI ? client : ClaudeCodeClient()
+    let datasheets = URL(fileURLWithPath: option("--datasheets") ?? NSTemporaryDirectory()).appending(path: "datasheets")
+    DatasheetReader.loadSaved(into: library, from: datasheets)
+    let started = Date()
+    let read = try await DatasheetReader(client: thinker, model: model, library: library, directory: datasheets).read(design) { print("  · \($0)") }
+    for problem in read.problems { print("  datasheet: \(problem)") }
+    let checks = DesignReview.findings(in: design)
+    let (result, usage) = try await EngineeringReview(client: thinker, model: model, library: library).review(design, request: nil, checks: checks)
+    print("Reviewed in \(Int(Date().timeIntervalSince(started))) s, \((read.usage + usage).tokensForLog)")
+    for finding in result.findings { print("  [\(finding.severity.rawValue)] \(finding.text)") }
+    for alarm in result.falseAlarms { print("  [false alarm] \(alarm.check) \(alarm.why)") }
+    let kept = EngineeringReview.pointChecks(result.points, on: design)
+    for point in SafetyReview.points(in: design) {
+        let answer = kept.first { $0.point == point.key }
+        print("  \(point.ref) [\(answer?.verdict.rawValue ?? "no answer")] \(point.check.text)\n      \(answer?.note ?? "")")
+    }
+    exit(0)
+}
+
 func within(_ value: Double, _ range: [Double]?) -> Bool {
     guard let range, range.count == 2 else { return true }
     return value >= range[0] - 1e-6 && value <= range[1] + 1e-6

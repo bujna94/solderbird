@@ -594,6 +594,124 @@ struct EngineeringReviewTests {
         #expect(!check.reviewPassed)
     }
 
+    // MARK: The safety review's points
+
+    func answer(_ id: String, _ verdict: EngineeringReview.PointAnswer.Verdict, _ note: String = "Checked on the board.") -> EngineeringReview.PointAnswer {
+        EngineeringReview.PointAnswer(id: id, verdict: verdict, note: note)
+    }
+
+    /// The review is given the points the user would confirm, and answers
+    /// them by id.
+    @Test func theReviewIsAskedThePointsTheUserConfirms() async throws {
+        var board = wired
+        board.intent.description = "Runs from a 1S LiPo"
+        let client = Answering(#"{"findings":[],"falseAlarms":[],"points":[{"id":"lithium-2","verdict":"verified","note":"F1, 2 A, is 3 mm from BT1."}]}"#)
+        let reviewer = EngineeringReview(client: client, model: .sonnet55, library: MockNetworkTests.CircuitDesignerTests.library)
+        let (result, _) = try await reviewer.review(board, request: nil, checks: [])
+        #expect(result.points == [answer("lithium-2", .verified, "F1, 2 A, is 3 mm from BT1.")])
+        let brief = client.sent.withLock { $0.first }?.messages.first?["content"]?.stringValue ?? ""
+        #expect(brief.contains("- lithium-2 (Lithium battery): A fuse sized for the pack sits close to the battery connector."), "\(brief.suffix(1500))")
+        #expect(brief.contains("- lithium-4 (Lithium battery): The battery connector's polarity matches your pack. Ready-made leads are often wired the other way. [only the user can confirm this"))
+        #expect(brief.contains("- general-1 (Every AI design)"))
+        #expect(brief.hasSuffix("Review the board."))
+    }
+
+    /// An answer is kept under its point's key. One only a person can
+    /// confirm stays theirs, and so does a "verified" that doesn't say what
+    /// was checked; an answer to a point the board doesn't have is dropped.
+    @Test func answersAreKeptByPointAndNeverVerifyWhatOnlyAPersonCan() {
+        var board = wired
+        board.intent.description = "Runs from a 1S LiPo"
+        let kept = EngineeringReview.pointChecks([
+            answer("lithium-2", .verified, " F1, 2 A, is 3 mm from BT1. "),
+            answer("lithium-4", .verified, "BT1's + pad is on the left."),
+            answer("general-1", .verified, "  "),
+            answer("general-2", .problem, "C3 is rated 6.3 V on a 12 V rail."),
+            answer("general-3", .user, "J2 is pin 1 = GND."),
+            answer("mains-1", .verified),
+            answer("lithium-2", .problem, "a second answer to the same point"),
+        ], on: board)
+        #expect(kept == [
+            PointCheck(point: "lithium:A fuse sized for the pack sits close to the battery connector.", verdict: .verified, note: "F1, 2 A, is 3 mm from BT1."),
+            PointCheck(point: "lithium:The battery connector's polarity matches your pack. Ready-made leads are often wired the other way.", verdict: .yours, note: "BT1's + pad is on the left."),
+            PointCheck(point: "general:Each chip's power, ground and the pins the AI chose match its datasheet.", verdict: .yours, note: ""),
+            PointCheck(point: "general:Part values (resistors, capacitors, inductors) and ratings (voltage, current, power) suit where they're used.", verdict: .problem, note: "C3 is rated 6.3 V on a 12 V rail."),
+            PointCheck(point: "general:Connectors' pin order matches what plugs into them.", verdict: .yours, note: "J2 is pin 1 = GND."),
+        ])
+    }
+
+    /// The answers the double-check hands on are for the board it leaves:
+    /// the look after a fix replaces the first look's.
+    @Test func thePointsAnsweredAreThoseOfTheLastLook() async throws {
+        let reviews = Reviews([
+            EngineeringReview.Result(findings: [finding("EN2 is tied low.")], points: [answer("general-1", .problem, "EN2 is tied low.")]),
+            EngineeringReview.Result(points: [answer("general-1", .verified, "Every pin of U1 matches its notes.")]),
+        ])
+        let (_, check) = try await DoubleCheck.run(
+            wired,
+            revise: { design, _ in
+                var moved = design
+                moved.parts[0].placement.position = .mm(31, 15)
+                return (moved, ClaudeUsage())
+            },
+            review: reviews.review,
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(check.points.map(\.verdict) == [.verified] && check.points.first?.note == "Every pin of U1 matches its notes.")
+        #expect(check.log.contains("[point general-1: verified] Every pin of U1 matches its notes."))
+        var board = wired
+        try #require(check.record).apply(to: &board)
+        #expect(board.intent.engineeringReviewed && board.intent.pointChecks == check.points)
+    }
+
+    /// A fix was kept, then the look at the fixed board failed: the first
+    /// look's answers were for another board, so none are handed on.
+    @Test func answersForTheBoardBeforeAFixAreNotKept() async throws {
+        let looks = Mutex(0)
+        let first = EngineeringReview.Result(findings: [finding("EN2 is tied low.")], points: [answer("general-2", .verified)])
+        let (design, check) = try await DoubleCheck.run(
+            wired,
+            revise: { design, _ in
+                var moved = design
+                moved.parts[0].placement.position = .mm(31, 15)
+                return (moved, ClaudeUsage())
+            },
+            review: { _, _, _ in
+                let look = looks.withLock { $0 += 1; return $0 }
+                if look > 1 { throw ClaudeError.overloaded }
+                return DoubleCheck.ReviewPass(result: first)
+            },
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(design.parts[0].placement.position == .mm(31, 15))
+        #expect(check.points.isEmpty && !check.reviewPassed)
+        var board = wired
+        board.intent.pointChecks = [PointCheck(point: "general:old", verdict: .verified, note: "from before")]
+        try #require(check.record).apply(to: &board)
+        #expect(!board.intent.engineeringReviewed && board.intent.pointChecks.isEmpty)
+    }
+
+    /// A fix that was undone leaves the board the first look answered for.
+    @Test func answersStandWhenTheFixStops() async throws {
+        let reviews = Reviews([EngineeringReview.Result(findings: [finding("EN2 is tied low.")], points: [answer("general-2", .verified)])])
+        let (_, check) = try await DoubleCheck.run(
+            wired,
+            revise: { _, _ in throw SpendingLimitReached(limit: 2) },
+            review: reviews.review,
+            status: { _ in },
+            routingProgress: { _ in }
+        )
+        #expect(check.points.count == 1 && !check.reviewPassed)
+    }
+
+    /// A review that didn't run leaves the board's record alone.
+    @Test func noReviewNoRecord() async throws {
+        let (_, check) = try await DoubleCheck.run(wired, revise: { design, _ in (design, ClaudeUsage()) }, status: { _ in }, routingProgress: { _ in })
+        #expect(check.record == nil)
+    }
+
     /// A change that left the circuit as it was isn't reviewed again: the
     /// review comes before export or order. One that changed it is.
     @Test func theReviewWaitsWhenTheCircuitIsAsItWas() async throws {

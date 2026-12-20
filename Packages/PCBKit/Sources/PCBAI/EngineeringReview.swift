@@ -1,6 +1,7 @@
 import Foundation
 import PCBCore
 import PCBLibrary
+import PCBRules
 
 /// A second AI looking over a finished board the way a hardware engineer
 /// reviews one before it's ordered: every chip's pins against its
@@ -118,13 +119,48 @@ public struct EngineeringReview: Sendable {
         }
     }
 
+    /// The review's answer to one point of the safety review the user
+    /// goes through before the board is made.
+    public struct PointAnswer: Codable, Hashable, Sendable {
+        public enum Verdict: String, Codable, Hashable, Sendable {
+            /// Checked on this board, and it holds.
+            case verified
+            /// It doesn't hold.
+            case problem
+            /// Only the user can know.
+            case user
+        }
+
+        /// The point, as the brief numbered it: "lithium-2".
+        public var id: String
+        public var verdict: Verdict
+        public var note: String
+
+        public init(id: String, verdict: Verdict, note: String) {
+            self.id = id
+            self.verdict = verdict
+            self.note = note
+        }
+    }
+
     public struct Result: Codable, Hashable, Sendable {
         public var findings: [Finding]
         public var falseAlarms: [FalseAlarm]
+        public var points: [PointAnswer]
 
-        public init(findings: [Finding] = [], falseAlarms: [FalseAlarm] = []) {
+        public init(findings: [Finding] = [], falseAlarms: [FalseAlarm] = [], points: [PointAnswer] = []) {
             self.findings = findings
             self.falseAlarms = falseAlarms
+            self.points = points
+        }
+
+        enum CodingKeys: String, CodingKey { case findings, falseAlarms, points }
+
+        public init(from decoder: any Decoder) throws {
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            findings = try container.decode([Finding].self, forKey: .findings)
+            falseAlarms = try container.decode([FalseAlarm].self, forKey: .falseAlarms)
+            points = try container.decodeIfPresent([PointAnswer].self, forKey: .points) ?? []
         }
 
         public var fixes: [Finding] { findings.filter { $0.severity == .fix } }
@@ -164,7 +200,30 @@ public struct EngineeringReview: Sendable {
         text += checks.isEmpty
             ? "\n\nThe automatic checks find nothing."
             : "\n\nThe automatic checks still find:\n" + checks.map { "- \($0)" }.joined(separator: "\n")
+        let points = SafetyReview.points(in: design)
+        if !points.isEmpty {
+            text += "\n\nPoints the user confirms before the board is made (answer each in points, by its id):\n"
+                + points.map { "- \($0.ref) (\($0.hazard)): \($0.check.text)\($0.check.personal ? " [only the user can confirm this: say what to look at]" : "")" }.joined(separator: "\n")
+        }
         return text + "\n\nReview the board."
+    }
+
+    /// The review's answers as they're kept with `design`, the board it
+    /// reviewed: by each point's key, one answer a point. A point only a
+    /// person can confirm stays the user's whatever the review said of it,
+    /// and so does one called verified without saying what was checked;
+    /// answers to points the board doesn't have are dropped.
+    public static func pointChecks(_ answers: [PointAnswer], on design: Design) -> [PointCheck] {
+        SafetyReview.points(in: design).compactMap { point in
+            guard let answer = answers.first(where: { $0.id == point.ref }) else { return nil }
+            let note = answer.note.trimmingCharacters(in: .whitespacesAndNewlines)
+            let verdict: PointCheck.Verdict = switch answer.verdict {
+            case .problem: .problem
+            case .user: .yours
+            case .verified: point.check.personal || note.isEmpty ? .yours : .verified
+            }
+            return PointCheck(point: point.key, verdict: verdict, note: note)
+        }
     }
 
     /// What the designer is asked to fix.
@@ -220,13 +279,26 @@ public struct EngineeringReview: Sendable {
     says may be left open, say), add it to falseAlarms, quoted exactly, with why. Don't repeat \
     the checks' other findings: they're being fixed anyway.
 
+    The brief ends with the points the user is asked to confirm before the board is made. \
+    Answer every one in points, by its id, so they only have to confirm what you can't. verdict \
+    "verified" when you checked it on this board, in full, and it holds: the note says what you \
+    checked, with the parts and numbers ("F1, a 2 A fuse, sits 3 mm from BT1's + pad"). \
+    "problem" when it doesn't hold: the note says what's wrong, and it's a finding too. "user" \
+    when it rests on something the board can't show (which pack, motor or plug they'll fit, who \
+    has looked at the board, how they'll use it), or you could check only part of it: the note \
+    says exactly what to look at on this board, with the numbers they need ("Charges to 4.2 V \
+    at 297 mA: right for a single LiPo cell of 300 mAh or more"; "BT1's + pad is the one nearer \
+    the board edge: your pack's red lead goes there"). Never "verified" on a guess: the user \
+    won't look at that point again. Notes are one or two plain sentences, and name parts, never \
+    the points' ids: the user doesn't see those.
+
     A good board gets no findings. Don't invent problems to have something to say.
     """
 
     static let schema: JSONValue = [
         "type": "object",
         "additionalProperties": false,
-        "required": ["findings", "falseAlarms"],
+        "required": ["findings", "falseAlarms", "points"],
         "properties": [
             "findings": ["type": "array", "items": [
                 "type": "object", "additionalProperties": false,
@@ -251,6 +323,15 @@ public struct EngineeringReview: Sendable {
                 "type": "object", "additionalProperties": false,
                 "required": ["check", "why"],
                 "properties": ["check": ["type": "string"], "why": ["type": "string"]],
+            ]],
+            "points": ["type": "array", "items": [
+                "type": "object", "additionalProperties": false,
+                "required": ["id", "verdict", "note"],
+                "properties": [
+                    "id": ["type": "string"],
+                    "verdict": ["type": "string", "enum": ["verified", "problem", "user"]],
+                    "note": ["type": "string"],
+                ],
             ]],
         ],
     ]

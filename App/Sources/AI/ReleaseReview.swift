@@ -18,7 +18,7 @@ extension EditorModel {
         let verb = action == .order ? "ordered" : "exported"
         let answer = await Dialogs.ask(Dialog(
             title: "Review the board before it's \(verb)?",
-            message: "The board has changed since \(AISettings.shared.assistantName) last reviewed it. The review checks every chip's pins against its datasheet, the support parts and their values, the power, and what you asked for, and fixes what it can. It takes a few minutes; the board house makes exactly what it's sent.",
+            message: "The board has changed since \(AISettings.shared.assistantName) last reviewed it. The review checks every chip's pins against its datasheet, the support parts and their values, the power, and what you asked for, fixes what it can, and answers most of the points you'd otherwise confirm yourself. It takes a few minutes; the board house makes exactly what it's sent.",
             buttons: ["Review", "Skip Review"]
         ))
         switch answer?.button {
@@ -32,17 +32,32 @@ extension EditorModel {
         }
     }
 
+    /// From the safety review: has the assistant check its points, by
+    /// running the engineering review, then comes back to it (through the
+    /// export or order that was waiting, if one was).
+    func checkPointsWithAssistant() {
+        let action = pendingRelease
+        showsSafetyReview = false
+        reviewBeforeRelease(action)
+    }
+
     /// Runs the checks and the engineering review, applies what it fixes,
     /// says what it found in the conversation, then goes on with the export
-    /// or order when nothing is left, or asks.
-    func reviewBeforeRelease(_ action: ReleaseAction) {
+    /// or order when nothing is left, or asks. Without one waiting, it goes
+    /// on to the safety review.
+    func reviewBeforeRelease(_ action: ReleaseAction?) {
         guard aiActivity == nil, let client = aiClient() else { return }
         let model = AISettings.shared.designModel
         let designer = CircuitDesigner(client: client, model: model, library: library)
         let original = design
         tool = .select
         clearSelection()
-        aiActivity = AIActivity(title: "Reviewing before \(action == .order ? "ordering" : "exporting")…")
+        let before: (ing: String, noun: String, name: String)? = switch action {
+        case .order?: ("ordering", "ordering", "Ordering")
+        case .export?: ("exporting", "export", "Export")
+        case nil: nil
+        }
+        aiActivity = AIActivity(title: before.map { "Reviewing before \($0.ing)…" } ?? "Reviewing the board…")
         let progress: @Sendable (ClaudeStreamEvent) -> Void = { [weak self] event in
             Task { @MainActor in self?.aiActivity?.absorb(event) }
         }
@@ -69,14 +84,13 @@ extension EditorModel {
                         reply(.problem, Self.boardChangedMessage(model.provider.assistant))
                         return
                     }
-                    guard perform(DesignEdit(name: "Review Before \(action == .order ? "Ordering" : "Export")") { [final] in $0 = final }.byAI) else { return }
+                    guard perform(DesignEdit(name: before.map { "Review Before \($0.name)" } ?? "Review") { [final] in $0 = final }.byAI) else { return }
                 }
-                if check.reviewPassed { perform(.markEngineeringReviewed) }
+                if let record = check.record { perform(record) }
                 let cost = Self.formatCost(check.usage, model)
-                let log = "\(model.displayName): review before \(action == .order ? "ordering" : "export"), \(DoubleCheck.duration(Self.seconds(clock.now - started))) in all, \(DoubleCheck.duration(secondsInBackground - backgroundBefore)) of it in the background\n" + check.log
-                let said = check.reviewPassed && check.remaining.isEmpty && check.shorts == 0
-                    ? "Reviewed the board before \(action == .order ? "ordering" : "exporting") it."
-                    : "Reviewed the board before \(action == .order ? "ordering" : "exporting") it. What's left is listed below."
+                let log = "\(model.displayName): review\(before.map { " before \($0.noun)" } ?? ""), \(DoubleCheck.duration(Self.seconds(clock.now - started))) in all, \(DoubleCheck.duration(secondsInBackground - backgroundBefore)) of it in the background\n" + check.log
+                let reviewed = before.map { "Reviewed the board before \($0.ing) it." } ?? "Reviewed the board."
+                let said = check.reviewPassed && check.remaining.isEmpty && check.shorts == 0 ? reviewed : reviewed + " What's left is listed below."
                 reply(.claude, said, footnote: "\(check.summary)\n\(model.displayName) · \(cost)", log: log)
                 if let shorts = check.shortsMessage { say(.problem, shorts) }
                 for problem in check.remaining.prefix(6) { say(.problem, problem) }
@@ -90,7 +104,7 @@ extension EditorModel {
 
     /// After the review: straight on when it left nothing, otherwise the
     /// user sees what's left and chooses.
-    private func goOn(after check: DoubleCheck, _ action: ReleaseAction) async {
+    private func goOn(after check: DoubleCheck, _ action: ReleaseAction?) async {
         let left = check.remaining + check.reviewLeft.map(\.text) + check.decisions.map { "Your call: \($0.asQuestion?.question ?? $0.text)" }
         if !left.isEmpty || check.shorts > 0 || check.reviewStoppedEarly != nil {
             var lines = left.prefix(5).map { "• \($0)" }
@@ -99,7 +113,7 @@ extension EditorModel {
             let answer = await Dialogs.ask(Dialog(
                 title: "The review left \(left.count == 1 ? "something" : "some things") to look at",
                 message: lines.joined(separator: "\n") + "\n\nThey're in the conversation too.",
-                buttons: ["Show Conversation", action == .order ? "Order Anyway" : "Export Anyway"],
+                buttons: ["Show Conversation", action == .order ? "Order Anyway" : action == .export ? "Export Anyway" : "Go On"],
                 style: .warning
             ))
             switch answer?.button {
@@ -112,11 +126,16 @@ extension EditorModel {
                 return
             }
         }
-        // Past the review now, even when the user went on anyway.
-        skipsEngineeringReviewOnce = true
         switch action {
-        case .export: exportManufacturingFiles()
-        case .order: orderFromPCBWay()
+        case .export?:
+            // Past the review now, even when the user went on anyway.
+            skipsEngineeringReviewOnce = true
+            exportManufacturingFiles()
+        case .order?:
+            skipsEngineeringReviewOnce = true
+            orderFromPCBWay()
+        case nil:
+            if design.needsReview { showsSafetyReview = true }
         }
     }
 }

@@ -39,11 +39,17 @@ public struct DesignEdit: Sendable {
         working.maintainDimensions(previous: design)
         working.maintainPinLabels(previous: design)
         working.keepAINotesClear(previous: design)
-        // The engineering review was of the board as it was.
-        if design.intent.engineeringReviewed, working.intent.engineeringReviewed {
+        // The engineering review, and what it verified, were of the board
+        // as it was.
+        let reviewed = design.intent.engineeringReviewed && working.intent.engineeringReviewed
+        let checked = !design.intent.pointChecks.isEmpty && working.intent.pointChecks == design.intent.pointChecks
+        if reviewed || checked {
             var board = working
             board.intent = design.intent
-            if board != design { working.intent.engineeringReviewed = false }
+            if board != design {
+                working.intent.engineeringReviewed = working.intent.engineeringReviewed && !reviewed
+                if checked { working.intent.pointChecks = [] }
+            }
         }
         design = working
     }
@@ -463,6 +469,15 @@ extension DesignEdit {
     /// to fix.
     public static let markEngineeringReviewed = DesignEdit(name: "Engineering Review") { design in
         design.intent.engineeringReviewed = true
+    }
+
+    /// What the engineering review made of the board as it is: whether it
+    /// left nothing to fix, and the safety review's points it answered.
+    public static func engineeringReview(passed: Bool, points: [PointCheck]) -> DesignEdit {
+        DesignEdit(name: "Engineering Review") { design in
+            if passed { design.intent.engineeringReviewed = true }
+            design.intent.pointChecks = points
+        }
     }
 
     /// The user's confirmation that they reviewed the board.
